@@ -66,7 +66,8 @@ window.TacticsEmbeddedDataBG3 = {
               "delta": 1,
               "effect": "burst +1 hex"
             }
-          ]
+          ],
+          "cooldown": 3
         },
         {
           "id": "art_lightning_coil",
@@ -96,7 +97,8 @@ window.TacticsEmbeddedDataBG3 = {
               "effect": "Slowed duration +1",
               "conditionId": "slowed"
             }
-          ]
+          ],
+          "cooldown": 2
         },
         {
           "id": "art_grapple_line",
@@ -123,7 +125,8 @@ window.TacticsEmbeddedDataBG3 = {
               "delta": -1,
               "effect": "-1 cooldown"
             }
-          ]
+          ],
+          "cooldown": 2
         },
         {
           "id": "art_flash_bang",
@@ -158,7 +161,8 @@ window.TacticsEmbeddedDataBG3 = {
               "delta": 1,
               "effect": "burst +1 hex"
             }
-          ]
+          ],
+          "cooldown": 3
         },
         {
           "id": "art_repair_drone",
