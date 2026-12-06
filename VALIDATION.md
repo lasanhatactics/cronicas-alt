@@ -639,3 +639,183 @@ Removed from `global.TacticsBG3Combat`: `STAT_KEYS`, `STAT_LABELS`, `canHeroUseI
 - `getHeroVisualPaths` falls back to the Artificer pair when an id is unknown.
 - Level-up draws use `Math.random` Fisher-Yates shuffle; options are validated real (no fakes) even if fewer than 3 exist.
 - Data-agent TODOs 1–7 from the section above are all DONE by this rewrite (healFlat, overclock +4, fixed counter, Sundered/Illuminated +2, Pack Hunt / Purifying Light / Meteor Corruption implemented, SUMMON_TEMPLATES fixed, `cunning_dash_disengage` decided). TODO 8 (tech_shield orphan handler) — reused deliberately: it is the Artificer's mechanic and fires on turn start.
+
+---
+
+## ALT — UI rewrite (UI agent, 2026-12-06)
+
+The UI for the ALT experiment was rewritten in place (`src/ui/app.js`,
+`src/render/boardRenderer.js`, `index.html`, `styles.css`,
+`tools/regen_bundle.js` + regenerated `data/data_bundle.js`). The engine
+rewrite above is a prerequisite; this section covers only the UI layer.
+
+### 1. What was REMOVED (v3 UI, deleted — not replaced)
+
+- Race select, class select, weapon/offhand selects, and the derived strip
+  (AC / attack bonus / spell DC) from the party screen; race and class
+  tooltips (`buildRaceTooltipBody`, `buildClassTooltipBody`).
+- The entire level-up reward modal's tree panel (`renderTreePanelHtml`,
+  `renderRewardLoadoutHtml`) and the loadout section
+  (`renderLoadoutHtml`, `renderEquipSlotsHtml`) — no talent tree, no
+  ability slots, no equipment anywhere in the UI.
+- The hit-odds panel in the right inspector (`app.js` ~1400–1470 in v3)
+  and the hit-% plates overlay in `boardRenderer.js`
+  (`_drawHitChanceBadge` deleted, `getAreaHitOdds` call removed).
+- The Common Actions group (Dash / Shove / generic basic attack) from the
+  action bar; the "THREATENED IN MELEE: DISADVANTAGE" box; the Save Adv. /
+  Evasion line; the equipment section of the left unit panel.
+- The Mercenaries option and the random-party generator
+  (`generateMercenaryParty`): **Mercenaries are removed entirely for ALT**
+  — a random party contradicts the hero-picker experiment (pick 3 specific
+  heroes). Documented here as the decision the task asked for.
+- Dead CSS: `.equip-slots-strip`, `.equip-slot-box`, `.tree-branches`,
+  `.tree-branch`, `.tree-node` (+ states), `.loadout-box`,
+  `.slot-locked` — verified zero references before deletion.
+- Dead left-panel branches for GW2 / Dark Fantasy (they called
+  `getEffectiveDefense` / read `unit.stats`). GW2 branches remain in the
+  action bar, tooltips, keydown handler and choice-prompt fallback —
+  all dead (`isGW2()` always false), no forbidden strings, no deleted-export
+  calls; left in place to limit scope.
+
+### 2. What was REPLACED (new ALT UI)
+
+**Party screen — hero picker.** Faction step is trivial: only The Order
+(6 hero name chips). Party = 3 slots; each slot is a full hero card with a
+`<select>` listing all 6 heroes (heroes already picked in another slot are
+`disabled` in the other selects — duplicates are impossible). Each card
+shows: portrait art (`assets/portraits/hero_<id>.jpg`, with
+`data-fallback` to the Artificer portrait), name, race label + "The Order",
+tagline, mechanic card (name + description), basic attack (name, fixed
+damage via `formatFixedDamage`, range), starter ability, HP (with tooltip),
+movement, DR pill only if DR > 0, resistances, hero reaction. Footer note
+explains the level-up choice rule. Meta label: "Best Run: Battle N/10 •
+The Order: 6 heroes • Fixed damage, always hits". Drafts are
+`{name, heroId, level:1, learnedAbilities:[starter], abilityTiers:{}}`.
+
+**Level-up reward modal — 3 random options per hero.** On arena victory
+each hero levels up and `drawLevelUpChoices(db, hero)` is drawn
+immediately and stored in `App.ui.rewardState.choicesByHero`. The modal
+shows per-hero sections with 3 option cards: NEW ability (name, fixed
+damage/effects, range, cost, description) or UPGRADE (name, "Tier X →
+Tier X+1", what improves — "(8 → 10)", "(CD 3 → 2)", "(Range 5 → 6)"
+computed via `applyAbilityTier`). Clicking an option applies it via
+`applyLevelUpChoice` and marks it "✅ Chosen"; other options for that hero
+become disabled; the other options for other heroes stay open. The
+"Advance to Arena N" button is `disabled` until **every** hero has picked
+— no silent auto-pick, no advance without a real choice (Renato's standing
+rule). If a hero ever has zero valid options (fully maxed), it is recorded
+as `'none'` so it never blocks advancing — the modal says so. Header kept:
+"Arena N Won! Party leveled up to Level M!" plus the 1-of-3 rule intro.
+
+**Combat UI — fixed damage, always hits.** Hit-odds panel replaced by a
+fixed-damage target preview: hovering an ability collects units from
+`getAbilityAreaPreview` hexes via `getUnitAt` and shows per-unit fixed
+damage (`spec.formula`) + "Always hits" + HP/DR/Shield; hovering a unit
+shows "Basic: always hits for <formula>". Turn-track tooltip:
+"Initiative • HP • Basic: N <type> (always hits)". Left unit panel:
+HP/shield bar, mechanic box, derived strip (DR / MOV / Reaction ↺ /
+BASIC fixed damage), resistances + condition immunities + regen,
+conditions, passives. Action bar groups: Move (👟) / Action (●) / Bonus
+Action (▲) / Reactions (↺) — basic attack + learned abilities only
+(accumulating, no slots). Movement is free; no Dash/Shove buttons.
+Reactions keep the prompted Use/Save modal (1/round + cooldown).
+Kept: music + volume sliders, mute toggle, animations/SFX, ALT
+title/banner, turn/round display, HP/shield bars, condition badges.
+Ability tooltips show "Always hits • Damage: <formula>" /
+"Restoration: <formula> HP" and cost tags (HP cost / charges per arena).
+
+**Board renderer.** Standee/token rendering uses `unit.standee` /
+`unit.portrait` (engine units carry hero paths). Odds overlay removed;
+no AC/DC drawing anywhere. Enemy rendering unchanged.
+
+**index.html.** No screen-id changes. Static text updated: menu Normal
+Game desc ("6 ready-made Order heroes — pick 3 • ● Action + ▲ Bonus +
+↺ Reaction • Attacks always hit for fixed damage"), Manual desc,
+faction subtitle, party subtitle, "Targets & Odds" → "Targets &
+Damage", "Dice Chronicles" → "Combat Log". ALT title/banner kept.
+
+**styles.css.** Added `.levelup-options` (3-column grid),
+`.levelup-option` (+ `.upgrade`, `.picked`, `:disabled`, `:hover`) and
+its `-tag/-name/-tier/-effect/-meta/-desc/-chosen` parts.
+
+**Bundle.** `tools/regen_bundle.js` now reads 6 JSONs including
+`data/bg3/heroes.json`; `data/data_bundle.js` regenerated and vm-verified
+to deep-match all 6 JSONs (canonical JSON.stringify comparison — plain
+`assert.deepStrictEqual` fails across vm realms on prototypes; that is a
+test artifact, not a data mismatch).
+
+### 3. Proof (harness + greps)
+
+Harness: `~/workspace/user/projects/cronicas-alt/final_review_alt_ui_test.js`
+(adapted from the v3 `~/workspace/final_review_ui_test.js` by repointing
+BASE to the alt copy and rewriting the flow; scaffold approach kept).
+It boots the REAL app in a node vm behind a minimal DOM stub and drives
+the real UI by clicks. **41/41 PASS in ~36 s** (run 2026-12-06):
+
+- U0 faction: only The Order, no Mercenaries/Impure/Ascended; U0b subtitle.
+- U1 hero picker: 3 default cards, mechanics, fixed-damage basics, starters,
+  race labels, no race/class/weapon/offhand selects, all 6 in the selects.
+- U2 no forbidden text on the party screen.
+- U3a all 12 hero art files exist on disk; U3b all 6 hero cards render
+  (portrait path + mechanic + selected); U3c duplicates blocked; U3d
+  hero-pick change works.
+- U4 engine level-up API: 3 distinct valid options over 10 draws; NEW
+  learns; UPGRADE bumps tier (Seismic Slam 8 → 10); maxed hero draws 0.
+- U5a no forbidden text in the full combat UI snapshot; U5b action-bar
+  groups; U5c mechanics visible in combat.
+- U6 arena 1 **won through the real UI by clicks** (fixed-damage driver);
+  U6b choice prompts (Overclock/Polarity) appeared and were answered;
+  2 reaction prompts seen (Use once, then Save).
+- U7 level-up modal: header + Lv2 + rule; exactly 9 option buttons (3×3);
+  NEW/UPGRADE only; no tree/loadout; no forbidden text; Advance DISABLED
+  until all 3 picked; each pick marked "✅ Chosen"; all 3 "Choice made";
+  Advance ENABLED.
+- U8 arena 2 starts after the picks; U8b picks live in arena 2 (3rd
+  ability or upgraded tier); U8c warrior shows the real Forged art.
+- U9 offline bundle fallback: faction + hero picker render from the
+  embedded bundle (fetch fails).
+
+**Forbidden-text grep proof** (comments stripped, app.js +
+boardRenderer.js + index.html): AC / "hit chance" / "saving throw" /
+"spell DC" / "Talent Tree" / "loadout" / "Dash" / "Shove" / "roll" /
+"d20" / dice notation — **0 hits in all three files**. Raw-grep survivors
+are 5 code comments only (`app.js:5, 209, 781, 1012, 1670` — each saying
+what was removed) plus code identifiers (`getAbilityRollSummarySpec`,
+`scrollTop`/`scrollHeight`, `rollLine`, hex colour codes); none are
+user-visible. `node --check` passes on `src/ui/app.js`,
+`src/render/boardRenderer.js`, `tools/regen_bundle.js`, and the harness;
+`JSON.parse` passes on all 6 data JSONs.
+
+**Honest limits:** no live browser playthrough; balance untested by
+humans. The harness driver is naive (basic attack + damaging abilities
+only, no healing, no turret micro) and still won arena 1.
+
+### 4. Assumptions / gaps (UI agent decisions)
+
+- **Engine bug found, worked around in the UI (not fixed in the engine):**
+  `getHeroVisualPaths('warrior')` builds `assets/portraits/hero_warrior.jpg`
+  and `assets/standees/hero_warrior.png`, which **do not exist** — the real
+  files are `hero_forged_warrior.jpg/png` (as `heroes.json` says). The
+  engine agent's VALIDATION §6 says "JSON filename used", but the shipped
+  function builds the path from the id. Because `bg3Combat.js` is outside
+  the UI agent's scope, the UI uses the authoritative `heroes.json`
+  `portrait`/`standee` fields instead: the party screen reads them from
+  the hero def, and `enterArena` patches each hero unit's
+  `portrait`/`standee` (+ fallbacks) right after `createArenaState`, so
+  the board, turn track and side panel show the right art. Harness U8c
+  proves the warrior renders the real Forged art in arena 2. The engine
+  should fix `getHeroVisualPaths` to read the JSON paths (or rename the
+  files); the UI workaround then becomes redundant but harmless.
+- **Init-order fix (real bug, fixed in app.js):** `getHeroDef` read
+  `App.db`, which is only set inside `createDefaultPartyDrafts` — after
+  the map that calls it. It now falls back to `App.dbBg3`.
+- Party defaults to the first 3 Order heroes (Artificer, Warrior,
+  Demolisher); the harness run swaps slot 3 to the Sparkbearer.
+- `formatSigned` is now unused in app.js (kept; harmless). The sandbox
+  toggle button (`btn-toggle-sandbox` / `unlockAllSandbox`) is kept; it
+  only re-renders the party screen.
+- **MANUAL.md still describes v3 d20/AC/DC rules** — NOT updated (out of
+  scope for the UI task as assigned). The index.html manual link
+  description was softened, but the file itself is stale; flag for a
+  docs pass.
+- `App.meta.unlockAllSandbox` / sandbox button kept (harmless).

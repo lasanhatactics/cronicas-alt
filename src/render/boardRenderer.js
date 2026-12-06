@@ -491,24 +491,22 @@
         : Combat;
       const aoeSet = new Set();
       let aoeValid = false;
-      let areaOddsList = [];
 
       if (!this.activeAnim && activeUnit && activeUnit.team === 'heroes' && this.hoverHex) {
-        let abilityForOdds = selectedAbility;
-        if (!abilityForOdds) {
+        let abilityForPreview = selectedAbility;
+        if (!abilityForPreview) {
           const hoveredUnit = engine.getUnitAt(state, this.hoverHex.q, this.hoverHex.r);
           if (hoveredUnit && hoveredUnit.team === 'enemies') {
-            abilityForOdds = activeUnit.abilities.find(ab => ab.isBasicAttack);
+            abilityForPreview = activeUnit.abilities.find(ab => ab.isBasicAttack);
           }
         }
-        if (abilityForOdds) {
-          const prev = engine.getAbilityAreaPreview(state, activeUnit, abilityForOdds, this.hoverHex);
+        if (abilityForPreview) {
+          const prev = engine.getAbilityAreaPreview(state, activeUnit, abilityForPreview, this.hoverHex);
           aoeValid = prev.valid;
           if (prev.valid) {
             for (const ah of prev.hexes) {
               aoeSet.add(Hex.hexKey(ah.q, ah.r));
             }
-            areaOddsList = engine.getAreaHitOdds(state, activeUnit, abilityForOdds, this.hoverHex);
           }
         }
       }
@@ -875,12 +873,8 @@
         this._drawActiveAbilityVFX(ctx, this.activeAnim);
       }
 
-      // 6. Hit % plates
-      if (areaOddsList.length > 0) {
-        for (const odds of areaOddsList) {
-          this._drawHitChanceBadge(ctx, odds, unitStyle);
-        }
-      }
+      // 6. (ALT: hit-% plates removed — attacks always hit for fixed
+      // damage; the fixed-damage preview lives in the inspector panel.)
 
       // 7. Textos Flutuantes
       for (const ft of this.floatingTexts) {
@@ -1241,40 +1235,6 @@
       }
     }
 
-    _drawHitChanceBadge(ctx, odds, unitStyle) {
-      const { x, y } = Hex.axialToPixel(odds.unit.q, odds.unit.r, this.hexSize);
-      const badgeY = unitStyle === 'standee' ? y - this.hexSize * 1.48 : y - this.hexSize * 0.92;
-      const textMain = `🎯 ${odds.hitChance}%`;
-      const textSub = odds.critChance > 0 ? `Crit ${odds.critChance}% • ${odds.formula}` : odds.formula;
-
-      ctx.save();
-      ctx.font = 'bold 12px system-ui';
-      const w1 = ctx.measureText(textMain).width;
-      ctx.font = '600 10px system-ui';
-      const w2 = ctx.measureText(textSub).width;
-      const boxW = Math.max(w1, w2) + 16;
-      const boxH = 32;
-      const bx = x - boxW / 2;
-      const by = badgeY - boxH / 2;
-
-      ctx.fillStyle = 'rgba(11, 10, 18, 0.95)';
-      ctx.strokeStyle = odds.hitChance >= 70 ? '#4ade80' : odds.hitChance >= 45 ? '#facc15' : '#f87171';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.roundRect(bx, by, boxW, boxH, 7);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.textAlign = 'center';
-      ctx.font = '800 12px system-ui';
-      ctx.fillStyle = odds.hitChance >= 70 ? '#4ade80' : odds.hitChance >= 45 ? '#fde047' : '#fca5a5';
-      ctx.fillText(textMain, x, by + 13);
-
-      ctx.font = '600 10px system-ui';
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillText(textSub, x, by + 26);
-      ctx.restore();
-    }
 
     _drawActiveAbilityVFX(ctx, anim) {
       const p = Math.min(1, anim.elapsed / anim.duration);
@@ -1460,3 +1420,4 @@
 
   global.TacticsBoardRenderer = BoardRenderer;
 })(window);
+
