@@ -37,7 +37,7 @@ Every condition belongs to one hero. Tooltips and condition badges show the owne
 
 ## 3. The heroes — ready-made, pick 3 of 6
 
-There are no races and no classes in ALT. Each hero is a complete, fixed identity: a mechanic, two passives, one reaction, a fixed starting weapon (the basic attack), a starter ability, and a pool of 7 more abilities to unlock. The party is **3 heroes chosen from the 6 Order heroes** — no duplicates. The Order is the only faction for now (Impure and Ascended heroes come later); **Mercenaries are removed entirely**.
+There are no races and no classes in ALT. Each hero is a complete, fixed identity: a mechanic, two passives, one reaction (the Guardian has two — see below), a fixed starting weapon (the basic attack), a starter ability, and a pool of 7 more abilities to unlock. The party is **3 heroes chosen from the 6 Order heroes** — no duplicates. The Order is the only faction for now (Impure and Ascended heroes come later); **Mercenaries are removed entirely**.
 
 | Hero | HP / +Lv | Move | Basic attack (fixed weapon) | Mechanic |
 |---|---|---|---|---|
@@ -53,7 +53,7 @@ Passives and reactions per hero (all verified working):
 - **Artificer** — Passives: **Gadget Feedback** (whenever you use an ability, gain +2 Temp Shield); **Field Repairs** (at the start of your turn, your turret regains 3 HP). Reaction: **Interceptor Drone** (when an ally within 3 hexes takes damage, halve it; cooldown 3 turns).
 - **Warrior** — Passives: **Tempered Plate** (reduces physical weapon damage taken by 1); **Momentum** (after you move 3+ hexes in a turn, your next attack deals +2 damage). Reaction: **Retaliatory Plating** (when an adjacent enemy damages you, strike back for 6 damage and apply Bleeding for 2 turns; cooldown 2 turns).
 - **Demolisher** — Passives: **Blast Padding** (reduces ranged weapon damage taken by 1); **Powder Burns** (Burning enemies take +2 damage from your attacks). Reaction: **Booby Trap** (when an enemy moves adjacent to you, a trap triggers: 5 damage and Burning for 2 turns; cooldown 2 turns).
-- **Guardian** — Passives: **Bulwark Aura** (allies within 3 hexes deal +1 damage); **Dread Aura** (enemies within 2 hexes deal −1 damage). Reaction: **Riposte Guard** (when an adjacent enemy damages an ally, strike back for 6 damage and Taunt the attacker for 1 turn; cooldown 2 turns).
+- **Guardian** — Passives: **Bulwark Aura** (allies within 3 hexes deal +1 damage); **Dread Aura** (enemies within 2 hexes deal −1 damage). Reactions (two — the only hero with two): **Riposte Guard** (when an adjacent enemy damages an ally, strike back for 6 damage and Taunt the attacker for 1 turn; cooldown 2 turns) and **Intercept** (when an enemy damages an ally, move up to 5 hexes toward the attacker and strike it for 8 damage; 1 charge per arena; always prompts — see §11).
 - **Alchemist** — Passives: **Brew Shield** (whenever you use an ability, gain +3 Temp Shield); **Toxicologist** (your Poisoned and Corroded targets take +2 damage from your attacks). Reaction: **Volatile Flask** (when an enemy damages you in melee, apply Corroded for 2 turns; cooldown 2 turns).
 - **Sparkbearer** — Passives: **Elemental Cycle** (at the start of each of your turns, attune to Fire or Lightning, alternating each turn, Fire first — Fire: your fire abilities deal +2 damage; Lightning: your lightning abilities apply +1 extra Overload stack); **Grounded** (immune to Slowed). Reaction: **Arc Rebuke** (when an adjacent enemy damages you, discharge for 5 damage and +1 Overload stack on the attacker; cooldown 2 turns).
 
@@ -141,5 +141,32 @@ Added after the first human playtest, where ranged heroes were "absurdamente mai
 ### Charges
 
 - **Seismic Slam** (Forged Warrior starter): **Action, CD 2, target within 4 hexes.** The Warrior moves up to **3 hexes** toward the target, stopping adjacent, then slams for **8 damage** and knocks the target **Prone** for 1 turn. If already adjacent, it just slams. **While Overclocked:** also applies **Bleeding** for 2 turns. (The charge can detour around terrain, so a 3+ hex path also triggers the Warrior's **Momentum** passive, +2 damage — and marks Momentum as spent, like any other attack.)
-- **Shield Bash** (Human Guardian): **Action, CD 2, target within 4 hexes.** The Guardian moves up to **3 hexes** toward the target, stopping adjacent, then bashes for **7 damage** and **Taunts** the target for 1 turn (it must attack the Guardian if able). This is a new ability in the Guardian's pool — the redesign had replaced the old Shield Bash with Guardian's Challenge as his starter, so the pool now has 9 abilities (the only hero with 9). If the target cannot be reached within 3 hexes of movement, the bash fails with a log line and no damage.
+- **Shield Bash** (Human Guardian): **Action, CD 2, target within 4 hexes.** The Guardian moves up to **3 hexes** toward the target, stopping adjacent, then bashes for **7 damage** and **Taunts** the target for 1 turn (it must attack the Guardian if able). This is a new ability in the Guardian's pool — the redesign had replaced the old Shield Bash with Guardian's Challenge as his starter, so the pool briefly had 9 abilities (the only hero with 9). After §11 (Intercept moved out of the pool into reactions) the Guardian's pool is back to 8. If the target cannot be reached within 3 hexes of movement, the bash fails with a log line and no damage.
 - The AI uses charges too: an enemy (or a hero driven by the game's own logic) uses a charge when the target is out of basic range but within charge range.
+
+## 11. Intercept as a reaction, Last Stand rework & the OA off-turn ruling (2026-12-06)
+
+Both changes came from Renato's playtest #2 (Guardian + Alchemist + Sparkbearer).
+
+### Intercept (Guardian) — Action → Reaction
+
+- **Trigger:** an ally is damaged (`on_ally_damaged`, the same trigger as Riposte Guard).
+- **Effect:** move up to **5 hexes** toward the attacker, then strike it for **8 damage**. Upgrades unchanged: I +2 damage, II +1 charge per arena.
+- **Cost:** **1 charge per arena** (kept). Uses the reaction budget (1/round) and **ALWAYS prompts** ("Use Intercept? [Use] [Save]"), like every reaction.
+- **Overlap:** when an ally is hit and the Guardian has both Riposte Guard and Intercept available, the player is prompted for **each in turn** and picks which to use (or saves both). Riposte prompts first (it is first in the Guardian's reaction list); declining it offers Intercept next. Approving one spends the round's reaction budget, so the other is not offered afterwards.
+- **The Intercept movement never provokes OAs** (see the ruling below) — it uses a no-OA charge path.
+- The Guardian's pool is back to **8 abilities** (Shield Bash stays). Reaction upgrades are offered through the normal 3-choice level-up draws (a reaction is always "learned", so only its upgrades appear, never as NEW).
+
+### OA ruling — off-turn movement never provokes
+
+**Renato's ruling:** movement outside the unit's own turn NEVER provokes an opportunity attack. Only voluntary movement on the unit's own turn provokes — including charge movement (a charge is the unit's own Action). Verified in the engine: OAs fire only from `executeMove` (own-turn movement) and `moveTowardForCharge` (charges, which pass no `noOA` flag). Pushes (`pushTargetBackward`), pulls (`pullTargetToward`) and the Intercept reaction move (which passes `{noOA: true}`) never call the OA check. The old dead Intercept-Action machinery (`intercept_strike` effect, `requiresAttackedAlly`, `_attackedAllyThisRound` tracking) was removed.
+
+### Last Stand (Guardian) — reworked to pure defense ("hold the ground")
+
+The old version showed "Always hits for 8 damage" but always dealt at least 12 — the wounded gate and the +4 bonus shared the same threshold, so the +4 always applied. Renato: don't just fold the +4 in, REDO it — the wounded condition was a fake mechanic that only changed the number.
+
+- **PURE DEFENSE — no damage at all.** **Action.** Gain **+6 Temp Shield** on yourself.
+- **Trade-off:** you **cannot move on your next turn** (self-Ensnared, duration 2 — the same duration the engine uses for "until your next turn" effects; it ticks down at the end of each of your turns, so it is active through your next turn and gone after).
+- **Gate:** only usable while **below half HP** (Upgrade II: below 3/4 HP). The old `bonusDamageWhenWounded` (+4) is deleted.
+- **Cooldown: NONE** — the wounded gate + the root + the Action cost are the limiters.
+- **Upgrades:** I **+2 Temp Shield** (was +2 damage); II usable below 3/4 HP instead of half (kept, and it still moves the gate).

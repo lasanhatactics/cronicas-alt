@@ -1131,60 +1131,32 @@
    {
     "id": "grd_last_stand",
     "name": "Last Stand",
-    "description": "Action: A defiant stand — slash an adjacent enemy for 8 damage. Cost: only usable while you are below half HP; deals +4 damage while below half HP. Upgrade I: +2 damage. Upgrade II: usable below 3/4 HP instead of half.",
-    "fixedDamage": 8,
+    "description": "Action: Hold the ground — gain +6 Temp Shield and root yourself: you cannot move on your next turn. Cost: only usable while you are below half HP. Upgrade I: +2 Temp Shield. Upgrade II: usable below 3/4 HP instead of half.",
     "costType": "action",
-    "damageType": "slashing",
-    "range": 1,
-    "targetType": "enemy",
+    "targetType": "self",
     "requiresSelfWounded": 0.5,
-    "bonusDamageWhenWounded": {
-     "threshold": 0.5,
-     "value": 4
+    "effect": {
+     "type": "grant_shield",
+     "shieldFlat": 6
     },
-    "vfxStyle": "slash",
+    "applyBuff": {
+     "duration": 2,
+     "id": "ensnared",
+     "potency": 1
+    },
+    "vfxStyle": "buff_gold",
     "upgrades": [
      {
       "tier": 1,
-      "field": "fixedDamage",
+      "field": "shieldFlat",
       "delta": 2,
-      "effect": "+2 damage"
+      "effect": "+2 Temp Shield"
      },
      {
       "tier": 2,
       "field": "woundedThreshold",
       "effect": "usable below 3/4 HP instead of half",
       "value": 0.75
-     }
-    ]
-   },
-   {
-    "id": "grd_intercept",
-    "name": "Intercept",
-    "description": "Action: Move up to 5 hexes toward an enemy that attacked an ally, then attack it for 8 damage. Cost: 1 charge per arena. Upgrade I: +2 damage. Upgrade II: +1 charge per arena.",
-    "fixedDamage": 8,
-    "costType": "action",
-    "damageType": "slashing",
-    "range": 5,
-    "targetType": "enemy",
-    "chargesPerArena": 1,
-    "effect": {
-     "type": "intercept_strike"
-    },
-    "requiresAttackedAlly": true,
-    "vfxStyle": "slash",
-    "upgrades": [
-     {
-      "tier": 1,
-      "field": "fixedDamage",
-      "delta": 2,
-      "effect": "+2 damage"
-     },
-     {
-      "tier": 2,
-      "field": "chargesPerArena",
-      "delta": 1,
-      "effect": "+1 charge per arena"
      }
     ]
    },
@@ -1314,6 +1286,30 @@
      "id": "taunted"
     },
     "trigger": "on_ally_damaged"
+   },
+   {
+    "id": "react_grd_intercept",
+    "name": "Intercept",
+    "description": "Reaction: When an enemy damages an ally, move up to 5 hexes toward the attacker, then strike it for 8 damage. Cost: 1 charge per arena. Upgrade I: +2 damage. Upgrade II: +1 charge per arena.",
+    "trigger": "on_ally_damaged",
+    "fixedDamage": 8,
+    "damageType": "slashing",
+    "chargesPerArena": 1,
+    "interceptStrike": true,
+    "upgrades": [
+     {
+      "tier": 1,
+      "field": "fixedDamage",
+      "delta": 2,
+      "effect": "+2 damage"
+     },
+     {
+      "tier": 2,
+      "field": "chargesPerArena",
+      "delta": 1,
+      "effect": "+1 charge per arena"
+     }
+    ]
    }
   ],
   "standee": "assets/standees/hero_guardian.png",

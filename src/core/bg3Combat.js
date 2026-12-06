@@ -723,8 +723,11 @@
     const maxHp = Math.max(8, (hero.baseHp || 14) + (hero.hpPerLevel || 3) * (level - 1));
     // ALT balance (2026-12-06): Opportunity Attacks are AUTOMATIC, not a
     // reaction — no OA reaction is attached to heroes anymore.
+    // ALT (2026-12-06): reactions carry upgrade tiers like pool abilities
+    // (Guardian Intercept: +2 damage, +1 charge/arena) — tiers come from
+    // heroData.abilityTiers, fed by the level-up draws.
     const reactions = [
-      ...(hero.reactions || []).map(r => ({ ...r, isReaction: true }))
+      ...(hero.reactions || []).map(r => applyAbilityTier({ ...r, isReaction: true }, tiers[r.id] || 0))
     ];
     return {
       isBG3: true,
@@ -792,6 +795,17 @@
         }
       }
     }
+    // ALT (2026-12-06): reactions with upgrades (Guardian Intercept) are
+    // upgraded through the same draws — a reaction is always "learned", so
+    // only upgrade options apply (never NEW). Without this, the reaction's
+    // upgrades would be defined but unreachable.
+    for (const r of hero.reactions || []) {
+      const curTier = tiers[r.id] || 0;
+      if (curTier >= 2) continue;
+      const up = (r.upgrades || []).find(u => u.tier === curTier + 1);
+      if (!up) continue;
+      options.push({ kind: 'upgrade', abilityId: r.id, tier: curTier + 1, name: `${r.name} (Tier ${curTier + 1})`, description: `${r.description || ''} Upgrade: ${up.effect || ''}.`, choiceId: `upgrade:${r.id}`, ability: { ...r }, upgrade: up });
+    }
     // Fisher-Yates shuffle (Math.random — the harness stubs it), take 3.
     for (let i = options.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -807,7 +821,9 @@
     const choiceId = typeof choiceIdOrOption === 'string' ? choiceIdOrOption : choiceIdOrOption?.choiceId;
     if (!choiceId) return { ok: false, reason: 'No choice given.' };
     const [kind, abilityId] = choiceId.split(':');
-    const def = (hero.abilityPool || []).find(a => a.id === abilityId);
+    // ALT (2026-12-06): a choice may target a reaction (Guardian Intercept
+    // upgrades) as well as a pool ability.
+    const def = (hero.abilityPool || []).find(a => a.id === abilityId) || (hero.reactions || []).find(r => r.id === abilityId);
     if (!def) return { ok: false, reason: 'Unknown ability.' };
     heroData.learnedAbilities = heroData.learnedAbilities && heroData.learnedAbilities.length
       ? [...heroData.learnedAbilities]
@@ -819,7 +835,10 @@
       return { ok: true, kind: 'new', abilityId, ability: { ...def } };
     }
     if (kind === 'upgrade') {
-      if (!heroData.learnedAbilities.includes(abilityId)) return { ok: false, reason: 'Ability not learned yet.' };
+      // ALT (2026-12-06): reactions are always "learned" — only pool
+      // abilities need the learned check.
+      const isReaction = !(hero.abilityPool || []).some(a => a.id === abilityId);
+      if (!isReaction && !heroData.learnedAbilities.includes(abilityId)) return { ok: false, reason: 'Ability not learned yet.' };
       const cur = heroData.abilityTiers[abilityId] || 0;
       if (cur >= 2) return { ok: false, reason: 'Already at max tier (+2).' };
       heroData.abilityTiers[abilityId] = cur + 1;
@@ -1253,7 +1272,7 @@
   // abilities (Intercept, Charge) strike adjacent, so they are melee.
   function isRangedAttackForOA(caster, ability) {
     if (!ability) return false;
-    if (ability.effect?.type === 'intercept_strike' || ability.effect?.type === 'charge_strike') return false;
+    if (ability.effect?.type === 'charge_strike') return false;
     if (ability.isBasicAttack) return (caster.weaponRange || 1) > 2;
     return getAbilityRange(caster, ability) > 2;
   }
@@ -1302,21 +1321,18 @@
       makeOpportunityAttack(state, enemy, attacker, vfxEvents);
     }
   }
-  // ALT balance (2026-12-06): charge movement — move up to `maxSteps`
-  // hexes toward `target`, stopping on the nearest free hex adjacent to it
-  // (shortest path; blocked and occupied hexes are avoided). Each step
-  // follows normal OA rules (leaving adjacency can provoke). Returns true
-  // if the unit ends adjacent to the target. Does not consume movLeft —
-  // the movement is part of the charge Action (like Intercept).
-  function moveTowardForCharge(state, unit, target, maxSteps, vfxEvents) {
-    if (!state || !unit || !target || unit.knockedOut || unit.dead) return false;
-    if (Hex.hexDistance(unit, target) <= 1) return true;
+  // ALT (2026-12-06): shortest path of at most `maxSteps` hexes ending on a
+  // free hex adjacent to `target` (blocked and occupied hexes are avoided).
+  // Returns the path (array of hexes) or null if unreachable. Pure — it does
+  // not move the unit.
+  function findChargePath(state, unit, target, maxSteps) {
+    if (!state || !unit || !target || unit.knockedOut || unit.dead) return null;
+    if (Hex.hexDistance(unit, target) <= 1) return [];
     const occ = getOccupiedMap(state);
     const startKey = Hex.hexKey(unit.q, unit.r);
     const queue = [{ q: unit.q, r: unit.r, path: [] }];
     const seen = new Set([startKey]);
-    let best = null;
-    while (queue.length && !best) {
+    while (queue.length) {
       const cur = queue.shift();
       if (cur.path.length >= maxSteps) continue;
       for (const n of Hex.hexNeighbors(cur)) {
@@ -1327,14 +1343,35 @@
         if (!tile || tile.blocked) continue;
         if (occ.has(k)) continue;
         const path = [...cur.path, n];
-        if (Hex.hexDistance(n, target) <= 1) { best = path; break; }
+        if (Hex.hexDistance(n, target) <= 1) return path;
         queue.push({ q: n.q, r: n.r, path });
       }
     }
+    return null;
+  }
+  // Can `unit` reach a hex adjacent to `target` within `maxSteps` hexes?
+  // Used to decide whether the Intercept reaction can answer an attack.
+  function canReachAdjacentWithin(state, unit, target, maxSteps) {
+    if (!state || !unit || !target) return false;
+    if (Hex.hexDistance(unit, target) <= 1) return true;
+    return findChargePath(state, unit, target, maxSteps) !== null;
+  }
+  // ALT balance (2026-12-06): charge movement — move up to `maxSteps`
+  // hexes toward `target`, stopping on the nearest free hex adjacent to it
+  // (shortest path; blocked and occupied hexes are avoided). Each step
+  // follows normal OA rules (leaving adjacency can provoke) UNLESS
+  // `opts.noOA` is set — off-turn movement (Intercept) never provokes OAs
+  // (Renato's ruling, 2026-12-06). Returns true if the unit ends adjacent
+  // to the target. Does not consume movLeft — the movement is part of the
+  // charge Action (like Intercept).
+  function moveTowardForCharge(state, unit, target, maxSteps, vfxEvents, opts) {
+    if (!state || !unit || !target || unit.knockedOut || unit.dead) return false;
+    if (Hex.hexDistance(unit, target) <= 1) return true;
+    const best = findChargePath(state, unit, target, maxSteps);
     if (!best) return false;
     for (const stepHex of best) {
       const prevStep = { q: unit.q, r: unit.r };
-      checkLeaveAdjacencyOAs(state, unit, prevStep, stepHex, vfxEvents);
+      if (!opts || !opts.noOA) checkLeaveAdjacencyOAs(state, unit, prevStep, stepHex, vfxEvents);
       if (unit.knockedOut || unit.dead) return false;
       unit.q = stepHex.q; unit.r = stepHex.r;
       unit.walkedThisTurn = (unit.walkedThisTurn || 0) + 1;
@@ -1793,10 +1830,6 @@
         target.conditions = target.conditions.filter(c => c.id !== 'asleep');
         if (state) state.logs.push(`😴 ${target.name} woke up!`);
       }
-      // ALT redesign: Intercept — remember enemies that attacked an ally.
-      if (options.attacker && options.attacker.team === 'enemies' && target.team === 'heroes') {
-        options.attacker._attackedAllyThisRound = true;
-      }
       dispatchMechanic(state, 'on_damaged', { unit: target, damageType: options.damageType, vfxEvents });
     }
 
@@ -1848,13 +1881,16 @@
       }
       // ALT redesign: Riposte Guard — when an adjacent enemy damages an ALLY,
       // the Guardian counter-strikes for 6 and Taunts the attacker.
+      // ALT (2026-12-06): scoped to the Riposte reaction only — the Guardian
+      // also carries Intercept on the same trigger (resolved below), and a
+      // Riposte block must never fire Intercept's damage without its move.
       if (state?.units) {
         const riposter = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
-          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.fixedDamage !== undefined && Hex.hexDistance(u, options.attacker) <= 1 && isReactionUsableNow(u, r, state)));
+          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.fixedDamage !== undefined && !r.interceptStrike && Hex.hexDistance(u, options.attacker) <= 1 && isReactionUsableNow(u, r, state)));
         if (riposter) {
-          const rr = riposter.reactions.find(r => r.trigger === 'on_ally_damaged' && r.fixedDamage !== undefined && Hex.hexDistance(riposter, options.attacker) <= 1 && isReactionUsableNow(riposter, r, state));
-          const fired = findReactionToFire(riposter, 'on_ally_damaged', state, { expectedDamage: amount, attacker: options.attacker, ally: target });
-          if (fired === rr) {
+          const rr = riposter.reactions.find(r => r.trigger === 'on_ally_damaged' && r.fixedDamage !== undefined && !r.interceptStrike && Hex.hexDistance(riposter, options.attacker) <= 1 && isReactionUsableNow(riposter, r, state));
+          const fired = findSpecificReactionToFire(riposter, rr.id, state, { expectedDamage: amount, attacker: options.attacker, ally: target });
+          if (fired) {
             spendReactionCost(riposter, rr);
             const rRes = applyDamageToUnit(state, options.attacker, rr.fixedDamage, { attacker: riposter, damageType: riposter.damageType || 'slashing', isReactionDmg: true, vfxEvents });
             if (rr.applyConditionToAttacker) {
@@ -1862,6 +1898,30 @@
             }
             if (state) state.logs.push(`🟣⚔️ ${rr.name}! ${riposter.name} riposted against ${options.attacker.name} for ${rRes.dealt} damage and Taunted it!`);
             if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `↺ RIPOSTE -${rRes.dealt}!`, color: '#facc15' });
+          }
+        }
+      }
+      // ALT (2026-12-06): Intercept — when an enemy damages an ALLY, the
+      // Guardian may move up to 5 hexes toward the attacker and strike it
+      // for 8 damage. Off-turn movement never provokes OAs (Renato's
+      // ruling), so the move uses the no-OA charge path. Always prompts
+      // (Use/Save) like every reaction; shares the trigger with Riposte
+      // Guard, so the player is prompted for each and picks which to use.
+      if (state?.units) {
+        const interceptor = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
+          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.interceptStrike && isReactionUsableNow(u, r, state) && canReachAdjacentWithin(state, u, options.attacker, 5)));
+        if (interceptor) {
+          const ir = interceptor.reactions.find(r => r.trigger === 'on_ally_damaged' && r.interceptStrike && isReactionUsableNow(interceptor, r, state));
+          const fired = findSpecificReactionToFire(interceptor, ir.id, state, { expectedDamage: amount, attacker: options.attacker, ally: target });
+          if (fired) {
+            spendReactionCost(interceptor, ir);
+            const moveVfx = vfxEvents || [];
+            const reached = moveTowardForCharge(state, interceptor, options.attacker, 5, moveVfx, { noOA: true });
+            if (!interceptor.knockedOut && !interceptor.dead && reached) {
+              const rRes = applyDamageToUnit(state, options.attacker, ir.fixedDamage, { attacker: interceptor, damageType: ir.damageType || 'slashing', isReactionDmg: true, vfxEvents });
+              if (state) state.logs.push(`🛡️ ${ir.name}! ${interceptor.name} intercepted ${options.attacker.name} for ${rRes.dealt} damage!`);
+              if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `↺ INTERCEPT -${rRes.dealt}!`, color: '#facc15' });
+            }
           }
         }
       }
@@ -2040,9 +2100,6 @@
         const overheatedOk = ability.overheatedVariant && getCondition(caster, 'overheated');
         if (!okCond && !overheatedOk) return { valid: false, hexes: [] };
       }
-      if (ability.requiresAttackedAlly && !u._attackedAllyThisRound) {
-        return { valid: false, hexes: [] };
-      }
       return { valid: true, hexes: [targetHex] };
     }
 
@@ -2094,11 +2151,6 @@
     if (state && ability.requiresTargetCondition && !getCondition(caster, 'overheated')) {
       const anyEligible = state.units.some(u => u.team !== caster.team && !u.dead && !u.knockedOut && isUnitVisibleToHeroes(state, u) && ability.requiresTargetCondition.some(cid => getCondition(u, cid)));
       if (!anyEligible) return { ok: false, reason: `🔒 Conditional: requires a ${ability.requiresTargetCondition.join(' or ')} enemy!` };
-    }
-    // ALT redesign: Intercept only targets an enemy that attacked an ally.
-    if (state && ability.requiresAttackedAlly) {
-      const anyAttacker = state.units.some(u => u.team !== caster.team && !u.dead && !u.knockedOut && u._attackedAllyThisRound && isUnitVisibleToHeroes(state, u));
-      if (!anyAttacker) return { ok: false, reason: '🔒 Conditional: requires an enemy that attacked an ally!' };
     }
     if (state && ability.requiresTargetBloodied) {
       const anyEligible = state.units.some(
@@ -3048,28 +3100,6 @@
           }
           vfxEvents.push({ type: 'hit', q: ironTarget.q, r: ironTarget.r, text: 'PULLED!', color: '#38bdf8' });
         }
-      } else if (eff.type === 'intercept_strike') {
-        // ALT redesign: Intercept — move adjacent to the enemy, then strike.
-        const intTarget = getUnitAt(state, targetHex.q, targetHex.r);
-        if (intTarget && intTarget.team !== caster.team) {
-          let dest = null;
-          for (const n of Hex.hexNeighbors(intTarget)) {
-            const t = state.board.tiles.get(Hex.hexKey(n.q, n.r));
-            if (t && !t.blocked && !getUnitAt(state, n.q, n.r, true)) {
-              if (!dest || Hex.hexDistance(caster, n) < Hex.hexDistance(caster, dest)) dest = n;
-            }
-          }
-          if (dest) {
-            caster.q = dest.q; caster.r = dest.r;
-            recomputeFogOfWar(state);
-          }
-          const spec = getAbilityRollSummarySpec(caster, ability, intTarget, state);
-          const rHit = applyDamageToUnit(state, intTarget, spec.total, { attacker: caster, damageType: spec.damageType, vfxEvents });
-          state.logs.push(`🛡️ ${caster.name} intercepted ${intTarget.name} with ${ability.name} (-${rHit.dealt} HP)!`);
-          vfxEvents.push({ type: 'hit', q: intTarget.q, r: intTarget.r, text: `-${rHit.dealt} INTERCEPT!`, color: '#facc15' });
-          impacts.push({ uid: intTarget.uid, q: intTarget.q, r: intTarget.r, isHit: true, isCrit: false });
-          checkArenaEnd(state);
-        }
       } else if (eff.type === 'charge_strike') {
         // ALT balance (2026-12-06): Charge — move up to chargeHexes (3)
         // toward the target, stopping adjacent, then strike with the
@@ -3711,7 +3741,6 @@
       if (candidateIdx === 0) {
         state.round += 1;
         state._reactionDeclined = {}; // v3: declined reaction prompts can be asked again next round
-        for (const u of state.units) delete u._attackedAllyThisRound; // ALT: Intercept tracking resets each round
         for (const t of state.board.tiles.values()) {
           if (t.surfaceTurns) {
             t.surfaceTurns -= 1;
@@ -5431,6 +5460,24 @@
     return null; // heroes never auto-fire
   }
 
+  // ALT (2026-12-06): fire ONE specific reaction by id. Used when a unit
+  // carries several reactions on the same trigger (Guardian: Riposte Guard
+  // + Intercept, both on_ally_damaged). Unlike findReactionToFire it never
+  // returns a different reaction than the one asked for, so an approved
+  // Intercept cannot be consumed by the Riposte block or vice versa.
+  function findSpecificReactionToFire(unit, reactionId, state, ctx = {}) {
+    if (!unit?.reactions) return null;
+    const r = unit.reactions.find(x => x.id === reactionId);
+    if (!r || !isReactionUsableNow(unit, r, state)) return null;
+    if (unit.team === 'enemies') return decideEnemyReaction(state, unit, r, ctx) ? r : null;
+    if (unit._reactionApprovedId === r.id) { delete unit._reactionApprovedId; return r; }
+    if ((unit.reactionArmedIds || []).includes(r.id)) {
+      unit.reactionArmedIds = unit.reactionArmedIds.filter(id => id !== r.id);
+      return r;
+    }
+    return null; // heroes never auto-fire
+  }
+
   function armReaction(unit, reactionId) {
     if (!unit) return false;
     unit.reactionArmedIds = unit.reactionArmedIds || [];
@@ -5488,15 +5535,25 @@
       if (!canBasic && !canSpecial) continue;
       for (const protector of state.units) {
         if (protector.team !== 'heroes' || protector.knockedOut || protector.dead || protector.uid === hero.uid) continue;
-        const r = (protector.reactions || []).find(x => x.trigger === 'on_ally_damaged' && isReactionUsableNow(protector, x, state));
-        if (!r) continue;
-        // Interceptor Drone only reaches allies within 3; Riposte Guard
-        // only answers when the attacker is adjacent to the Guardian.
-        if (r.halveDamage && Hex.hexDistance(protector, hero) > (r.protectRange || 3)) continue;
-        if (r.fixedDamage !== undefined && Hex.hexDistance(protector, enemy) > 1) continue;
-        const key = keyFor(protector, r);
-        if (declined[key] || protector._reactionApprovedId === r.id) continue;
-        return { unitUid: protector.uid, unitName: protector.name, reactionId: r.id, reactionName: r.name, description: r.description || '', trigger: 'on_ally_damaged', attackerUid: enemy.uid, attackerName: enemy.name, key };
+        // ALT (2026-12-06): a protector may carry several on_ally_damaged
+        // reactions (Riposte Guard + Intercept) — prompt for EACH in turn.
+        // Once the player approves one for this trigger, the choice is made:
+        // the other is not offered (the reaction budget is 1/round anyway).
+        const alreadyPicked = (protector.reactions || []).some(x => x.id === protector._reactionApprovedId && x.trigger === 'on_ally_damaged');
+        if (alreadyPicked) continue;
+        for (const r of (protector.reactions || [])) {
+          if (r.trigger !== 'on_ally_damaged' || !isReactionUsableNow(protector, r, state)) continue;
+          // Interceptor Drone only reaches allies within 3; Riposte Guard
+          // only answers when the attacker is adjacent to the Guardian;
+          // Intercept only answers when the Guardian can reach the attacker
+          // within 5 hexes of movement.
+          if (r.halveDamage && Hex.hexDistance(protector, hero) > (r.protectRange || 3)) continue;
+          if (r.fixedDamage !== undefined && !r.interceptStrike && Hex.hexDistance(protector, enemy) > 1) continue;
+          if (r.interceptStrike && !canReachAdjacentWithin(state, protector, enemy, 5)) continue;
+          const key = keyFor(protector, r);
+          if (declined[key] || protector._reactionApprovedId === r.id) continue;
+          return { unitUid: protector.uid, unitName: protector.name, reactionId: r.id, reactionName: r.name, description: r.description || '', trigger: 'on_ally_damaged', attackerUid: enemy.uid, attackerName: enemy.name, key };
+        }
       }
     }
     // Booby Trap: the enemy has movement left, cannot attack anyone yet,
