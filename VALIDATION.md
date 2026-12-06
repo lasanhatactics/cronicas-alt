@@ -406,3 +406,236 @@ Fix, two halves:
 2. **Fallback so it can never happen again:** `getHeroVisualPaths` now also returns `portraitFallback` / `standeeFallback` (same race as Warrior — every race has Warrior art in both formats); carried through `computeHeroDerived` and arena unit objects. UI: a capture-phase `document` error listener swaps any `<img data-fallback="...">` to its fallback once (no loop); all 6 hero `<img>` tags (party builder portrait/standee, turn card, 3 unit cards) carry `data-fallback`. Board renderer: `_getImage` records broken sources, `_getUnitImage(unit, kind)` returns the fallback when the primary is broken or complete-but-empty. No mechanics changed.
 
 Tests: focused harness `~/workspace/issue13_test.js` **14/14 PASS** — all 45 combos have both files on disk; fallbacks correct for all 45 + fallback files exist; real app in node vm (existing UI-harness stub): party screen renders Elf Stalker with the new portrait + standee and both `data-fallback` attributes; error listener swaps a broken img once and never loops; `_getUnitImage` returns primary when healthy, fallback when broken. Regression: UI harness 28/28, audit engine 145/145, `node --check` on every .js, JSON unchanged. Honest limit unchanged: no live browser playthrough — Renato sees the new art in the live game.
+
+---
+
+## ALT — data build (data agent, 2026-12-06)
+
+Scope: DATA FILES ONLY — `data/bg3/heroes.json` (new) and
+`data/bg3/enemies.json` (rewritten). No `.js` touched, nothing pushed,
+v3/v2/private-IP copies untouched. `data_bundle.js` NOT regenerated
+(test agent owns it).
+
+### What was built
+
+- **heroes.json — 6 Order heroes, 48 abilities total** (starter + 7
+  pool each). Party assumption: pick 3 of 6. Every hero: basicAttack
+  (fixed damage, cost-free — the only cost-free ability), starterAbility
+  (in pool), mechanic with a verified engine handler, 2 passives with
+  implemented effect types only, 1 reaction.
+  - Artificer (Human): HP 16+3/lv, basic 5 piercing r6, Tech Shield
+    (`on_turn_start`), starter Incendiary Device 8 fire burst 1.
+  - Forged Warrior: HP 22+4/lv, basic 6 slashing r1, DR 1, Overclock
+    Core (`on_turn_start_choice`), starter Seismic Slam 8 + Prone.
+  - Dwarf Demolisher: HP 18+4/lv, basic 5 piercing r7, Stoneform
+    (`on_forced_move`), starter Frag Grenade 8 burst 1 + Bleed.
+  - Human Guardian: HP 20+4/lv, basic 5 slashing r2, DR 1, Healing
+    Device (`on_drop_to_zero`), starter Shield Bash 7 + Prone.
+  - Dwarf Alchemist: HP 16+3/lv, basic 4 acid r5, Alchemical Adaptation
+    (`on_damaged`), starter Healing Draught (heal 8).
+  - Forged Sparkbearer: HP 15+3/lv, basic 5 lightning r6, Magnetic
+    Polarity (`on_turn_start_choice`), starter Chain Lightning 8 + Slow.
+- **enemies.json — all 12 enemies converted** to the fixed system:
+  fixedDamage = round(avg of dice) + powerBonus (1d4→3, 1d6→4, 1d8→5,
+  1d10→6, 2d6→7, 2d8→9); weapon abilities: total = basic fixed +
+  round(avg of bonus dice); `usesWeapon` removed everywhere (fixedDamage
+  is the total). Deleted: `ac`, `attackBonus`, `saveDC`,
+  `saveAdvantages`, `damageDice`, `bonusDamageDice`, `saveStat`,
+  `defenseSave`, `halfOnSave`, `sneakAttack`; `onFailCondition` →
+  `onHitCondition` (conditions apply always on hit). Kept: factions,
+  mini-boss/boss flags, HP/speed/range/powerBonus, resists, DR,
+  immunities, elite handling fields.
+- **Bug fixed in v3 data:** Crater Brute and Orckin Reaver claimed
+  "DR 1" in text but had `damageReduction: 0` — now really 1.
+- **Dead v3 data fixed:** Brute's `counterAttack: true` reaction was
+  never read by the engine (it reads `counterWeaponStrike`) — now
+  `counterWeaponStrike: true`.
+- **Reactions re-authored (no d20):** `imposeDisadvantage` / `acBonus`
+  → `halveDamage` (`on_damaged`) or `counterWeaponStrike`
+  (`on_damaged_melee`). `on_ally_damaged` and `on_attacked` triggers
+  NOT used (first never fires in the engine, second dies with the d20).
+- **Conditions:** Sundered/Illuminated redefined as "+2 damage taken
+  from every attack" (engine TODO — see below); Frightened → Weakened;
+  Blinded unused. Only conditions in `CONDITION_META` are used.
+- **Art:** the 6 `hero_<id>` portraits/standees already existed in the
+  repo (Warrior file is `hero_forged_warrior`, JSON uses the real name);
+  standees 6/6 transparent (corner alpha 0, checked with PIL).
+
+### Verification (own runs, not copied claims)
+
+- `node` JSON.parse OK on both files.
+- `/tmp/verify_alt_data.py`: **708 checks PASS, 0 FAIL** — structure,
+  exactly one cost field per non-basic ability, upgrades tiers 1+2 on
+  all 48 hero abilities (each +2 damage / −1 cooldown / +1 range),
+  zero forbidden tokens in either file (`damageDice`,
+  `bonusDamageDice`, `healDice`, `ac`, `attackBonus`, `saveDC`,
+  `saveStat`, `rollDice`, `d20`, "hit chance", "saving throw", "DC ",
+  any `NdX` dice notation, `\bAC\b`, `\bDC\b`, `\bsave\b`), every
+  mechanic hook id exists in `MECHANIC_HANDLERS`, every `vfxStyle`
+  exists in v3 data/engine, every condition exists in
+  `CONDITION_META`, every passive effect type is referenced in the
+  engine, summon `clockwork_turret` exists in `SUMMON_TEMPLATES`.
+
+### Engine TODOs the data assumes (for engine agents)
+
+1. `heal` abilities use `healFlat` — the engine `heal` branch still
+   rolls `spec.dice` (`healDice`).
+2. `forged_overclock` handler grants "+1d6 damage" — must become +4 fixed.
+3. `counterWeaponStrike` rolls d20 + weaponDice — must become a
+   fixed-damage counter.
+4. `sundered` / `illuminated` must mean "+2 damage taken" in
+   `applyDamageToUnit` (today they only feed the deleted AC stack).
+5. Faction mechanics with NO engine handler: Pack Hunt (Natural
+   Beasts), Purifying Light (Ascended Extremists), Meteor Corruption
+   (Unnatural Beasts) — implement the fixed effects described in the
+   data or the mechanic is text-only.
+6. `SUMMON_TEMPLATES` still use `damageDice`/`ac` (engine code).
+7. `cunning_dash_disengage` (Ghoul/Fusilier escape) — Dash as a
+   generic action is deleted; decide if the ability effect stays.
+8. `tech_shield` (Artificer mechanic) has a verified handler but no v3
+   data ever used it — orphan handler, reused deliberately.
+
+### Assumptions (decided by the data agent; Renato can revert)
+
+- Party = 3 of 6 Order heroes; upgrades max +2 tiers; basicAttack IS
+  the fixed starting weapon (no equipment selection); enemies convert
+  to fixed (not kept on d20); condition-cost abilities carry no
+  cooldown and are always damaging (so +damage upgrades apply);
+  support abilities use cooldown/charges costs.
+- Honest limits unchanged: no live browser playthrough, no full
+  10-arena run, balance untested by humans — the fixed numbers are a
+  starting point from the §4.3 conversion rule, not a balance pass.
+
+---
+
+## ALT — engine rewrite (engine agent, 2026-12-06)
+
+Scope: ONE FILE ONLY — `src/core/bg3Combat.js` (8,449 lines v3 copy → **4,943 lines**).
+No other file touched (`hex.js` read only, not edited; no `app.js` / `boardRenderer.js` /
+data / `sfx.js` changes). v3/v2/private-IP copies untouched. Nothing pushed (alt repo
+has no remote). Backup of the pre-rewrite file: `/tmp/bg3Combat.v3.bak.js`
+(ephemeral; the v3 copy in git is the durable fallback).
+
+### Harness results (own runs, 2026-12-06)
+
+| Harness | Result | What it covers |
+|---|---|---|
+| ALT engine harness (`/tmp/alt_harness.js`) | **120 PASS, 0 FAIL** | (a) all 6 heroes instantiate (HP/speed/basic/starter/mechanic/initiative/visuals, no d20 fields); (b) warrior basic deals exactly spec.total over 20 trials, no variance; DR 1 reduces 7→6; (c) shield absorbs before HP (10 absorbs 7, spill 2 to HP), Interceptor Drone halves 10→5 + cooldown, Retaliatory Plating counter-hits fixed; (d) Frag Grenade applies Bleeding on hit, Frightened meta documents Weakened mapping; (e) `drawLevelUpChoices` 3 distinct valid options ×10 draws, apply new + apply upgrade, maxed (+2) never offered, tier +2 applies (Slam 8→12); (f) arena 1 builds + engine-driven combat completes (victory, 29 turns), arena 10 builds with boss (initiative 3) |
+| ALT 10-arena sweep (`/tmp/alt_sweep.js`) | **10/10 arenas complete, 3/10 victories** | Naive driver (basic attack + first usable ability, no reactions, 1 level-up choice per arena): arenas 1, 3, 8 won; the rest lost — driver weakness, not engine errors. No stalls, no exceptions, no unknown-mechanic warnings in any arena. Balance untested by humans. |
+| `node --check` | PASS | `bg3Combat.js` after every transform part. |
+| v3 `audit_engine_test.js` / `final_review_test.js` | NOT RUN | They test the d20 system (hit odds, saves, crits, tree nodes, slots, runes) — none of it exists in ALT. Not fudged; see §"Grep-proof" for the ALT replacement proof. |
+| Live browser playthrough | NOT DONE | Honest limit unchanged: no live browser playthrough; Renato judges in the live game. |
+
+### Grep-proof (zero d20 remnants in code)
+
+`grep -nE "rollD20|rollDice|getEffectiveDefense|calculateHitOdds|spellSaveDC|attackBonus|critThreshold|hasTreeRule|getTalentTree|purchaseTreeNode|getSlotUnlockLevels|ensureHeroAbilitySlots|equipAbility|grantLevelUp|collectTreeNodeEffects|getDefaultLearnedSkills|generateHeroSkillChoices|applyHeroSkillChoice|canHeroUseItem|resolveEquipmentWithHandRules|BG3_FEATS|STAT_KEYS|STAT_LABELS|getAvailableTreeNodes|findTreeNode|saveDC|acBonus|imposeDisadvantage|punishMissDice|defenseSave|isShove|useOverclock|getBerserkerBloodBonus|getAreaHitOdds|getMultipleAttackPenalty|rollUnitSavingThrow|computeAdvantageState|runSaveTargetLoop|finishSaveAbility|resumeForeseenChoice|getLineageById|getClassById|getAbilityPool|featsList|classId|lineageId"` → **zero matches**.
+`grep -nE "rollD20|rollDice|...|attackBonus|..."` in `instantiateEnemyForArena` / whole file for `ac`/`attackBonus`/`saveDC` reads → zero (enemy units carry no such fields; verified in harness (a) by JSON-string scan of every hero unit).
+
+Intentional survivors (documented, not d20):
+- `fixedDiceAvg(diceStr)` + `parseDice` — deterministic legacy converter (round of dice average: 1d4→3, 1d6→4, 1d8→5, 1d10→6, 2d6→7, 2d8→9, 2d10→11, 3d8→14, 3d10→17, 4d10→22). Used ONLY as a fallback when old data still carries a `damageDice`/`healDice` string; ALT data uses `fixedDamage`/`healFlat`. Never rolls.
+- `formatDiceFormula` — kept as a thin compat wrapper over `formatFixedDamage` (converts a legacy dice string via its fixed average, never rolls). UI agent: prefer `formatFixedDamage(fixed, mod, damageType)`.
+- String literal `reduceDamageFormula === '1d8_con'` (legacy reaction data) → fixed 5 damage reduction. Comments mentioning old dice values for provenance (e.g. "ALT fixed: 1d4 avg").
+
+### 1. Subsystems DELETED (whole)
+
+- **d20 core**: `rollD20`, `rollDice` (76 call sites), `runSaveTargetLoop`, `finishSaveAbility`, `rollUnitSavingThrow`, `calculateHitOddsVsTarget`, `getAreaHitOdds`, `getEffectiveDefense`, `computeAdvantageState`, `canTriggerSneakAttack`, `getCasterSaveDC`, `getMultipleAttackPenalty`, `getPassiveCritMin`, `getForeseenCharges`, `findForeseenOracle`, `resumeForeseenChoice`, Foreseen/Oracle pause-resume machinery entirely.
+- **Talent tree / slots / feats / equipment**: `BG3_FEATS` catalog (~550 lines), `STAT_KEYS`/`STAT_LABELS`/`SAVE_STAT_MAP`/`SAVE_STAT_NAME`, `getDefaultLearnedSkills`, `generateHeroSkillChoices`, `applyHeroSkillChoice`, `getSlotUnlockLevels`, `getAbilityPool` (v3), `ensureHeroAbilitySlots`, `equipAbility`, `getTalentTree`, `findTreeNode`, `getAvailableTreeNodes`, `purchaseTreeNode`, `collectTreeNodeEffects`, `grantLevelUp`, `resolveEquipmentWithHandRules`, `canHeroUseItem`, `getClassById`, `getLineageById`, `getProfBonus`, `hasTreeRule` ENTIRELY (52 call sites — full delete; every site resolved, see §2), `useOverclock` (generic overclock; the Forged hero mechanic `forged_overclock` is separate and kept).
+- **Generic actions**: Dash, Shove (`isShove` section + both AI shove branches + step-6 Dash branch), Disengage, generic basic attack — from `executeAbility` and action definitions. Movement stays, without Dash.
+- **Reaction types that cannot work fixed**: `imposeDisadvantage`, `acBonus`, `punishMissDice`, triggers `on_attacked` / `on_hit_by_attack` / `on_missed_melee` (a miss cannot happen), `on_ally_damaged` is unused by ALT data (no ALT reaction uses it). Reaction prompts stay (Use/Save, 1/round + cooldown).
+- **Mechanics handlers deleted** (no ALT hero/enemy uses them): `zone_control`, `rage_on_damage` (+ its `applyDamageToUnit` dispatch + `rageBonus` field), `rise_again` (superseded by Deathless Hunger), `ambush`, `overclock` (generic), `orckin_crater_adaptation`, `fleshweaver_adaptive_organs`, `ghoulkin_adaptive_feast`, `beastkin_primal_metamorphosis`, `engineer_modular_loadout`, `warlord_war_doctrine`, `elf_aether_field`, `warrior_shield_wall`, `woodfolk_sylvan_swap`, `stalker_ghost_trail`, `aetherborn_winged_momentum`, `oracle_foreseen_paths`, `scout_slipstream`, `ritualist_malediction_web`.
+- **Choice cases deleted** in `applyChoiceSelection`: `engineer_modular_loadout`, `warlord_war_doctrine`, `beastkin_primal_metamorphosis`, `ghoulkin_adaptive_feast`, `woodfolk_sylvan_swap`, `oracle_foreseen_paths`.
+- **Other deletions**: `getBerserkerBloodBonus`, `hasLoremasterBearBond`, `getBaluarteGuardPenalty`, `elfAuraIgnoreTerrain`, `warlordAuraRadius`, `hasCaptainAuraBonus`, `getCaptainAuraDamageBonus`, `auraAttackBonus`, `auraSaveBonus`, `summonAuraBonusFor`, `banditSalvageAtk`, `SUMMON_TEMPLATES` v3 versions (replaced, see §2), `CONDITION_META` v3 descriptions (re-authored, see §2). `DEBUFF_CONDITIONS` no longer lists `frightened` (it maps to Weakened on application and can never be present).
+
+### 2. Re-authored effects (old → new)
+
+**Combat resolution**
+- Attack: d20 + attack bonus vs AC, crit 20 / fumble 1, advantage 2d20 → **always hits for exactly `spec.total`** (ability `fixedDamage` + fixed passive/aura/condition modifiers). `runAttackTargetLoop` rewritten; `beams = spec.beams || multiShot + extraStrikes`.
+- `getAbilityRollSummarySpec` → `{ isOffensive, isHeal, isAutoHit: true, fixedDamage, mod, total, formula, damageType, beams }`. `mod` = passive flat + aura + blessed +2, hawkeye +5 (ranged only), arcane overload +5, hex curse +4, hunters mark +4, weakened −2. Heal branch uses `healFlat` else `fixedDiceAvg(healDice)`.
+- `applyDamageToUnit` kept (plain number in, DR / resist-halving / shield-as-temp-HP out) +: **Sundered / Illuminated / Exposed = +2 damage taken**, applied AFTER resistance halving, BEFORE DR/shield. No dice inside. Concentration: ANY damage breaks it (no save, no DC) — dormant, no ALT ability uses concentration.
+- Counter-weapon strike: d20 + weapon dice → **always hits for the defender's basic-attack spec.total** (fallback `target.fixedDamage || 5`).
+- Parry `reduceDamageFormula '1d8_con'` → **fixed 5** (1d8 avg; CON removed). No ALT reaction uses it; branch kept for safety.
+- Agathys thorns 2d6 → **7 shadow**. Marked detonation 1d6 → **+4 fixed**, mark consumed. Push collision 1d4 → **3**. Fire surface 1d4+1 → **3**. Blighted hex (Meteor Corruption) → **3 shadow**. Ice surface: save deleted, **always Prone**. Spirit Guardians pulse 2d8 → **9 slashing**, no save, + Hamstrung. Second Wind 1d10+level → **6 + level**. Leap strike: STR save + dice → **always hits, `fixedDamage + bonusDamageFlat`**. Tiger leap 1d8+STR → **ability `fixedDamage` (else 5)**.
+- Healing: every `heal`/`mass_heal`/`heal_and_ward`/`mass_heal_and_haste`/`party_mass_heal`/`single_heal_and_haste` branch → **`healFlat` else `fixedDiceAvg(healDice)`**. `healUnit` rewritten (plain fixed heal, downed-revive only; tree/ritualist/healer-ward blocks removed).
+- Zones: `createZone` `damageDice` → `fixedDamage` field on the zone (else `fixedDiceAvg` fallback). Zone entry damage uses the fixed value.
+- `formatDiceFormula` → `formatFixedDamage(fixed, mod, damageType)` (+ compat wrapper, see above).
+
+**Conditions (§2.8)**
+- Apply ALWAYS on hit (no saves). **Frightened → Weakened** in `addOrRefreshCondition` (same duration). Blinded kept in meta ("loses Reactions, cannot make Opportunity Attacks") — unused by ALT data.
+- Meta re-authored: Sundered/Illuminated/Exposed "+2 Damage Taken"; Prone = standing costs half movement only; Paralyzed = cannot act, loses Reactions (no auto-crit); Hawkeye = +5 fixed damage on next ranged attack; Hunters Mark = +4 extra damage from weapon attacks; Hexed/Hex Curse = +4 shadow per hit (save penalty removed); Slowed = −1 movement only; Poisoned = 2/turn only; Ensnared = movement halved only; Shield of Faith = gains 6 Temp Shield (no AC); Blessed = +2 fixed damage on attacks (was +1d4 to attacks/saves); Hasted = +1 Action +2 Movement (no +2 AC); Arcane Overload = +5 damage on next hit (was +1d8); Spirit Guardians = 9 slashing; Raging = half physical damage +2 damage (no Shove advantage); Reckless Exposed = takes +2 damage from every attack; Bleeding 3/turn, poison 2/turn unchanged (already fixed).
+
+**Reactions**
+- Kept triggers: `on_damaged` (halveDamage) + `on_damaged_melee` (counterWeaponStrike) + `on_enemy_leave_melee` (Opportunity Attack). `decideEnemyReaction`: halve/reduce fires when expected damage ≥ 60% of hp+shield (would kill/nearly kill); counter only when it would finish a low attacker (hp ≤ 12); opportunity only if it kills. `getPendingReactionForAttack` / `checkEnemyStepReactionPrompt` now scan only `on_damaged` (+ opportunity).
+- Opportunity Attack: d20 vs AC, Sentinel double-roll, WarCaster 1d6, bonus dice → **always hits for the enemy's basic-attack spec.total** (+ `opportunity_attack_bonus.fixedDamage` if present); halt-movement kept only via `oppBonus.haltMovement`.
+
+**Mechanics (kept / implemented / stubbed)**
+- Kept real: `revive_once`, `ignore_push`, `adapt_resist`, `tech_shield`, `human_second_wind_protocol`, `undead_deathless_hunger`, `wild_impure_feral_adaptation` (+1 damage via `_feralDamage`, heal 4), `forged_overclock`, `sparkbearer_magnetic_polarity`, `order_bandits_salvage_discipline` (+3 mov on ally death; the old "+1 Attack with adjacent ally" was already removed from data).
+- **Implemented (were handler-less)**: `natural_beasts_pack_hunt` — +2 vs flanked target, +3 after moving 4+ hexes in a turn (in `computePassiveBonus`; handler is a stub because the effect is computed, not dispatched). `ascended_extremists_purifying_light` — REAL `on_hit` handler: victim becomes Illuminated 2 turns; the +3 damage vs Illuminated lives in `computePassiveBonus`. `unnatural_beasts_meteor_corruption` — stub handler; effect is inline: `executeMove` blights every hex left behind (2 turns) and entering a blighted hex deals 3 shadow (in `applySurfaceOrHazardOnEnter`).
+- `forged_overclock`: **+1d6 → +4 fixed** (`_overclockDamageFlat`, set in `applyChoiceSelection`, consumed in `runAttackTargetLoop`, cleared in `endUnitTurn`).
+- `cunning_dash_disengage`: **KEPT as a movement effect** (disengage = no Opportunity Attacks + 2 hexes of movement, `disengaged` condition). Dash as a generic action is deleted, but the effect is a named ability on Ghoul/Fusilier, so it survives as an ability effect, not a generic action.
+- `dwarf_stoneform`: stub handler (checked inline in push/pull/condition code).
+- `collectUnitMechanics` rewritten: pushes `hero.mechanic` from `db.heroes` via `heroData.heroId`, plus `template.enemyFaction.mechanic` + `template.mechanic`.
+
+**Summons** — `SUMMON_TEMPLATES` all fixed (no AC/dice): wolf basic 5 / bite 8 + Prone; bear basic 6 / swipe 9 + Prone, roar = `phalanx_fortify`; mastiff basic 5 / bite 8 + Prone + Hamstrung; raven basic 4 / peck 7 + Blinded; **clockwork_turret basic 5 / shot 8** (Artificer's summon); primal bear basic 6 / swipe 9 + Prone; spirit raven basic 4 / peck 7 + Blinded; briar hound basic 5 / bite 8 + Prone. (Bite totals = base dice avg + bonus dice avg, e.g. 1d8→5 + 1d4→3 = 8.) `instantiateSummonUnit`: fixed HP `baseHp + hpPerLevel*(lvl-1)`, fixed basic attack, no AC/attack bonus/stats; initiative = caster − 0.1. Max 1 summon per character (tree second-turret deleted).
+
+**Hero creation** — `computeHeroDerived` rewritten: reads `db.heroes` by `heroData.heroId`; `maxHp = baseHp + hpPerLevel*(level-1)`; basic attack action built from `hero.basicAttack` (`fixedDamage`/`damageType`/`range`/`vfxStyle`); learned abilities = starter + `heroData.learnedAbilities`, tiers applied via `applyAbilityTier`; reactions = Opportunity + hero reactions; passives / condImmunities / resistTypes copied. No stats/AC/DC/crit/slots/tree/feats/equipment fields. `instantiateHeroForArena` rewritten: clean unit (`heroId`, fixed `initiative` from hero def, `fixedDamage`, `damageType`, `learnedAbilities`, `abilityTiers`, `abilityPool`, charges from `chargesPerArena`, `startShield`/`startConditions` from hero def). `instantiateEnemyForArena`: `fixedDamage = template.fixedDamage + floor((level-1)/3)`; initiative boss 3 / mini-boss 2 / others 1. `getHeroVisualPaths(heroId)` now takes ONE argument (was `(lineageId, classId)`) and returns `assets/portraits/hero_<id>.jpg` / `assets/standees/hero_<id>.png` (Warrior file is `hero_forged_warrior` — JSON filename used). New: `getHeroById(db, id)`.
+
+**executeAbility** — removed spell-slot/quiver/combo/morale deductions and extra-attack granting (a banked free extra attack from commander orders is spent instead of the action). `phalanx_fortify`: adjacent enemies Weakened always (no save), ward = `maxPhalanxWard || 5+level`. `unbreakable_bastion`: +12 shield, "+2 AC" text removed. `hawkeye_focus`: text "+5 damage". `command_ally_strike` / `commander_strike` (Varn): always-hit fixed (ally basic spec.total, + `bonusDice` avg if present), tree second-ally deleted. `werebeast_form`: Shield of Faith application removed (kept Raging + shield + movement). `applyCondition` on damaging abilities now applies on hit in `runAttackTargetLoop` (bug found by harness: Frag Grenade's Bleed was never applied — fixed 2026-12-06). `createZone` damage uses `fixedDamage`. `autoHit`/`autoHitZone` branch: fixed `spec.total`, no save. `defenseSave` branch deleted. Shove section deleted.
+
+**Movement / turns** — `executeMove`: Opportunity Attack always hits (see above); `elfAuraIgnoreTerrain`, `scout_slipstream`, `stalker_ghost_trail`, `woodfolk_sylvan_swap`, `aetherborn_winged_momentum` move blocks removed. `beginUnitTurn`: scout/barbarian/feat/tree blocks, `once_per_arena_mark_auto_crit`, turret-acts-twice, poison-tree +1d4/turn removed; fire tile 1d4 → 3. `endUnitTurn`: `_overclockDamageFlat = null`.
+
+**Arena** — `createArenaState`: initiative = fixed `u.initiative` (heroes from hero def 1–3, enemies boss 3 / mini-boss 2 / others 1), sort desc, heroes-first tie-break. Warlord/Oracle arena-start tree blocks deleted. Arena-10 add: `rogue_automaton` does not exist in ALT enemies → **crater_brute** used as the arena-10 guardian (assumption). `spawnEdgeReinforcements` initiative: fixed (enemy default 1).
+
+### 3. AI scoring rule (`scoreHeroTargetForAI`)
+
+No AC/advantage. Score = **+18** if hero HP ≤ `8 + 2*enemy.level` (killable by a typical hit) **+ 12 × (1 − hp/maxHp)** (prefer wounded) **+ 8** if the hero is concentrating **− 0.5 per shield point** (cap −6) **− 2 per DR point** **+ hero's basic-attack `fixedDamage`** (threat: dangerous heroes draw fire) **+ 6** if another enemy is already adjacent to the hero (Pack Hunt synergy). Highest score is attacked first. `performEnemySingleStep` otherwise unchanged (bonus-heal / command / self-buff / offensive-bonus / specials / basic / movement; Shove and Dash steps deleted).
+
+### 4. Level-up API (NEW — for the UI agent)
+
+```js
+drawLevelUpChoices(dbOrState, heroData) -> Option[]
+// dbOrState: a db ({heroes}) or a state ({db}). heroData: { heroId, level,
+//   learnedAbilities: [ids], abilityTiers: { [abilityId]: 0..2 } }.
+// Returns up to 3 shuffled (Fisher-Yates) DISTINCT options. Each option:
+//   { kind: 'new'|'upgrade', abilityId, tier?, name, description,
+//     choiceId: 'new:<id>' | 'upgrade:<id>', ability, upgrade? }
+// 'new' = unlearned ability from the hero's pool (8). 'upgrade' = learned
+// ability at tier < 2 with an upgrades entry for tier+1. Never offers
+// duplicates, already-learned 'new' options, or already-maxed upgrades.
+// If fewer than 3 valid options exist, returns fewer (never a fake option).
+
+applyLevelUpChoice(dbOrState, heroData, choiceIdOrOption) -> { ok, reason? }
+// choiceIdOrOption: a choiceId string ('new:<id>' / 'upgrade:<id>') or the
+// option object itself. 'new' appends to heroData.learnedAbilities;
+// 'upgrade' increments heroData.abilityTiers[abilityId] (max 2, rejects
+// already-maxed / not-learned). Returns { ok: false, reason } on invalid input.
+
+applyAbilityTier(abilityDef, tier) -> abilityDef (copy)
+// Applies upgrade deltas cumulatively: fixedDamage +delta, cooldown −delta
+// (min 0), range +delta. Used by computeHeroDerived when building learned
+// abilities; each tier is +2 fixed damage OR −1 cooldown OR +1 range.
+
+getHeroAbilityPool(db, heroId) -> [abilityDefs]  // the hero's pool of 8
+getHeroById(db, id) -> heroDef | null
+```
+
+### 5. Exports (changed)
+
+Removed from `global.TacticsBG3Combat`: `STAT_KEYS`, `STAT_LABELS`, `canHeroUseItem`, `resolveEquipmentWithHandRules`, `getDefaultLearnedSkills`, `generateHeroSkillChoices`, `applyHeroSkillChoice`, `getBerserkerBloodBonus`, `calculateHitOddsVsTarget`, `getAreaHitOdds`, `getEffectiveDefense`, `rollUnitSavingThrow`, `getMultipleAttackPenalty`, `getSlotUnlockLevels`, `getAbilityPool`, `ensureHeroAbilitySlots`, `equipAbility`, `getTalentTree`, `getAvailableTreeNodes`, `purchaseTreeNode`, `collectTreeNodeEffects`, `grantLevelUp`, `findTreeNode`, `hasTreeRule`, `useOverclock`. Added: `getHeroById`, `getHeroAbilityPool`, `applyAbilityTier`, `drawLevelUpChoices`, `applyLevelUpChoice`, `formatFixedDamage`, `fixedDiceAvg`. **UI agent must update `app.js`/`boardRenderer.js` call sites** (they still reference the deleted exports: hit-odds display, tree/slot UI, skill-choice modal, equipment). `getHeroVisualPaths` signature changed to `(heroId)` — update callers.
+
+### 6. Assumptions (where plan/spec were silent — engine agent decisions)
+
+- Fixed-dice conversion = round of dice average (see Grep-proof table). Applied uniformly to legacy `damageDice`/`healDice` fallbacks.
+- Sundered / Illuminated / Exposed = +2 damage taken, AFTER resistance halving, BEFORE DR/shield.
+- Concentration breaks on ANY damage (no save/DC). Dormant — no ALT ability uses it.
+- Frightened → Weakened (same duration). Blinded kept in meta, unused.
+- Spec modifiers: blessed +2, hawkeye +5 (ranged only), overload +5, hex_curse +4, hunters_mark +4, weakened −2.
+- Pack Hunt: +2 vs flanked, +3 after moving 4+ hexes (additive). Purifying Light: +3 vs Illuminated (attacker must have the mechanic). Feral Adaptation stacks +1 damage per fallen ally, uncapped (v3 text said so; kept).
+- Enemy initiative: boss 3, mini-boss 2, others 1. Hero initiative from `heroes.json` (1–3).
+- Arena-10 guardian: crater_brute (no `rogue_automaton` in ALT data).
+- `cunning_dash_disengage` kept as a movement ability effect (see §2).
+- Summon bite totals computed as base dice avg + bonus dice avg.
+- Parry legacy formula `'1d8_con'` → fixed 5, branch kept for safety (no ALT reaction uses it).
+- `formatDiceFormula` kept as a compat wrapper (never rolls); `parseDice`/`fixedDiceAvg` kept as the deterministic legacy converter.
+- `getHeroVisualPaths` falls back to the Artificer pair when an id is unknown.
+- Level-up draws use `Math.random` Fisher-Yates shuffle; options are validated real (no fakes) even if fewer than 3 exist.
+- Data-agent TODOs 1–7 from the section above are all DONE by this rewrite (healFlat, overclock +4, fixed counter, Sundered/Illuminated +2, Pack Hunt / Purifying Light / Meteor Corruption implemented, SUMMON_TEMPLATES fixed, `cunning_dash_disengage` decided). TODO 8 (tech_shield orphan handler) — reused deliberately: it is the Artificer's mechanic and fires on turn start.
