@@ -528,9 +528,14 @@
   // ALT fixed-damage formatter. formatFixedDamage(fixed, mod) -> "5 piercing"
   // style label; formatDiceFormula is kept as a compat wrapper that converts
   // a legacy dice string to its fixed average (never rolls).
+  // ALT redesign: damage types are never shown to the player (they add
+  // nothing now that resistances are gone), so this display formatter
+  // ignores its damageType argument and returns just the number.
+  // Types still exist internally (Deathless Hunger, DR physical vs
+  // magical) — only the DISPLAY drops them.
   function formatFixedDamage(fixedDamage, mod, damageType) {
     const base = Math.round((fixedDamage || 0) + (mod || 0));
-    return damageType ? `${base} ${damageType}` : `${base}`;
+    return `${base}`;
   }
   function formatDiceFormula(diceStr, mod, extraDiceStr) {
     if (typeof diceStr === 'number') return formatFixedDamage(diceStr, mod);
@@ -721,7 +726,7 @@
       fixedDamage: ba.fixedDamage,
       damageType: ba.damageType,
       vfxStyle: ba.vfxStyle || (isRanged ? 'projectile' : 'slash'),
-      description: ba.description || `Action: ${ba.name} — always hits for ${ba.fixedDamage} ${ba.damageType || ''} damage. No cost.`
+      description: ba.description || `Action: ${ba.name} — always hits for ${ba.fixedDamage} damage. No cost.`
     };
     const actions = [basicAttackAction];
     // ALT redesign: skill-bar mechanic abilities (Overclock Core, Master

@@ -242,7 +242,8 @@
   }
 
   // Fixed-damage line for an ability or basic attack, via the engine
-  // formatter: "8 fire", "5 piercing". Heal/shield effects use their own
+  // formatter: numbers only, no damage type (ALT redesign — types are
+  // never shown to the player). Heal/shield effects use their own
   // fixed numbers (healFlat / shieldFlat).
   function abilityEffectLine(ab) {
     if (!ab) return 'Tactical effect';
@@ -692,7 +693,7 @@
       queueHtml.push(`
         <div class="turn-portrait-card ${u.team} ${entry.isCurrent ? 'current' : ''}"
           data-tip-title="${escapeAttr(u.name)} (${escapeAttr(u.subtitle)})"
-          data-tip-body="Initiative: ${u.initiative} • HP: ${u.hp}/${u.maxHp} • Basic: ${u.fixedDamage || 0} ${u.damageType || ''} (always hits)">
+          data-tip-body="Initiative: ${u.initiative} • HP: ${u.hp}/${u.maxHp} • Basic: ${u.fixedDamage || 0} (always hits)">
           <div class="turn-portrait-wrap">
             <img src="${u.portrait}" alt="${u.name}" data-fallback="${u.portraitFallback || 'assets/portraits/hero_artificer.jpg'}">
             <span class="turn-step-badge">${entry.isCurrent ? 'NOW' : `${entry.orderNum}`}</span>
