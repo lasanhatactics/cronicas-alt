@@ -313,11 +313,11 @@
    {
     "id": "fw_seismic_slam",
     "name": "Seismic Slam",
-    "description": "Action: Slam the ground at an adjacent enemy. It always hits for 8 damage and knocks the target Prone for 1 turn. While Overclocked: also applies Bleeding for 2 turns. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Prone duration +1.",
+    "description": "Action: Charge up to 3 hexes toward an enemy within 4 hexes, then slam the ground for 8 damage and knock the target Prone for 1 turn. While Overclocked: also applies Bleeding for 2 turns. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Prone duration +1.",
     "fixedDamage": 8,
     "costType": "action",
     "damageType": "bludgeoning",
-    "range": 1,
+    "range": 4,
     "targetType": "enemy",
     "cooldown": 2,
     "onHitCondition": {
@@ -343,7 +343,11 @@
       "effect": "Prone duration +1",
       "conditionId": "prone"
      }
-    ]
+    ],
+    "effect": {
+     "type": "charge_strike",
+     "chargeHexes": 3
+    }
    },
    {
     "id": "fw_overclock_strike",
@@ -1211,6 +1215,41 @@
       "field": "bonusDamageVsConditionValue",
       "delta": 2,
       "effect": "+2 more damage vs Illuminated"
+     }
+    ]
+   },
+   {
+    "id": "grd_shield_bash",
+    "name": "Shield Bash",
+    "description": "Action: Charge up to 3 hexes toward an enemy within 4 hexes, then bash it with your shield for 7 damage and Taunt it for 1 turn (it must attack you if able). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Taunted duration +1.",
+    "fixedDamage": 7,
+    "costType": "action",
+    "damageType": "bludgeoning",
+    "range": 4,
+    "targetType": "enemy",
+    "cooldown": 2,
+    "effect": {
+     "type": "charge_strike",
+     "chargeHexes": 3
+    },
+    "onHitCondition": {
+     "id": "taunted",
+     "duration": 1
+    },
+    "vfxStyle": "smash",
+    "upgrades": [
+     {
+      "tier": 1,
+      "field": "fixedDamage",
+      "delta": 2,
+      "effect": "+2 damage"
+     },
+     {
+      "tier": 2,
+      "field": "conditionDuration",
+      "delta": 1,
+      "effect": "Taunted duration +1",
+      "conditionId": "taunted"
      }
     ]
    }

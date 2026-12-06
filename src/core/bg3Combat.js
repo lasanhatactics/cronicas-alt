@@ -592,20 +592,6 @@
     return null;
   }
 
-  function buildOpportunityReactionDef(isRangedWeapon) {
-    return {
-      id: 'react_opportunity',
-      name: 'Opportunity Attack (↺)',
-      isReaction: true,
-      trigger: 'on_enemy_leave_melee',
-      requiresMeleeWeapon: true,
-      disabledByRangedWeapon: !!isRangedWeapon,
-      description: isRangedWeapon
-        ? '🔒 BLOCKED: You are using a ranged weapon! Only melee weapons make Opportunity Attacks (↺).'
-        : 'Universal Reaction (↺): When an enemy tries to walk out of your melee reach, you strike them for free — always hits for your basic attack damage!'
-    };
-  }
-
   // ALT hero creation: reads data/bg3/heroes.json by heroData.heroId.
   // No stats, AC, attack bonus, spell DC, crit, spell slots, tree, feats,
   // equipment or ability slots. HP = baseHp + hpPerLevel*(level-1).
@@ -735,8 +721,9 @@
     const allAbilities = [...actions, ...learnedAbilities, ...skillBarAbilities];
 
     const maxHp = Math.max(8, (hero.baseHp || 14) + (hero.hpPerLevel || 3) * (level - 1));
+    // ALT balance (2026-12-06): Opportunity Attacks are AUTOMATIC, not a
+    // reaction — no OA reaction is attached to heroes anymore.
     const reactions = [
-      buildOpportunityReactionDef(isRanged),
       ...(hero.reactions || []).map(r => ({ ...r, isReaction: true }))
     ];
     return {
@@ -963,8 +950,9 @@
       description: `Action (●): ${tpl.name} attacks — always hits for ${tpl.fixedDamage + turretDamageBonus} damage.`
     };
     const abilities = [basic, ...(tpl.abilities || []).map(x => ({ ...x, fixedDamage: x.fixedDamage !== undefined ? x.fixedDamage + turretDamageBonus : x.fixedDamage }))];
+    // ALT balance (2026-12-06): Opportunity Attacks are AUTOMATIC, not a
+    // reaction — no OA reaction is attached to summons anymore.
     const reactions = [
-      buildOpportunityReactionDef(isRanged),
       ...(tpl.reactions || []).map(r => ({ ...r, isReaction: true }))
     ];
     const charges = {};
@@ -1055,8 +1043,9 @@
       description: `Creature attack — always hits for ${fixedDamage} damage.`
     };
     const abilities = [basic, ...(template.abilities || []).map(x => ({ ...x }))];
+    // ALT balance (2026-12-06): Opportunity Attacks are AUTOMATIC, not a
+    // reaction — no OA reaction is attached to enemies anymore.
     const reactions = [
-      buildOpportunityReactionDef(isRanged),
       ...(template.reactions || []).map(r => ({ ...r, isReaction: true }))
     ];
     const charges = {};
@@ -1238,14 +1227,122 @@
     );
   }
 
-  // Only a wielder of a Melee Weapon can make an Opportunity Attack!
-  function canMakeOpportunityAttack(unit) {
-    if (!unit || unit.knockedOut || unit.dead || !unit.reactionAvailable) return false;
-    if ((unit.reactionChargesThisRound ?? 1) <= 0) return false;
+  // ALT balance (2026-12-06): Opportunity Attacks. Threat is ALWAYS
+  // adjacent (range 1), regardless of weapon reach — the Guardian (basic
+  // range 2) threatens adjacent hexes only. Only melee/reach weapons
+  // threaten (basic range <= 2); ranged weapons never threaten. An OA is
+  // AUTOMATIC (no prompt), deals the attacker's basic attack fixed damage
+  // (always hits), and each unit may make at most 1 OA per round, reset at
+  // the start of its own turn (like reactions). OAs have their own budget —
+  // they do NOT consume the unit's reaction.
+  function threatensAdjacentHexes(state, unit) {
+    if (!unit || unit.knockedOut || unit.dead) return false;
     if (getCondition(unit, 'paralyzed') || getCondition(unit, 'blinded') || getCondition(unit, 'reaction_denied')) return false;
-    if (unit.disabledReactions?.includes('react_opportunity')) return false;
-    const isRangedWpn = !!unit.weapon?.ranged;
-    return !isRangedWpn;
+    if ((unit.weaponRange || 1) > 2) return false; // ranged weapons do not threaten
+    if (state && doesZoneBlindHex(state, unit.q, unit.r) && (unit.sightRange || 10) < 12) return false;
+    return true;
+  }
+  function canMakeOpportunityAttack(state, unit) {
+    if (!threatensAdjacentHexes(state, unit)) return false;
+    if (unit.oaUsedThisRound) return false;
+    return true;
+  }
+  // An attack counts as RANGED for OA purposes (trigger 2) when it is made
+  // from beyond reach: basic attacks use the weapon's range (> 2 = ranged);
+  // abilities use their effective range (> 2 = ranged). Move-then-strike
+  // abilities (Intercept, Charge) strike adjacent, so they are melee.
+  function isRangedAttackForOA(caster, ability) {
+    if (!ability) return false;
+    if (ability.effect?.type === 'intercept_strike' || ability.effect?.type === 'charge_strike') return false;
+    if (ability.isBasicAttack) return (caster.weaponRange || 1) > 2;
+    return getAbilityRange(caster, ability) > 2;
+  }
+  function getOpportunityAttackSpec(attacker, target, state) {
+    const oppBasic = attacker.abilities?.find(a => a.isBasicAttack);
+    return oppBasic
+      ? getAbilityRollSummarySpec(attacker, oppBasic, target, state)
+      : { total: attacker.fixedDamage || 5, damageType: attacker.damageType || 'piercing' };
+  }
+  // Resolves ONE automatic OA. Returns the damage result, or null if the
+  // attacker cannot make one right now. Visuals ride on vfxEvents: a
+  // floating "OPPORTUNITY ATTACK!" label + slash marker (the renderer draws
+  // the slash and plays the sword SFX) + the damage number.
+  function makeOpportunityAttack(state, attacker, target, vfxEvents) {
+    if (!canMakeOpportunityAttack(state, attacker)) return null;
+    attacker.oaUsedThisRound = true;
+    const oSpec = getOpportunityAttackSpec(attacker, target, state);
+    const res = applyDamageToUnit(state, target, oSpec.total, { attacker, damageType: oSpec.damageType, vfxEvents });
+    state.logs.push(`⚔️ OPPORTUNITY ATTACK! ${attacker.name} struck ${target.name} for ${res.dealt} damage!`);
+    vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: '⚔️ OPPORTUNITY ATTACK!', color: '#facc15', sfx: 'melee', slash: true });
+    vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: `-${res.dealt}`, color: '#f87171' });
+    return res;
+  }
+  // OA trigger 1 — leaving adjacency: the mover stepped from `fromHex` to
+  // `toHex`; every enemy that was adjacent before and is not adjacent now
+  // makes an OA (if it still can).
+  function checkLeaveAdjacencyOAs(state, mover, fromHex, toHex, vfxEvents) {
+    if (!state || !mover || mover.knockedOut || mover.dead) return;
+    if (getCondition(mover, 'disengaged')) return; // disengaged: no OAs
+    for (const enemy of state.units) {
+      if (enemy.team === mover.team || enemy.knockedOut || enemy.dead) continue;
+      if (Hex.hexDistance(enemy, fromHex) > 1) continue; // was not adjacent
+      if (Hex.hexDistance(enemy, toHex) <= 1) continue; // still adjacent
+      if (mover.knockedOut || mover.dead) break;
+      makeOpportunityAttack(state, enemy, mover, vfxEvents);
+    }
+  }
+  // OA trigger 2 — ranged attack while adjacent: every adjacent threatening
+  // enemy makes an OA against the attacker.
+  function checkRangedAttackOAs(state, attacker, vfxEvents) {
+    if (!state || !attacker || attacker.knockedOut || attacker.dead) return;
+    for (const enemy of state.units) {
+      if (enemy.team === attacker.team || enemy.knockedOut || enemy.dead) continue;
+      if (Hex.hexDistance(enemy, attacker) > 1) continue;
+      if (attacker.knockedOut || attacker.dead) break;
+      makeOpportunityAttack(state, enemy, attacker, vfxEvents);
+    }
+  }
+  // ALT balance (2026-12-06): charge movement — move up to `maxSteps`
+  // hexes toward `target`, stopping on the nearest free hex adjacent to it
+  // (shortest path; blocked and occupied hexes are avoided). Each step
+  // follows normal OA rules (leaving adjacency can provoke). Returns true
+  // if the unit ends adjacent to the target. Does not consume movLeft —
+  // the movement is part of the charge Action (like Intercept).
+  function moveTowardForCharge(state, unit, target, maxSteps, vfxEvents) {
+    if (!state || !unit || !target || unit.knockedOut || unit.dead) return false;
+    if (Hex.hexDistance(unit, target) <= 1) return true;
+    const occ = getOccupiedMap(state);
+    const startKey = Hex.hexKey(unit.q, unit.r);
+    const queue = [{ q: unit.q, r: unit.r, path: [] }];
+    const seen = new Set([startKey]);
+    let best = null;
+    while (queue.length && !best) {
+      const cur = queue.shift();
+      if (cur.path.length >= maxSteps) continue;
+      for (const n of Hex.hexNeighbors(cur)) {
+        const k = Hex.hexKey(n.q, n.r);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        const tile = state.board.tiles.get(k);
+        if (!tile || tile.blocked) continue;
+        if (occ.has(k)) continue;
+        const path = [...cur.path, n];
+        if (Hex.hexDistance(n, target) <= 1) { best = path; break; }
+        queue.push({ q: n.q, r: n.r, path });
+      }
+    }
+    if (!best) return false;
+    for (const stepHex of best) {
+      const prevStep = { q: unit.q, r: unit.r };
+      checkLeaveAdjacencyOAs(state, unit, prevStep, stepHex, vfxEvents);
+      if (unit.knockedOut || unit.dead) return false;
+      unit.q = stepHex.q; unit.r = stepHex.r;
+      unit.walkedThisTurn = (unit.walkedThisTurn || 0) + 1;
+      applySurfaceOrHazardOnEnter(state, unit, state.board.tiles.get(Hex.hexKey(stepHex.q, stepHex.r)), vfxEvents);
+      recomputeFogOfWar(state);
+      if (unit.knockedOut) return false;
+    }
+    return Hex.hexDistance(unit, target) <= 1;
   }
 
   function toggleReactionEnabled(unit, reactionId) {
@@ -1321,6 +1418,13 @@
       unit.conditions.push(rec);
     }
     return CONDITION_META[condSpec.id] ? CONDITION_META[condSpec.id].name : condSpec.id;
+  }
+
+  // ALT: a Taunted condition must remember WHO taunted (the Guardian), or
+  // the AI cannot force the victim to attack its taunter. Every path that
+  // applies a condition from an ability routes Taunted through here.
+  function withTaunter(caster, condSpec) {
+    return condSpec && condSpec.id === 'taunted' ? { ...condSpec, taunterUid: caster.uid } : condSpec;
   }
 
   // ALT redesign: Overloaded stacks (Sparkbearer). Each stack: +1 damage
@@ -2246,10 +2350,10 @@
           // ALT redesign: Sleeping Gas — Asleep only if the target was
           // ALREADY Poisoned before this hit.
           const prePoisoned = ability.alsoApplyIfCondition ? !!getCondition(target, ability.alsoApplyIfCondition.ifId) : false;
-          if (ability.onHitCondition) addOrRefreshCondition(target, ability.onHitCondition);
-          if (ability.secondaryOnHitCondition) addOrRefreshCondition(target, ability.secondaryOnHitCondition);
+          if (ability.onHitCondition) addOrRefreshCondition(target, withTaunter(caster, ability.onHitCondition));
+          if (ability.secondaryOnHitCondition) addOrRefreshCondition(target, withTaunter(caster, ability.secondaryOnHitCondition));
           // ALT: damaging abilities with applyCondition apply it on hit, always (no save).
-          if (ability.applyCondition) addOrRefreshCondition(target, ability.applyCondition);
+          if (ability.applyCondition) addOrRefreshCondition(target, withTaunter(caster, ability.applyCondition));
           if (ability.alsoApplyIfCondition && prePoisoned) addOrRefreshCondition(target, ability.alsoApplyIfCondition.apply);
           // ALT redesign: Warrior Overclocked payoff conditions.
           if (ability.overclockedApplyCondition && getCondition(caster, 'overclocked')) addOrRefreshCondition(target, ability.overclockedApplyCondition);
@@ -2390,6 +2494,20 @@
     const vfxEvents = [];
     const impacts = [];
     const vfxStyle = ability.vfxStyle || 'slash';
+
+    // ALT balance (2026-12-06): Opportunity Attack, trigger 2 — a ranged
+    // attack made while adjacent to a threatening enemy provokes an OA from
+    // each adjacent threatener, resolved before the attack lands. If an OA
+    // knocks the attacker out, the attack never happens (the Action was
+    // already spent — the attacker committed to the attack).
+    if ((ability.isBasicAttack || ability.fixedDamage !== undefined) && isRangedAttackForOA(caster, ability)) {
+      checkRangedAttackOAs(state, caster, vfxEvents);
+      if (caster.knockedOut || caster.dead) {
+        state.logs.push(`⚔️ ${caster.name}'s attack was interrupted by an Opportunity Attack!`);
+        checkArenaEnd(state);
+        return { ok: true, vfxEvents, anim: buildAbilityAnim(caster, ability, originHex, targetHex, preview.hexes, 'slash', '⚔️ OPPORTUNITY ATTACK!', [{ uid: caster.uid, q: caster.q, r: caster.r, isHit: true, isCrit: false }], vfxEvents) };
+      }
+    }
 
     // COUNTERSPELL Reaction ↺ when an enemy casts a special ability in sight!
     if (!ability.isBasicAttack && !ability.isCommonAction && isUnitVisibleToHeroes(state, caster)) {
@@ -2952,6 +3070,46 @@
           impacts.push({ uid: intTarget.uid, q: intTarget.q, r: intTarget.r, isHit: true, isCrit: false });
           checkArenaEnd(state);
         }
+      } else if (eff.type === 'charge_strike') {
+        // ALT balance (2026-12-06): Charge — move up to chargeHexes (3)
+        // toward the target, stopping adjacent, then strike with the
+        // ability's damage and on-hit condition. Charge movement follows
+        // normal OA rules; if an OA knocks the caster out mid-charge, the
+        // strike never lands (the effect block returns without damage).
+        const chTarget = getUnitAt(state, targetHex.q, targetHex.r);
+        if (chTarget && chTarget.team !== caster.team) {
+          const reached = moveTowardForCharge(state, caster, chTarget, eff.chargeHexes || 3, vfxEvents);
+          if (!caster.knockedOut && !caster.dead && reached) {
+            const spec = getAbilityRollSummarySpec(caster, ability, chTarget, state);
+            caster.attacksMade = (caster.attacksMade || 0) + 1;
+            const rHit = applyDamageToUnit(state, chTarget, spec.total, { attacker: caster, damageType: spec.damageType, vfxEvents });
+            let condName = null;
+            if (ability.onHitCondition) {
+              const condSpec = ability.onHitCondition.id === 'taunted'
+                ? { ...ability.onHitCondition, taunterUid: caster.uid }
+                : ability.onHitCondition;
+              condName = addOrRefreshCondition(chTarget, condSpec);
+            }
+            if (ability.overclockedApplyCondition && getCondition(caster, 'overclocked')) {
+              addOrRefreshCondition(chTarget, ability.overclockedApplyCondition);
+            }
+            if (rHit.dealt > 0 && !caster.knockedOut) {
+              // ALT redesign parity with the standard attack loop: Momentum
+              // is spent on the first attack after moving 3+ hexes (a charge
+              // that detours around terrain can trigger it).
+              if (!caster._momentumUsed && (caster.walkedThisTurn || 0) >= 3 && passiveEffectsOfType(caster, 'momentum').length) caster._momentumUsed = true;
+              dispatchMechanic(state, 'on_hit', { unit: caster, target: chTarget, vfxEvents });
+              if (!caster._damagedUids) caster._damagedUids = [];
+              if (!caster._damagedUids.includes(chTarget.uid)) caster._damagedUids.push(chTarget.uid);
+            }
+            state.logs.push(`💥 ${caster.name} charged ${chTarget.name} with ${ability.name} (-${rHit.dealt} HP${condName ? `, ${condName}` : ''})!`);
+            vfxEvents.push({ type: 'hit', q: chTarget.q, r: chTarget.r, text: `-${rHit.dealt} CHARGE!`, color: '#f87171' });
+            impacts.push({ uid: chTarget.uid, q: chTarget.q, r: chTarget.r, isHit: true, isCrit: false });
+            checkArenaEnd(state);
+          } else if (!caster.knockedOut && !caster.dead) {
+            state.logs.push(`💨 ${caster.name} could not reach ${chTarget.name} with ${ability.name} — no adjacent hex within reach!`);
+          }
+        }
       } else if (eff.type === 'cleanse_allies') {
         // ALT redesign: Mending Mist — cleanse all conditions from allies
         // within radius (caster included).
@@ -3086,8 +3244,8 @@
         vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: `-${res.dealt}`, color: '#38bdf8' });
         impacts.push({ uid: target.uid, q: target.q, r: target.r, isHit: true });
         if (aSpec.mod > 0 && getCondition(caster, 'arcane_overload') && !target.knockedOut) pushTargetBackward(state, caster, target, 1, vfxEvents);
-        if (ability.onHitCondition) addOrRefreshCondition(target, ability.onHitCondition);
-        if (ability.applyCondition) addOrRefreshCondition(target, ability.applyCondition);
+        if (ability.onHitCondition) addOrRefreshCondition(target, withTaunter(caster, ability.onHitCondition));
+        if (ability.applyCondition) addOrRefreshCondition(target, withTaunter(caster, ability.applyCondition));
       }
     } else if (ability.autoHitZone) {
       firstBanner = `🧠 Zona "${ability.name}" ativa!`;
@@ -3156,50 +3314,12 @@
     for (let i = 0; i < info.path.length; i++) {
       const stepHex = info.path[i];
 
-      // Checks Opportunity Attack ↺ (Line Guard ignores Disengage; archers do NOT grant Opportunity!)
-      for (const enemy of state.units) {
-        if (enemy.team === unit.team || !canMakeOpportunityAttack(enemy)) continue;
-        if (doesZoneBlindHex(state, enemy.q, enemy.r) && (enemy.sightRange || 10) < 12) continue;
-        // v3: Disengage fails against a Warrior's Shield Wall and against
-        // enemies adjacent to an Elf (Aether Field).
-        const disengageBlocked = false; // ALT: no shield-wall mechanic exists
-        if (getCondition(unit, 'disengaged') && !enemy.hasSentinel && !disengageBlocked) continue;
-
-        const oppRange = enemy.weaponRange || 1;
-        const wasInMelee = Hex.hexDistance(enemy, prevStep) <= oppRange;
-        const leavesMelee = Hex.hexDistance(enemy, stepHex) > oppRange;
-        if (wasInMelee && leavesMelee) {
-          // ALT: no rule lets the mover ignore Opportunity Attacks.
-          // v3 Aetherborn Winged Momentum: move over enemies without
-          // provoking Opportunity Attacks.
-          if (hasMechanic(unit, 'aetherborn_winged_momentum')) continue;
-          // v3 Elf Time Slip (temporal_echo): no OA until end of turn.
-          if (unit._temporalEchoNoOA) continue;
-          // v3: Opportunity Attacks are reactions — heroes only strike if the
-          // player pre-approved/armed it (prompt), enemies only when the AI
-          // heuristic says the strike would finish the mover.
-          const oppReact = findReactionToFire(enemy, 'on_enemy_leave_melee', state, { mover: unit, expectedDamage: enemy.fixedDamage || 5 });
-          if (!oppReact) continue;
-          spendReactionCost(enemy, oppReact);
-          // ALT: Opportunity Attacks always hit for the enemy's fixed basic damage.
-          const oppBonus = passiveEffectsOfType(enemy, 'opportunity_attack_bonus')[0];
-          const oppExtra = oppBonus?.fixedDamage || 0;
-          const oppBasic = enemy.abilities?.find(a => a.isBasicAttack);
-          const oSpec = oppBasic ? getAbilityRollSummarySpec(enemy, oppBasic, unit, state) : { total: enemy.fixedDamage || 5, damageType: 'piercing' };
-          const res = applyDamageToUnit(state, unit, oSpec.total + oppExtra, { attacker: enemy, damageType: oSpec.damageType, vfxEvents });
-          state.logs.push(`🟣⚡ OPPORTUNITY ATTACK ↺! ${enemy.name} punished ${unit.name}'s retreat (-${res.dealt} HP)!`);
-          vfxEvents.push({ type: 'hit', q: prevStep.q, r: prevStep.r, text: `↺ OPPORTUNITY -${res.dealt}`, color: '#c084fc' });
-          if (oppBonus?.haltMovement) {
-            unit.movLeft = 0;
-            state.logs.push(`🛡️ Opportunity Lock! ${enemy.name} halted ${unit.name}'s movement!`);
-            checkArenaEnd(state);
-            return { ok: true, path: walkedPath.length ? walkedPath : [originHex], vfxEvents, anim: { kind: 'move', casterUid: unit.uid, fromHex: originHex, path: walkedPath.length ? walkedPath : [originHex], vfxEvents } };
-          }
-          if (unit.knockedOut) {
-            checkArenaEnd(state);
-            return { ok: true, path: walkedPath.length ? walkedPath : [originHex], vfxEvents, anim: { kind: 'move', casterUid: unit.uid, fromHex: originHex, path: walkedPath.length ? walkedPath : [originHex], vfxEvents } };
-          }
-        }
+      // ALT balance (2026-12-06): Opportunity Attack, trigger 1 — leaving
+      // adjacency. Automatic, no prompt; max 1 OA per round per threatener.
+      checkLeaveAdjacencyOAs(state, unit, prevStep, stepHex, vfxEvents);
+      if (unit.knockedOut) {
+        checkArenaEnd(state);
+        return { ok: true, path: walkedPath.length ? walkedPath : [originHex], vfxEvents, anim: { kind: 'move', casterUid: unit.uid, fromHex: originHex, path: walkedPath.length ? walkedPath : [originHex], vfxEvents } };
       }
 
       const stepTile = state.board.tiles.get(Hex.hexKey(stepHex.q, stepHex.r));
@@ -3372,6 +3492,9 @@
     // at the start of the unit's turn), plus the reaction's own cooldown.
     unit.reactionChargesThisRound = getMaxReactionCharges(unit);
     unit.reactionUsedThisRound = false;
+    // ALT balance (2026-12-06): Opportunity Attack budget — 1 OA per round,
+    // reset at the start of the unit's own turn (like reactions).
+    unit.oaUsedThisRound = false;
     unit._slipstreamUsedThisTurn = false;
     unit._sylvanSwapUsedThisTurn = false;
     unit._momentumUsed = false;
@@ -5290,9 +5413,6 @@
       // Retaliation only when it would finish a low attacker.
       return !!ctx.attacker && (ctx.attacker.hp || 99) <= 12;
     }
-    if (reaction.trigger === 'on_enemy_leave_melee') {
-      return expected > 0 && expected >= (ctx.mover?.hp || 99); // opportunity only if it kills
-    }
     return expected > 0 && expected >= hpAfter;
   }
 
@@ -5394,22 +5514,9 @@
         }
       }
     }
-    // Opportunity pre-scan: enemy cannot attack anyone in range, has movement,
-    // and is standing in a hero's melee reach.
-    const basic = enemy.abilities.find(a => a.isBasicAttack);
-    const canAttackAnyone = (sortedTargets || []).some(h => basic && getAbilityAreaPreview(state, enemy, basic, { q: h.q, r: h.r }).valid);
-    if (!canAttackAnyone && (enemy.movLeft || 0) > 0) {
-      const oppHero = state.units.find(u => u.team === 'heroes' && !u.knockedOut && !u.dead && canMakeOpportunityAttack(u) && Hex.hexDistance(u, enemy) <= 1);
-      if (oppHero) {
-        const r = (oppHero.reactions || []).find(x => x.id === 'react_opportunity' && isReactionUsableNow(oppHero, x, state));
-        if (r) {
-          const key = keyFor(oppHero, r);
-          if (!declined[key] && oppHero._reactionApprovedId !== r.id) {
-            return { unitUid: oppHero.uid, unitName: oppHero.name, reactionId: r.id, reactionName: r.name, description: r.description || '', trigger: 'on_enemy_leave_melee', attackerUid: enemy.uid, attackerName: enemy.name, key };
-          }
-        }
-      }
-    }
+    // ALT balance (2026-12-06): Opportunity Attacks are AUTOMATIC (no
+    // prompt) — there is no OA pre-scan here anymore. An enemy that walks
+    // out of a hero's reach is struck by the OA dispatch in executeMove.
     return null;
   }
 

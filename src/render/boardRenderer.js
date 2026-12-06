@@ -53,6 +53,7 @@
       this.hoverHex = null;
       this.imageCache = new Map();
       this.floatingTexts = [];
+      this.slashEffects = []; // ALT OA: transient slash overlays (see spawnFloatingEvents)
       this.animTime = 0;
 
       this.unitVisuals = new Map();
@@ -147,6 +148,7 @@
     resetVisualsForArena(state) {
       this.unitVisuals.clear();
       this.floatingTexts = [];
+      this.slashEffects = [];
       this.activeAnim = null;
       this.zoom = 1.0;
       this.panX = 0;
@@ -252,6 +254,15 @@
           age: 0,
           duration: 1.55
         });
+        // ALT balance (2026-12-06): Opportunity Attack visuals — a slash
+        // overlay on the target hex (drawn in render()) and a sword SFX.
+        if (ev.slash) {
+          this.slashEffects.push({ q: ev.q, r: ev.r, age: 0, duration: 0.55 });
+        }
+        if (ev.sfx === 'melee') {
+          const SFX = global.TacticsSFX;
+          if (SFX && SFX.playMelee) { try { SFX.playMelee(); } catch (_) { /* audio unavailable (tests) */ } }
+        }
       });
     }
 
@@ -427,6 +438,8 @@
         ft.y -= 22 * dt;
       }
       this.floatingTexts = this.floatingTexts.filter(ft => ft.age < ft.duration);
+      for (const se of this.slashEffects) se.age += dt;
+      this.slashEffects = this.slashEffects.filter(se => se.age < se.duration);
     }
 
     _traceHex(ctx, cx, cy, r) {
@@ -871,6 +884,33 @@
       // 5. Combat Visual Effects
       if (this.activeAnim && this.activeAnim.kind === 'ability') {
         this._drawActiveAbilityVFX(ctx, this.activeAnim);
+      }
+
+      // 5b. ALT Opportunity Attack slashes — transient diagonal cuts on the
+      // target hex (same look as the 'slash' ability VFX, gold, fading).
+      for (const se of this.slashEffects) {
+        const sp = Math.min(1, se.age / se.duration);
+        const p = Hex.axialToPixel(se.q, se.r, this.hexSize);
+        const r = this.hexSize * 0.68;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - sp);
+        for (let i = -1; i <= 1; i++) {
+          const offset = i * 9;
+          ctx.beginPath();
+          const sx = p.x - r + offset * 0.5;
+          const sy = p.y - r + offset - 10;
+          const ex = sx + r * 2 * Math.min(1, sp * 1.5 + 0.4);
+          const ey = sy + r * 2 * Math.min(1, sp * 1.5 + 0.4);
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(p.x + offset, p.y - 18, ex, ey);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = i === 0 ? 4.5 : 2.8;
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+        ctx.restore();
       }
 
       // 6. (ALT: hit-% plates removed — attacks always hit for fixed

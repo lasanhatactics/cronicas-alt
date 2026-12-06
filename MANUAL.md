@@ -82,7 +82,7 @@ Three mechanics live on the skill bar as abilities (they are not in the level-up
 - **Basic attack is free of cost** (it uses your Action, like any Action ability, but has no cooldown, charges, or HP cost). Every other ability always has a cost (see §6).
 - **Initiative is fixed, not rolled:** Warrior 1, Artificer/Guardian/Demolisher 2, Alchemist/Sparkbearer 3; enemies act at 1, the arena-5 mini-boss at 2, the arena-10 boss at 3. Ties break heroes-first.
 - **Fog of war:** you can only target enemies you can see. Moving reveals the board.
-- **Opportunity attacks:** a melee hero (or enemy) that walks out of an adjacent enemy's reach is struck for free for basic-attack damage. Ranged weapons cannot make opportunity attacks.
+- **Opportunity attacks (automatic):** see §10. Threat is always adjacent hexes only; leaving adjacency or making a ranged attack while adjacent provokes one. Automatic — no prompt. Max 1 per round per unit.
 - **Reactions:** when a reaction could fire, the game asks **Use or Save** (it never auto-fires). Each hero gets 1 reaction use per round. Enemy reactions work the same way for the player — you decide.
 - **Downed:** a hero at 0 HP is downed, not dead. Heal abilities that say they can target a downed ally revive them. If all 3 heroes are down, the run ends. (Guardian's Healing Device rallies him once per arena instead of going down.)
 
@@ -123,3 +123,23 @@ There are **no own-HP costs** anywhere in the redesign. The old HP-cost abilitie
 - **Magnetic Polarity** (Sparkbearer mechanic + turn-start prompt) — replaced by **Siege Mode** (skill-bar toggle).
 - **Turn-start choice prompts** — gone. Mechanics that used to prompt (Overclock, Master Brewer) are now skill-bar abilities you press when you want them. The only prompt left is the Master Brewer tonic choice, which appears when you press the skill.
 - **Old reactions** (Interceptor Drone halving your own damage, Blast Shielding, Smoke Veil) — replaced by the ally-protection and counter reactions in §3.
+
+## 10. Opportunity Attacks & Charges (balance update, 2026-12-06)
+
+Added after the first human playtest, where ranged heroes were "absurdamente mais úteis" than the Forged Warrior — ranged heroes killed everything before he arrived. The fix is threat + closing distance, not a map change.
+
+### Opportunity Attacks (OA)
+
+- **Threat is ALWAYS adjacent hexes only** — range 1, regardless of weapon reach. The Guardian's halberd (range 2) threatens adjacent hexes only; a ranged weapon does not threaten at all.
+- **Two triggers:** (a) a unit **moves out of a hex adjacent to an enemy**; (b) a unit **makes a ranged attack (range > 1) while adjacent to an enemy**. Melee and reach attacks (range ≤ 2) never provoke.
+- **Each adjacent threatening enemy** that has not used its OA this round makes one OA. **Max 1 OA per round per unit** — the budget resets at the start of that unit's own turn.
+- **Damage = the attacker's basic attack fixed damage, always hits, no dice** — exactly what a basic attack would deal in that situation (including situational bonuses such as Pack Hunt). OAs do **not** consume the unit's reaction (reactions are a separate budget, still prompted).
+- **Automatic — no prompt.** When an OA fires you see a floating **"⚔️ OPPORTUNITY ATTACK!"** label over the target, a gold slash across the target hex, a combat-log line, and a sword sound.
+- **Applies to heroes AND enemies.** A charge's movement follows normal OA rules — a charging hero can be OAed by bystanders on the way in.
+- If an OA knocks the attacker out before a ranged attack lands, the attack never happens (the Action was already spent — the attacker committed).
+
+### Charges
+
+- **Seismic Slam** (Forged Warrior starter): **Action, CD 2, target within 4 hexes.** The Warrior moves up to **3 hexes** toward the target, stopping adjacent, then slams for **8 damage** and knocks the target **Prone** for 1 turn. If already adjacent, it just slams. **While Overclocked:** also applies **Bleeding** for 2 turns. (The charge can detour around terrain, so a 3+ hex path also triggers the Warrior's **Momentum** passive, +2 damage — and marks Momentum as spent, like any other attack.)
+- **Shield Bash** (Human Guardian): **Action, CD 2, target within 4 hexes.** The Guardian moves up to **3 hexes** toward the target, stopping adjacent, then bashes for **7 damage** and **Taunts** the target for 1 turn (it must attack the Guardian if able). This is a new ability in the Guardian's pool — the redesign had replaced the old Shield Bash with Guardian's Challenge as his starter, so the pool now has 9 abilities (the only hero with 9). If the target cannot be reached within 3 hexes of movement, the bash fails with a log line and no damage.
+- The AI uses charges too: an enemy (or a hero driven by the game's own logic) uses a charge when the target is out of basic range but within charge range.
