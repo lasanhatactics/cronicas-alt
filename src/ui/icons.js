@@ -183,7 +183,6 @@
     bg_summon_bear_swipe: 'ceifa_carmesim',
     bg_summon_hound_bite: 'ceifa_carmesim',
     bg_summon_raven_peck: 'olhar_abissal',
-    bg_summon_turret_shot: 'tiro_perfurante',
 
     // v2 abilities, reactions & racial abilities (9 races x 9 classes)
 alch_acid_vial: 'quebra_guarda',

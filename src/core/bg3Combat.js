@@ -89,11 +89,11 @@
       standee: 'assets/standees/summon_turret.png', color: '#38bdf8',
       baseHp: 18, hpPerLevel: 4, speed: 0, sightRange: 10, range: 5,
       fixedDamage: 6, vfxStyle: 'projectile', reactions: [],
-      abilities: [
-        { id: 'bg_summon_turret_shot', name: 'Repeating Shot (●)', costType: 'action',
-          fixedDamage: 8, vfxStyle: 'projectile',
-          description: 'Turret Shot (●): Fires a clockwork volley for 8 piercing damage — always hits. The turret cannot move.' }
-      ]
+      // ALT redesign: the turret has ONE attack — its basic (6, scaling
+      // +1 per 3 levels, per the Deploy Turret description). The old
+      // Repeating Shot ability (8 damage, no cooldown) strictly dominated
+      // the basic and was deleted — a turret with two identical Actions,
+      // one of them always better, is a fake choice.
     },
     primal_bear: {
       name: 'Primal War-Bear', icon: '🐻', portrait: 'assets/portraits/bg_urso.jpg',
