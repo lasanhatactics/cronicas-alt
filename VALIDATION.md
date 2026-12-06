@@ -1,3 +1,81 @@
+# VALIDATION.md — Chronicles of the Arena (ALT TEST VERSION)
+
+> **ALT TEST VERSION (2026-12-06).** Everything in the **ALT sections (§A1–§A6)** below is the validation record for this build: fixed-damage, always-hit combat, ready-made heroes, no d20/tree/slots/loot. The rest of this file (from "Final review + delivery validation, run 2026-12-05" onward) is the **v3 historical record**, kept for reference — its harness counts, mechanics and balance notes describe v3, not ALT. Do not quote v3 sections as ALT facts.
+
+---
+
+## A1. ALT harness results (balance + final verification agent's own runs, 2026-12-06)
+
+| Harness | Result | What it covers |
+|---|---|---|
+| Engine harness (`/tmp/alt_harness.js`, NOT in the repo) | **120 PASS, 0 FAIL** | All 6 heroes instantiate (HP/speed/basic/starter/mechanic/initiative, no d20 fields on units); fixed damage is exactly the fixed number over 20 trials; shield absorbs before HP; DR reduces; reactions halve/counter with fixed damage; conditions apply on hit with no save; level-up draws (3 distinct options, new vs upgrade, maxed +2 never offered, tier +2 applies); full arena builds + plays to an outcome; arena 10 builds with the boss |
+| UI harness (`~/workspace/user/projects/cronicas-alt/final_review_alt_ui_test.js`, NOT in the repo) | **41 PASS, 0 FAIL** | Real app in node vm behind a DOM stub: menu → Order faction → hero picker (3 of 6, no duplicates) → arena 1 won by clicks only → Lv2 reward modal (3-choice level-up) → arena 2 won → level-up picks live in arena 2 → offline bundle fallback renders faction screen + hero picker from `data_bundle.js` |
+| Balance driver (`/tmp/alt_balance.js`, NOT in the repo) | **32 full runs** (4 parties × 8 seeds), see §A2 | Full 10-arena runs with a naive driver (basic attack + first usable ability, focus fire lowest HP in range, heals when hurt, reactions = Use, level-up picks scored sensibly, seeded RNG). Per-arena win rates + full-run rates before/after tuning |
+
+Syntax & data integrity (re-run in final verification):
+- `node --check` passes on **every** `.js` file in the project (8 files: src/core, src/ui, src/render, src/audio, data/data_bundle.js, tools/regen_bundle.js).
+- `JSON.parse` passes on all 6 `data/bg3/*.json` (heroes, factions, lineages, classes, items, enemies).
+- Counts: **6 heroes** (Order only), **12 enemies** in 6 factions (exactly 2 each) + mini-boss Varn + boss Herald, 4 factions, 33 items (starting-equipment catalog only, unused by ALT progression).
+- Bundle: `data/data_bundle.js` regenerated with `tools/regen_bundle.js` after the last data change and **deep-matches all 6 current JSONs** (verified by node vm comparison, not by trust).
+- Art: all **6 hero portraits + 6 hero standees exist** and are referenced by `heroes.json`; standees **6/6 transparent** (corner pixels alpha 0, subject opaque — re-checked independently with PIL, see `assets/TRANSPARENCY_CHECK.txt`, ALT section at the end). The warrior's art is `hero_forged_warrior`, not `hero_warrior` (the `getHeroVisualPaths` fix, commit f3dbf92).
+- ALT markers present: page title "Chronicles of the Arena — ALT TEST VERSION", gold menu banner "⚠ ALT / TEST VERSION — branched from v3, not the main game", menu tag "ALT • Fixed Damage".
+
+Engine-harness note: the harness originally reported 119/120 with one FAIL ("warrior: visual paths"). That was a **harness bug, not a game bug**: the check hardcoded `hero_${heroId}` (`hero_warrior`), a file that never existed — the real art is `hero_forged_warrior`, which `getHeroVisualPaths` returns correctly and which exists on disk. The check was corrected to compare against the `portrait`/`standee` fields in `heroes.json`; the harness is now 120/120. Nothing in the game changed for this.
+
+## A2. ALT balance — tuning log
+
+**Driver.** Naive by design, and it underestimates a human: basic attack + first usable ability, focus fire on the lowest-HP foe *in range*, heals when an ally is below 70% HP, deploys the turret when none is alive, answers every reaction prompt with Use, answers choice prompts (Overclock / Magnetic Polarity) with the first option, moves toward the lowest-HP foe and stops near 3/4 of weapon range. It does **not** kite, does **not** save reactions for big hits, does **not** aim fire/radiant killing blows at Undead, and does **not** plan focus fire beyond lowest-HP-in-range. **Calibration: the target was the driver reaching arena 10 sometimes, not always — a human using the full kit (kiting, focus-firing the healer first, saving reactions, fire killing blows vs Undead) should do noticeably better than these numbers.** Full-run rates below are the driver's, not a human's.
+
+**Parties** (4, all 3-hero): P1 tank+support (Warrior, Guardian, Artificer), P2 all-ranged (Demolisher, Alchemist, Sparkbearer), P3 mixed (Warrior, Demolisher, Alchemist), P4 (Guardian, Sparkbearer, Artificer). **Seeds:** 1–4 for rounds 0–3, 1–8 for rounds 4–5 (32 runs in the final measurement).
+
+| Round | What changed | Per-arena win rate (won/played) | Full runs |
+|---|---|---|---|
+| Baseline | As built (enemy damage = round(avg dice) + powerBonus; Pack Hunt +2/+3; Purifying Light +3) | A1 8/16, A2 6/8, A3 6/6, A4 3/6, A5 0/3 | 0/16 |
+| R1 | Enemy basic 5→4 (Brute 7→6, Varn 6→5, boss 7→6); enemy damage abilities −2 (8→6, 9→7, 10→8, 11→9); Pack Hunt move bonus +3→+2 and Purifying Light +3→+2 (engine numbers + data descriptions) | A1 8/16, A2 7/8, A3 7/7, A4 4/7, A5 1/4 | 0/16 |
+| R1b | **Driver fix, not a game change:** attack any in-range foe instead of chasing one far low-HP target; move toward the nearest foe; ranged heroes stop near 3/4 of weapon range | A1 11/16, A2 11/11, A3 11/11, A4 9/11, A5 0/9 | 0/16 |
+| R1c | **Driver fix:** move toward the lowest-HP foe (the squishy backline) and advance even when nothing is visible yet (fog of war) | A1 14/16, A2 13/14, A3 13/13, A4 10/13, A5 1/10 | 1/16 |
+| R2 | Varn baseHp 46→40; Brute boulder/club 9→8; Varn decree 7→6; Shaman Mend heal 6→4; squishiest heroes +2 base HP (Artificer/Alchemist 16→18, Sparkbearer 15→17); A5 add scales 0.92/0.92/0.90→0.82/0.85/0.85 | A1 13/16, A2 12/13, A3 12/12, A4 11/12, A5 1/11 | 1/16 |
+| R3 | **All heroes +2 base HP** (Warrior 24, Guardian 22, Demolisher/Artificer/Alchemist 20, Sparkbearer 19); enemy damage abilities −1 more (6→5, 7→6, 8→7, boss 8→7/6→5); A5 add scales →0.78/0.80/0.80 | A1 16/16, A2 16/16, A3 16/16, A4 15/16, A5 5/15, A6 5/5, A7 4/5, A8 3/4, A9 3/3, A10 3/3 | 3/16 |
+| R4 | Varn's decree-command cooldown 2→3 (8 seeds from here) | A1 30/32, A2 30/30, A3 28/30, A4 26/28, A5 8/26, A6 8/8, A7 7/8, A8 6/7, A9 6/6, A10 5/6 | 5/32 |
+| **R5 (final)** | Varn baseHp 40→36; Shaman Mend heal 4→3; A5 add scales →0.72/0.75/0.75 | **A1 30/32 (94%), A2 30/30 (100%), A3 28/30 (93%), A4 26/28 (93%), A5 9/26 (35%), A6 9/9 (100%), A7 9/9 (100%), A8 7/9 (78%), A9 6/7 (86%), A10 5/6 (83%)** | **5/32 (16%)** |
+
+**Why the numbers moved.** The fixed-damage conversion had a systematic gap: v3 enemy damage was average dice × ~65% hit chance, but ALT always hits, so enemies realised ~1.6× their v3 damage while heroes realised ~1.0× theirs. Rounds 1–3 closed that gap (enemy damage −20–30%, hero HP +2/+4). The A1 "survive" wall in the baseline was the same gap plus the naive driver walking the squishiest hero alone into the pack (fixed in R1b/R1c). Arena 5 stayed the gate throughout: Varn (60→56 HP at Lv5) + Brute + Shaman (heals) + Archer is a damage race the naive driver loses unless it kills the backline first — it does not plan that far ahead.
+
+**Final state (R5, 32 runs).** Full runs by party: P1 3/8, P4 2/8, P2 0/8, P3 0/8. A5 wins by party: P1 5/8, P4 4/7, P2 0/8, P3 0/8. Defeat breakdown (32 runs): 17× arena 5 boss, 2× arena 3 waves (Ascended), 2× arena 1 survive (Natural Beasts), 1× arena 8 survive (Ascended), 1× arena 8 exterminate (Ascended), 1× arena 9 capture (Ascended), 1× arena 4 capture (Ascended), 1× arena 4 exterminate (Wild Impure), 1× arena 10 boss. A5 defeat margins in R5 ran from 1 to 81 foe HP left — five defeats left ≤14 foe HP, so the boss is close, not out of reach.
+
+**Stopping point.** Tuning stopped at R5: the driver completes full runs at a reasonable rate (16%, and 3/8 + 2/8 for the two Guardian parties), arenas 1–4 are 93–100%, arenas 6–10 are 78–100% on thin samples (6–9 played each), and A5 is the hardest fight at 35% for the naive driver. Further cuts to arena 5 would gut the boss for the parties that already beat it (P1/P4 at ~60%). The remaining A5 gap is concentrated in no-Guardian parties (P2/P3 0/8) — see §A5.
+
+## A3. ALT grep proofs (final verification, 2026-12-06)
+
+- **d20 code tokens in `src/`:** `rollD20|rollDice\(|getEffectiveDefense|calculateHitOdds|spellSaveDC|hasTreeRule|getTalentTree` → **0 matches**. (`parseDice`/`fixedDiceAvg` remain as legacy helpers that convert old dice strings to fixed averages; they roll nothing.)
+- **User-visible UI text** for `AC` / "hit chance" / "saving throw" / "spell DC" / "Talent Tree" / "loadout" / "Dash" / "Shove" / dice notation (`1dX`): **0 matches in rendered strings**. Every hit is one of two intentional survivors, both documented:
+  - **Code comments** in `src/ui/app.js` and `src/core/bg3Combat.js` (e.g. "no talent tree, no ability slots, no equipment, no d20", "No Dash/Shove/Disengage") — comments describing what was removed, never rendered.
+  - **`MANUAL.md` §1/§10** — the manual explicitly lists the removed systems ("no hit chance", "no saving throw", "no talent tree", "no Dash, no Shove") so a v3 player can see what changed. Negations, not features.
+  - Apparent dice-notation hits are hex colour codes (`#0d9488`, `#e9d5ff`) in CSS, not dice.
+- **Stale v3 data files:** `data/bg3/classes.json` and `data/bg3/lineages.json` are still in the copy (v3 content, including d20 text) and are still fetched by the app — but **nothing in `src/` reads `db.classes` or `db.lineages`**, and nothing renders them. They are dead weight from the v3 copy, not user-visible text. Deleting them (and the fetch lines + bundle keys) is a cleanup for a later pass, not a balance change — left untouched here deliberately.
+
+## A4. ALT docs
+
+- **`MANUAL.md` rewritten for ALT** (2026-12-06): fixed-damage core, the 6 heroes (mechanic, passives, reaction, basic, starter + all 7 pool abilities with damage/cost), turn structure (1 Action + 1 Bonus + free movement, fixed initiative, opportunity attacks), the four ability-cost types, the 3-choice level-up (new vs upgrade, max +2 tiers, no limit), reactions (1/round + cooldown), defense (Temp Shield, DR, −50% resistance, the 8 conditions), the 6 enemy factions with ALT numbers, arenas/objectives/scaling, and the "what is NOT in this version" list. Every claim was verified against `heroes.json`/`enemies.json`/engine before writing; no mechanic was invented.
+
+## A5. ALT known limitations / honest gaps
+
+- **No live browser playthrough** — validation is node vm harnesses (engine + real UI clicks) + HTTP-independent file checks only. Balance is tuned for the naive engine driver, not for humans (see §A2 calibration).
+- **Arena 5 is the gate, and the Guardian is load-bearing there.** Parties with the Guardian (P1, P4) win arena 5 ~60% and complete runs 2–3/8; parties without him (P2 all-ranged, P3 mixed) win arena 5 0/8 with the naive driver. The Guardian's auras (+1 ally damage, −1 enemy damage) and once-per-arena rally are the difference. A human P2/P3 player who kites and focus-fires the Shaman first should do better than the driver, but this was not demonstrated — if Renato tests P2/P3, arena 5 is the place to watch. Further tuning to lift P2/P3 at arena 5 would gut the boss for P1/P4, so it was deliberately not done.
+- **Ascended Extremists are the hardest regular faction** (6 of the 9 non-boss defeats in the final 32 runs): Illuminated (+2 damage taken) + Purifying Light (+2) stacks fast when the driver lets archers/zealots focus one hero. A human who breaks line of sight and kills the Thorn-Archer first should do better.
+- **Thin samples past arena 5:** only 9 runs reached arena 6, 6 reached arena 10. Arenas 6–10 win rates (78–100%) are indicative, not precise.
+- **Undead Deathless is untested against smart play:** the driver never aims fire/radiant killing blows at Undead, so the 93–100% win rates at arenas 2–4 already include full Deathless revives. A human using fire/radiant finishers will find Undead easier, not harder.
+- **Campaign mode** is out of scope for ALT (same as v3).
+- **The v3 sections below still describe v3** — including its own balance log (§12) and harness counts. They are history, not ALT claims.
+
+## A6. ALT build record (2026-12-06)
+
+- Engine rewritten (commit 3564b53, 4,955 lines): fixed always-hit combat, hero system, no tree/slots/d20. Art-path fix (f3dbf92). UI rewritten (bae34e0): hero picker + 3-choice level-up.
+- Data: `data/bg3/heroes.json` (new, 6 heroes × 8 abilities) and `data/bg3/enemies.json` (rewritten, 12 enemies + bosses, fixed damage) — see `ALT_PLAN.md` for the data agent's decisions/assumptions.
+- Balance + docs + final verification: commit "ALT: balance, MANUAL rewrite, final verification (2026-12-06)" (local alt repo only, no remote). Zip: `~/workspace/user/projects/cronicas-alt.zip` — **410 entries, 68.2 MB**, `testzip` clean, top-level `tactics/...` (includes `.gitignore`, excludes `.git`, `ALT_PLAN.md`, `ALT_SPEC.md`, test harnesses).
+
+---
+
 # VALIDATION.md — Chronicles of the Arena (v3)
 
 Final review + delivery validation, run 2026-12-05 in this workspace. Built from the fixed v2 (`extracted/tactics`, NaN HP bug fixed) into `cronicas-v3/tactics`. v2, Star Wars, Marvel and Warhammer copies untouched.

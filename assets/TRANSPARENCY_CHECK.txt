@@ -166,3 +166,11 @@ standees/rc_aetherborn_oracle.png                      mode_alpha=True  corner_a
 standees/rc_aetherborn_stalker.png                     mode_alpha=True  corner_alpha=[0, 0, 0, 0] center_alpha=0.78 PASS
 
 OVERALL: ALL CHECKS PASSED (133/133 standees)
+
+ALT heroes (2026-12-06) — copies of existing transparent rc_ standees, verified with the same corner-alpha method:
+standees/hero_artificer.png                        mode_alpha=True  corner_alpha=[0, 0, 0, 0] center_alpha=255 PASS
+standees/hero_forged_warrior.png                   mode_alpha=True  corner_alpha=[0, 0, 0, 0] center_alpha=255 PASS
+standees/hero_demolisher.png                       mode_alpha=True  corner_alpha=[0, 0, 0, 0] center_alpha=255 PASS
+standees/hero_guardian.png                         mode_alpha=True  corner_alpha=[0, 0, 0, 0] center_alpha=255 PASS
+standees/hero_alchemist.png                        mode_alpha=True  corner_alpha=[0, 0, 0, 0] center_alpha=255 PASS
+standees/hero_sparkbearer.png                      mode_alpha=True  corner_alpha=[0, 0, 0, 0] center_alpha=255 PASS

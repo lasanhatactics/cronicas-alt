@@ -238,7 +238,7 @@ window.TacticsEmbeddedDataBG3 = {
           "vfxStyle": "arcane_bolt"
         }
       ],
-      "baseHp": 16,
+      "baseHp": 20,
       "basicAttack": {
         "damageType": "piercing",
         "description": "Action: Fire the clockwork repeater at an enemy within 6 hexes. It always hits for 5 piercing damage. No cost.",
@@ -529,7 +529,7 @@ window.TacticsEmbeddedDataBG3 = {
           "vfxStyle": "buff_gold"
         }
       ],
-      "baseHp": 22,
+      "baseHp": 24,
       "basicAttack": {
         "damageType": "slashing",
         "description": "Action: Swing the greatblade at an adjacent enemy. It always hits for 6 slashing damage. No cost.",
@@ -833,7 +833,7 @@ window.TacticsEmbeddedDataBG3 = {
           "vfxStyle": "buff_shadow"
         }
       ],
-      "baseHp": 18,
+      "baseHp": 20,
       "basicAttack": {
         "damageType": "piercing",
         "description": "Action: Fire the long-barrel rifle at an enemy within 7 hexes. It always hits for 5 piercing damage. No cost.",
@@ -1132,7 +1132,7 @@ window.TacticsEmbeddedDataBG3 = {
           "vfxStyle": "slash"
         }
       ],
-      "baseHp": 20,
+      "baseHp": 22,
       "basicAttack": {
         "damageType": "slashing",
         "description": "Action: Strike with the halberd at an enemy within 2 hexes. It always hits for 5 slashing damage. No cost.",
@@ -1434,7 +1434,7 @@ window.TacticsEmbeddedDataBG3 = {
           "vfxStyle": "heal_water"
         }
       ],
-      "baseHp": 16,
+      "baseHp": 20,
       "basicAttack": {
         "damageType": "acid",
         "description": "Action: Toss an acid flask at an enemy within 5 hexes. It always hits for 4 acid damage. No cost.",
@@ -1720,7 +1720,7 @@ window.TacticsEmbeddedDataBG3 = {
           "vfxStyle": "arcane_bolt"
         }
       ],
-      "baseHp": 15,
+      "baseHp": 19,
       "basicAttack": {
         "damageType": "lightning",
         "description": "Action: Discharge an arc of lightning at an enemy within 6 hexes. It always hits for 5 lightning damage. No cost.",
@@ -6904,7 +6904,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "piercing",
           "description": "Bite for 8 piercing damage — always hits, and knocks the target Prone for 1 turn on hit. Cooldown 2.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_warg_tendon_bite",
           "name": "Tendon-Snap Jaws",
           "onHitCondition": {
@@ -6918,7 +6918,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "piercing",
           "description": "Snaps at the tendons for 8 piercing damage — always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 2.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_warg_hamstring",
           "name": "Hamstring Snap",
           "onHitCondition": {
@@ -6934,14 +6934,14 @@ window.TacticsEmbeddedDataBG3 = {
       "enemyFaction": {
         "id": "natural_beasts",
         "mechanic": {
-          "description": "They hunt as one: attacks against a hero adjacent to another Natural Beast deal +2 damage, and after moving 4 or more hexes in a turn their next attack deals +3 damage.",
+          "description": "They hunt as one: attacks against a hero adjacent to another Natural Beast deal +2 damage, and after moving 4 or more hexes in a turn their next attack deals +2 damage.",
           "hook": "on_attack",
           "id": "natural_beasts_pack_hunt",
           "name": "Pack Hunt"
         },
         "name": "Natural Beasts"
       },
-      "fixedDamage": 5,
+      "fixedDamage": 4,
       "hpPerLevel": 3,
       "id": "briar_warg",
       "maxArena": 10,
@@ -6980,7 +6980,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "poison",
           "description": "Spit binding silk at range 5 for 5 poison damage — always hits, and Ensnares the target for 1 turn (half movement). Cooldown 3.",
-          "fixedDamage": 5,
+          "fixedDamage": 4,
           "id": "en_spider_web",
           "name": "Spit Binding Silk",
           "range": 5,
@@ -6992,7 +6992,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "poison",
           "description": "Venomous bite for 8 poison damage — always hits, and Poisons the target for 2 turns on hit (2 damage at the start of each of their turns). Cooldown 2.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_spider_venom_bite",
           "name": "Paralytic Fang",
           "onHitCondition": {
@@ -7008,14 +7008,14 @@ window.TacticsEmbeddedDataBG3 = {
       "enemyFaction": {
         "id": "natural_beasts",
         "mechanic": {
-          "description": "They hunt as one: attacks against a hero adjacent to another Natural Beast deal +2 damage, and after moving 4 or more hexes in a turn their next attack deals +3 damage.",
+          "description": "They hunt as one: attacks against a hero adjacent to another Natural Beast deal +2 damage, and after moving 4 or more hexes in a turn their next attack deals +2 damage.",
           "hook": "on_attack",
           "id": "natural_beasts_pack_hunt",
           "name": "Pack Hunt"
         },
         "name": "Natural Beasts"
       },
-      "fixedDamage": 5,
+      "fixedDamage": 4,
       "hpPerLevel": 3,
       "id": "cavern_spider",
       "ignoreDifficultTerrain": true,
@@ -7042,7 +7042,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "slashing",
           "description": "Infected claws for 8 slashing damage — always hits, and makes the target Bleed for 2 turns on hit (3 damage at the start of each of their turns). Cooldown 2.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_ghoul_rend",
           "name": "Infected Claw Rend",
           "onHitCondition": {
@@ -7083,7 +7083,7 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Undead"
       },
-      "fixedDamage": 5,
+      "fixedDamage": 4,
       "hpPerLevel": 3,
       "id": "ghoul_scavenger",
       "maxArena": 10,
@@ -7131,7 +7131,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "piercing",
           "description": "Armor-breaking shot for 8 piercing damage — always hits, and Sunders the target for 2 turns on hit (it takes +2 damage from every attack while Sundered). Cooldown 2.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_fusilier_piercer",
           "name": "Rifled Armor-Breaker Shot",
           "onHitCondition": {
@@ -7168,7 +7168,7 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Order Bandits"
       },
-      "fixedDamage": 5,
+      "fixedDamage": 4,
       "hpPerLevel": 3,
       "id": "order_fusilier",
       "maxArena": 10,
@@ -7202,7 +7202,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "poison",
           "description": "Poisoned arrow for 8 poison damage — always hits, and Poisons the target for 2 turns on hit (2 damage at the start of each of their turns). Cooldown 2.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_sylvan_poison_arrow",
           "name": "Hemlock Shaft",
           "onHitCondition": {
@@ -7216,7 +7216,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "piercing",
           "description": "Root-binding arrow for 8 piercing damage — always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 3.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_sylvan_pin_arrow",
           "name": "Root-Bind Arrow",
           "onHitCondition": {
@@ -7232,14 +7232,14 @@ window.TacticsEmbeddedDataBG3 = {
       "enemyFaction": {
         "id": "ascended_extremists",
         "mechanic": {
-          "description": "Their strikes mark the unworthy: heroes they damage become Illuminated for 2 turns (they take +2 damage from every attack while Illuminated) and take +3 damage from Ascended Extremists.",
+          "description": "Their strikes mark the unworthy: heroes they damage become Illuminated for 2 turns (they take +2 damage from every attack while Illuminated) and take +2 damage from Ascended Extremists.",
           "hook": "on_hit",
           "id": "ascended_extremists_purifying_light",
           "name": "Purifying Light"
         },
         "name": "Ascended Extremists"
       },
-      "fixedDamage": 5,
+      "fixedDamage": 4,
       "hpPerLevel": 3,
       "id": "sylvan_ambusher",
       "ignoreDifficultTerrain": true,
@@ -7279,7 +7279,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "bonus",
           "description": "Heal an ally within 5 hexes for 6 HP. Cooldown 2.",
           "effect": {
-            "healFlat": 6,
+            "healFlat": 3,
             "type": "heal"
           },
           "fixedDamage": 0,
@@ -7298,7 +7298,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "shadow",
           "description": "Bolt of meteor-blight at range 6 for 8 shadow damage — always hits, and Slows the target for 2 turns (-1 movement). Cooldown 2.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_shaman_curse",
           "name": "Meteor-Blight Bolt",
           "range": 6,
@@ -7319,7 +7319,7 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Wild Impure"
       },
-      "fixedDamage": 5,
+      "fixedDamage": 4,
       "hpPerLevel": 3,
       "id": "blight_shaman",
       "maxArena": 10,
@@ -7351,7 +7351,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "bludgeoning",
           "description": "Hurl a meteoric boulder at range 5 for 11 bludgeoning damage — always hits, and knocks the target Prone for 1 turn on hit. Cooldown 3.",
-          "fixedDamage": 11,
+          "fixedDamage": 7,
           "id": "en_brute_boulder",
           "name": "Hurl Meteoric Boulder",
           "range": 5,
@@ -7363,7 +7363,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "bludgeoning",
           "description": "Heavy club strike for 11 bludgeoning damage — always hits. Cooldown 2.",
-          "fixedDamage": 11,
+          "fixedDamage": 7,
           "id": "en_brute_club",
           "name": "Shard-Club Pulverize",
           "vfxStyle": "smash"
@@ -7383,7 +7383,7 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Unnatural Beasts"
       },
-      "fixedDamage": 7,
+      "fixedDamage": 6,
       "hpPerLevel": 4,
       "id": "crater_brute",
       "knockbackImmune": true,
@@ -7419,7 +7419,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "bludgeoning",
           "description": "Shield slam for 8 bludgeoning damage — always hits, and knocks the target Prone for 1 turn on hit. Cooldown 2.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_orckin_bash",
           "name": "Shield Slam",
           "onHitCondition": {
@@ -7458,7 +7458,7 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Wild Impure"
       },
-      "fixedDamage": 5,
+      "fixedDamage": 4,
       "hpPerLevel": 4,
       "id": "orckin_reaver",
       "maxArena": 10,
@@ -7491,7 +7491,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "cold",
           "description": "Rakes the victim with freezing spectral claws at range 6 for 8 cold damage — always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 2.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_revenant_chill_touch",
           "name": "Grave-Chill Touch",
           "onHitCondition": {
@@ -7507,7 +7507,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "shadow",
           "description": "Tears at the victim's soul at range 5 for 5 shadow damage — always hits — and heals itself for half the damage dealt. Cooldown 2.",
-          "fixedDamage": 5,
+          "fixedDamage": 4,
           "id": "en_revenant_soul_drain",
           "lifeLeechHalf": true,
           "name": "Soul Drain",
@@ -7533,7 +7533,7 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Undead"
       },
-      "fixedDamage": 5,
+      "fixedDamage": 4,
       "hpPerLevel": 3,
       "id": "pale_revenant",
       "maxArena": 10,
@@ -7582,7 +7582,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "radiant",
           "description": "Halberd smite for 9 radiant damage — always hits, and Illuminates the target for 2 turns on hit (it takes +2 damage from every attack while Illuminated). Cooldown 2.",
-          "fixedDamage": 9,
+          "fixedDamage": 6,
           "id": "en_zealot_smite",
           "name": "Purging Halberd Smite",
           "onHitCondition": {
@@ -7600,7 +7600,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "radiant",
           "description": "Hurls a burst of purging light at range 5 for 8 radiant damage — always hits, and Illuminates the target for 2 turns (it takes +2 damage from every attack while Illuminated). Cooldown 3.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_zealot_radiant_burst",
           "name": "Radiant Burst",
           "range": 5,
@@ -7614,14 +7614,14 @@ window.TacticsEmbeddedDataBG3 = {
       "enemyFaction": {
         "id": "ascended_extremists",
         "mechanic": {
-          "description": "Their strikes mark the unworthy: heroes they damage become Illuminated for 2 turns (they take +2 damage from every attack while Illuminated) and take +3 damage from Ascended Extremists.",
+          "description": "Their strikes mark the unworthy: heroes they damage become Illuminated for 2 turns (they take +2 damage from every attack while Illuminated) and take +2 damage from Ascended Extremists.",
           "hook": "on_hit",
           "id": "ascended_extremists_purifying_light",
           "name": "Purifying Light"
         },
         "name": "Ascended Extremists"
       },
-      "fixedDamage": 5,
+      "fixedDamage": 4,
       "hpPerLevel": 4,
       "id": "ascended_zealot",
       "maxArena": 10,
@@ -7656,7 +7656,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "bonus",
           "damageType": "piercing",
           "description": "Masterwork shot at range 5 for 6 piercing damage — always hits, and Sunders the target for 2 turns on hit (it takes +2 damage from every attack while Sundered). Cooldown 2.",
-          "fixedDamage": 6,
+          "fixedDamage": 4,
           "id": "en_varn_pistol",
           "name": "Masterwork Dragoon Shot",
           "onHitCondition": {
@@ -7673,15 +7673,15 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "slashing",
           "description": "Cleave strike hitting up to 2 foes for 9 slashing damage each — always hits. Cooldown 2.",
-          "fixedDamage": 9,
+          "fixedDamage": 5,
           "id": "en_varn_decree",
           "name": "Judgment Cleave",
           "vfxStyle": "slash"
         },
         {
-          "cooldown": 2,
+          "cooldown": 3,
           "costType": "bonus",
-          "description": "Grand Marshal Varn barks a decree — an ally within 6 hexes immediately makes a free weapon attack! Cooldown 2.",
+          "description": "Grand Marshal Varn barks a decree — an ally within 6 hexes immediately makes a free weapon attack! Cooldown 3.",
           "effect": {
             "type": "commander_strike"
           },
@@ -7693,7 +7693,7 @@ window.TacticsEmbeddedDataBG3 = {
           "vfxStyle": "buff_gold"
         }
       ],
-      "baseHp": 46,
+      "baseHp": 36,
       "color": "#38bdf8",
       "damageReduction": 1,
       "encounterRole": "front",
@@ -7707,7 +7707,7 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Order Bandits"
       },
-      "fixedDamage": 6,
+      "fixedDamage": 5,
       "hpPerLevel": 5,
       "id": "miniboss_inquisitor",
       "isMiniBoss": true,
@@ -7745,7 +7745,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "bonus",
           "damageType": "arcane",
           "description": "Singularity grasp at range 6 for 8 arcane damage — always hits — and pulls the target 2 hexes closer. Cooldown 2.",
-          "fixedDamage": 8,
+          "fixedDamage": 5,
           "id": "en_boss_gravity_pull",
           "name": "Singularity Grasp",
           "pullTarget": 2,
@@ -7762,7 +7762,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "arcane",
           "description": "Meteoric beam at range 7 for 10 arcane damage — always hits, and Sunders the target for 2 turns (it takes +2 damage from every attack while Sundered). Cooldown 2.",
-          "fixedDamage": 10,
+          "fixedDamage": 7,
           "id": "en_boss_star_lance",
           "name": "Meteoric Judgment Beam",
           "range": 7,
@@ -7775,7 +7775,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "bludgeoning",
           "description": "Shockwave cleave hitting up to 2 foes for 10 bludgeoning damage each — always hits — and knocks targets Prone for 1 turn on hit. Cooldown 2.",
-          "fixedDamage": 10,
+          "fixedDamage": 7,
           "id": "en_boss_cataclysm_sweep",
           "name": "Star-Mace Shockwave",
           "onHitCondition": {
@@ -7795,7 +7795,7 @@ window.TacticsEmbeddedDataBG3 = {
           "costType": "action",
           "damageType": "arcane",
           "description": "Calls down a shard of the fallen star at range 6 for 10 arcane damage in a 1-hex burst — always hits — and Slows survivors for 2 turns (-1 movement). Cooldown 3.",
-          "fixedDamage": 10,
+          "fixedDamage": 7,
           "id": "en_boss_starfall",
           "name": "Starfall Cataclysm",
           "range": 6,
@@ -7820,7 +7820,7 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Unnatural Beasts"
       },
-      "fixedDamage": 7,
+      "fixedDamage": 6,
       "hpPerLevel": 5,
       "id": "boss_fallen_star",
       "isBoss": true,

@@ -4136,9 +4136,9 @@
       const archer = db.enemies.find(e => e.id === 'sylvan_ambusher') || uruk;
       const sortedSpawns = expandAndSortEnemySpawns(board, heroSpawns, enemySpawns, 4);
       units.push(instantiateEnemyForArena(mb, 5, 0, sortedSpawns[0], true, 1.0));
-      units.push(instantiateEnemyForArena(uruk, 5, 1, sortedSpawns[1], false, 0.92));
-      units.push(instantiateEnemyForArena(healer, 5, 2, sortedSpawns[2], false, 0.92));
-      units.push(instantiateEnemyForArena(archer, 5, 3, sortedSpawns[3], false, 0.90));
+      units.push(instantiateEnemyForArena(uruk, 5, 1, sortedSpawns[1], false, 0.72));
+      units.push(instantiateEnemyForArena(healer, 5, 2, sortedSpawns[2], false, 0.75));
+      units.push(instantiateEnemyForArena(archer, 5, 3, sortedSpawns[3], false, 0.75));
       formationTitle = 'Inquisitor Garrison + Shaman in the Rear';
     } else if (arenaLevel === 10) {
       const boss = db.enemies.find(e => e.id === 'boss_fallen_star') || db.enemies.find(e => e.isBoss);
@@ -4270,8 +4270,11 @@
   // Returns { fixed: N }. Generic bonus_damage_vs_condition honours a
   // fixedDamage field, else converts a legacy dice string via its average.
   // Pack Hunt (Natural Beasts): +2 vs a flanked target (ally adjacent to
-  // the target), +3 after moving 4+ hexes this turn. Purifying Light
-  // (Ascended Extremists): +3 vs an Illuminated target.
+  // the target), +2 after moving 4+ hexes this turn. Purifying Light
+  // (Ascended Extremists): +2 vs an Illuminated target.
+  // ALT BALANCE 2026-12-06: both were +3; cut to +2 because always-hit
+  // combat realises the full bonus on every attack (v3's ~65% hit chance
+  // used to shave a third of it off). Numbers only, mechanics unchanged.
   function computePassiveBonus(state, caster, ability, target) {
     if (!caster || !target) return { fixed: 0 };
     let fixed = 0;
@@ -4298,9 +4301,9 @@
     }
     if (hasMechanic(caster, 'natural_beasts_pack_hunt')) {
       if (isFlanking(state, caster, target)) fixed += 2;
-      if ((caster.walkedThisTurn || 0) >= 4) fixed += 3;
+      if ((caster.walkedThisTurn || 0) >= 4) fixed += 2;
     }
-    if (hasMechanic(caster, 'ascended_extremists_purifying_light') && getCondition(target, 'illuminated')) fixed += 3;
+    if (hasMechanic(caster, 'ascended_extremists_purifying_light') && getCondition(target, 'illuminated')) fixed += 2;
     return { fixed };
   }
   // Flat damage from passives: Stalker +2 poison on weapon hits, Warband
@@ -4599,7 +4602,7 @@
     },
     // Ascended Extremists Purifying Light (on_hit, REAL): a hit by an
     // Ascended Extremist leaves the victim Illuminated for 2 turns. The
-    // +3 damage vs Illuminated targets lives in computePassiveBonus.
+    // +2 damage vs Illuminated targets lives in computePassiveBonus.
     ascended_extremists_purifying_light(state, ctx) {
       const t = ctx.target;
       if (!t || t.dead || t.knockedOut) return false;
@@ -4614,7 +4617,7 @@
     // Dwarf Stoneform is checked in pushTargetBackward / pullTargetToward /
     // addOrRefreshCondition (it must answer "ignore this?" synchronously).
     dwarf_stoneform() { return false; },
-    // Natural Beasts Pack Hunt: +2 vs flanked, +3 after moving 4+ hexes —
+    // Natural Beasts Pack Hunt: +2 vs flanked, +2 after moving 4+ hexes —
     // computed in computePassiveBonus, not here.
     natural_beasts_pack_hunt() { return false; },
     // Unnatural Beasts Meteor Corruption: blighted hexes are left behind
