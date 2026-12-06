@@ -461,11 +461,21 @@
   // so a missing combo can never render broken again.
   // ALT: hero art comes straight from heroes.json (assets/portraits/hero_<id>.jpg
   // and assets/standees/hero_<id>.png). Fallback is the Artificer pair.
-  function getHeroVisualPaths(heroId) {
-    const id = heroId || 'artificer';
+  // (Fix 2026-12-06: hero ids like 'warrior' do NOT match file names like
+  // 'hero_forged_warrior' — read the paths from the hero def, never build them.)
+  function getHeroVisualPaths(db, heroId) {
+    const hero = db && getHeroById(db, heroId);
+    if (hero && hero.portrait && hero.standee) {
+      return {
+        portrait: hero.portrait,
+        standee: hero.standee,
+        portraitFallback: 'assets/portraits/hero_artificer.jpg',
+        standeeFallback: 'assets/standees/hero_artificer.png'
+      };
+    }
     return {
-      portrait: `assets/portraits/hero_${id}.jpg`,
-      standee: `assets/standees/hero_${id}.png`,
+      portrait: 'assets/portraits/hero_artificer.jpg',
+      standee: 'assets/standees/hero_artificer.png',
       portraitFallback: 'assets/portraits/hero_artificer.jpg',
       standeeFallback: 'assets/standees/hero_artificer.png'
     };
@@ -518,7 +528,7 @@
   function computeHeroDerived(db, heroData) {
     const hero = getHeroById(db, heroData.heroId);
     if (!hero) throw new Error('ALT: unknown heroId ' + heroData.heroId);
-    const visuals = getHeroVisualPaths(hero.id);
+    const visuals = getHeroVisualPaths(db, hero.id);
     const level = heroData.level || 1;
     const tiers = heroData.abilityTiers || {};
     const learnedIds = heroData.learnedAbilities && heroData.learnedAbilities.length
@@ -670,7 +680,7 @@
   function instantiateHeroForArena(db, heroData, idx, pos) {
     const hero = getHeroById(db, heroData.heroId);
     const derived = computeHeroDerived(db, heroData);
-    const visuals = getHeroVisualPaths(hero.id);
+    const visuals = getHeroVisualPaths(db, hero.id);
     const charges = {};
     for (const ab of derived.abilities) {
       if (ab.chargesPerArena) charges[ab.id] = ab.chargesPerArena;
