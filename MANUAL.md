@@ -1,143 +1,125 @@
 # Chronicles of the Arena — ALT Mechanics Manual
 
 > **ALT TEST VERSION** — an alternative test build branched from v3 (2026-12-06). **Not v4; v3 is untouched.** This manual describes the ALT system only. If something here contradicts the v3 manual, this one is right for this build.
+>
+> **Redesign (2026-12-06):** the six heroes were rebuilt around a **condition table** — each hero owns distinct conditions, each ability has a distinct job, and three mechanics live on the **skill bar**. Elemental damage resistance is gone, no ability costs your own HP, and ability text shows only the damage number (no damage-type words).
 
 ## 1. The fixed-damage core — no d20, ever
 
 - **Every attack always hits.** There is no attack roll, no hit chance, no Armor Class, and no saving throw anywhere in the game.
 - **All damage is fixed.** A number on an ability is the damage it deals — no dice are rolled for damage, healing, or anything else. (The only randomness left is which enemies, layouts and objectives appear, and which 3 level-up options you draw.)
-- **Defense is a health pool plus mechanics:** Max HP, Temp Shield, Damage Reduction, resistances (−50%), and abilities that halve or negate damage. Nothing dodges.
+- **Defense is a health pool plus mechanics:** Max HP, Temp Shield, flat Damage Reduction, and abilities that halve or counter damage. Nothing dodges. **There is no elemental resistance** — no hero or enemy resists a damage type, and damage types appear nowhere in ability text (they exist internally only for Deathless Hunger, which is stopped by fire/radiant, and for physical-vs-magical DR).
 - Combat is turn-based on a **15×13 hex grid**, 3-hero party, 10 arenas, fog of war, waves and objectives (eliminate / survive / capture / boss).
 - **There is no loot system** (same as v3 — runes and equipment loot were removed). Progression is the level-up choice only (see §5).
 
-## 2. The heroes — ready-made, pick 3 of 6
+## 2. The condition table — 16 conditions, one owner each
 
-There are no races and no classes in ALT. Each hero is a complete, fixed identity: a mechanic, passives, one reaction, a fixed starting weapon (the basic attack), a starter ability, and a pool of 7 more abilities to unlock. The party is **3 heroes chosen from the 6 Order heroes** — no duplicates. The Order is the only faction for now (Impure and Ascended heroes come later); **Mercenaries are removed entirely** — a random party contradicts the point of the experiment, which is choosing 3 of 6 deliberately.
+Every condition belongs to one hero. Tooltips and condition badges show the owner (e.g. "Burning — Demolisher"). Durations tick down at the end of the affected unit's own turn unless noted.
+
+| Condition | Owner | Effect |
+|---|---|---|
+| **Exposed** | Artificer | Takes +2 damage from every attack. |
+| **Slowed** | Artificer | −2 movement. |
+| **Prone** | Warrior | Deals −2 damage; stands up at the start of its turn, spending half its movement. |
+| **Bleeding** | Warrior | 3 damage at the start of its turn. |
+| **Overclocked** | Warrior | Buff: +1 Bonus Action, +4 damage on all attacks, until end of turn. Ends → Overheated. |
+| **Overheated** | Warrior | 2 turns. Cannot use Overclock Core. Slowed during the first turn. |
+| **Burning** | Demolisher | 3 damage at the start of its turn. |
+| **Ensnared** | Demolisher | Cannot move. |
+| **Demolished** | Demolisher | Stacks (max 3): +1 damage taken per stack. Clears at the start of the target's next turn. |
+| **Taunted** | Guardian | Must attack the Guardian if able. |
+| **Illuminated** | Guardian | Takes +2 damage from every attack. |
+| **Poisoned** | Alchemist | 2 damage at the start of its turn, and −2 damage dealt. |
+| **Corroded** | Alchemist | Takes +2 damage from physical attacks. |
+| **Asleep** | Alchemist | Skips its next turn. Wakes up if damaged by an attack or ability (not by its own poison/burn/bleed ticks). |
+| **Overloaded** | Sparkbearer | Stacks (max 3): +1 damage taken from lightning per stack. At 3 stacks it discharges for 6 damage and all stacks clear. |
+| **Blinded** | Sparkbearer | Deals −2 damage and cannot use reactions. |
+
+## 3. The heroes — ready-made, pick 3 of 6
+
+There are no races and no classes in ALT. Each hero is a complete, fixed identity: a mechanic, two passives, one reaction, a fixed starting weapon (the basic attack), a starter ability, and a pool of 7 more abilities to unlock. The party is **3 heroes chosen from the 6 Order heroes** — no duplicates. The Order is the only faction for now (Impure and Ascended heroes come later); **Mercenaries are removed entirely**.
 
 | Hero | HP / +Lv | Move | Basic attack (fixed weapon) | Mechanic |
 |---|---|---|---|---|
-| **Human Artificer** | 20 / +3 | 5 | Clockwork Repeater — 5 piercing, range 6 | **Tech Shield** — at the start of your turn, each ally within 2 hexes gains +2 Temp Shield |
-| **Forged Warrior** | 24 / +4 | 4 | Forged Greatblade — 6 slashing, range 1 | **Overclock Core** — once per arena, at the start of your turn you may Overclock: +1 Bonus Action and +4 damage on all attacks until end of turn, then Slowed for 1 turn |
-| **Dwarf Demolisher** | 20 / +4 | 5 | Long-Barrel Rifle — 5 piercing, range 7 | **Stoneform** — ignore the first forced movement (push or pull) against you each round, and ignore the first Prone you would suffer each arena |
-| **Human Guardian** | 22 / +4 | 5 | Guardian Halberd — 5 slashing, range 2 | **Healing Device** — once per arena, when you drop to 0 HP you rally instead: regain (6 + Level) HP, cleanse every condition on yourself, and each adjacent ally gains +4 Temp Shield |
-| **Dwarf Alchemist** | 20 / +3 | 5 | Flask Toss — 4 acid, range 5 | **Alchemical Adaptation** — when you take damage of a new type, your body adapts: you resist that damage type (−50%) for 2 turns |
-| **Forged Sparkbearer** | 19 / +3 | 5 | Arc Discharge — 5 lightning, range 6 | **Magnetic Polarity** — at the start of each of your turns choose a polarity: **Attract** (enemies within 3 hexes are pulled 1 hex toward you) or **Repel** (enemies that end their movement adjacent to you are pushed 1 hex away) |
+| **Human Artificer** | 20 / +3 | 5 | Clockwork Repeater — 5, range 6 | **Tech Shield** — at the start of your turn, each ally within 2 hexes gains +2 Temp Shield. Starts each arena with +4 Temp Shield. |
+| **Forged Warrior** | 24 / +4 | 4 | Forged Greatblade — 6, range 1 | **Overclock Core** — skill-bar ability (see §4). DR 1 vs physical. Immune to Bleeding and Poisoned. |
+| **Dwarf Demolisher** | 20 / +4 | 5 | Long-Barrel Rifle — 5, range 7 | **Demolish** — every attack applies 1 Demolished stack to the target (max 3, +1 damage taken per stack, clears at the start of the target's next turn). |
+| **Human Guardian** | 22 / +4 | 5 | Guardian Halberd — 5, range 2 | **Healing Device** — once per arena, when you drop to 0 HP you rally instead: regain (6 + Level) HP, cleanse every condition on yourself, and each adjacent ally gains +4 Temp Shield. DR 1. |
+| **Dwarf Alchemist** | 20 / +3 | 5 | Flask Toss — 4, range 5 | **Master Brewer** — skill-bar ability (see §4). |
+| **Forged Sparkbearer** | 19 / +3 | 5 | Arc Discharge — 5, range 6 | **Siege Mode** — skill-bar toggle (see §4). Immune to Slowed. |
 
-Passives, reactions and defenses per hero:
+Passives and reactions per hero (all verified working):
 
-- **Artificer** — Passives: **Tuned Mechanisms** (weapons deal +1 damage — basic attack hits for 6); **Gadget Feedback** (whenever you use an ability, gain +2 Temp Shield). Reaction: **Interceptor Drone** (when you take damage, halve that damage; cooldown 3 turns). Starts each arena with **+4 Temp Shield**.
-- **Warrior** — Passives: **Tempered Plate** (reduces physical weapon damage taken by 1); **Magnetic Grip** (weapons deal +1 damage — basic attack hits for 7). Reaction: **Retaliatory Plating** (when an adjacent enemy damages you, strike back with a fixed-damage counter-attack; cooldown 2 turns). **DR 1** against all damage, **immune to Bleeding and Poisoned**, **resists Cold and Poison (−50%)**.
-- **Demolisher** — Passives: **Blast Padding** (reduces ranged weapon damage taken by 1); **Demolition Expert** (weapons deal +1 damage — basic attack hits for 6). Reaction: **Blast Shielding** (when you take damage, halve that damage; cooldown 3 turns). **Resists Fire (−50%)**.
-- **Guardian** — Passives: **Bulwark Aura** (allies within 3 hexes deal +1 damage); **Dread Aura** (enemies within 2 hexes deal −1 damage). Reaction: **Riposte Guard** (when an adjacent enemy damages you, strike back with a fixed-damage counter-attack; cooldown 2 turns). **DR 1** against all damage.
-- **Alchemist** — Passives: **Brew Shield** (whenever you use an ability, gain +3 Temp Shield); **Potent Brews** (your damaging abilities deal +1 damage — basic attack hits for 5, and every damaging ability +1). Reaction: **Smoke Veil** (when you take damage, halve that damage; cooldown 3 turns). **Resists Poison and Acid (−50%)**.
-- **Sparkbearer** — Passives: **Core Resonance** (your damaging abilities deal +1 damage — basic attack hits for 6, and every damaging ability +1); **Faraday Plating** (reduces ranged weapon damage taken by 1). Reaction: **Arc Rebuke** (when an adjacent enemy damages you, strike back with a fixed-damage counter-attack; cooldown 2 turns). **Immune to Poisoned**, **resists Lightning and Fire (−50%)**.
+- **Artificer** — Passives: **Gadget Feedback** (whenever you use an ability, gain +2 Temp Shield); **Field Repairs** (at the start of your turn, your turret regains 3 HP). Reaction: **Interceptor Drone** (when an ally within 3 hexes takes damage, halve it; cooldown 3 turns).
+- **Warrior** — Passives: **Tempered Plate** (reduces physical weapon damage taken by 1); **Momentum** (after you move 3+ hexes in a turn, your next attack deals +2 damage). Reaction: **Retaliatory Plating** (when an adjacent enemy damages you, strike back for 6 damage and apply Bleeding for 2 turns; cooldown 2 turns).
+- **Demolisher** — Passives: **Blast Padding** (reduces ranged weapon damage taken by 1); **Powder Burns** (Burning enemies take +2 damage from your attacks). Reaction: **Booby Trap** (when an enemy moves adjacent to you, a trap triggers: 5 damage and Burning for 2 turns; cooldown 2 turns).
+- **Guardian** — Passives: **Bulwark Aura** (allies within 3 hexes deal +1 damage); **Dread Aura** (enemies within 2 hexes deal −1 damage). Reaction: **Riposte Guard** (when an adjacent enemy damages an ally, strike back for 6 damage and Taunt the attacker for 1 turn; cooldown 2 turns).
+- **Alchemist** — Passives: **Brew Shield** (whenever you use an ability, gain +3 Temp Shield); **Toxicologist** (your Poisoned and Corroded targets take +2 damage from your attacks). Reaction: **Volatile Flask** (when an enemy damages you in melee, apply Corroded for 2 turns; cooldown 2 turns).
+- **Sparkbearer** — Passives: **Elemental Cycle** (at the start of each of your turns, attune to Fire or Lightning, alternating each turn, Fire first — Fire: your fire abilities deal +2 damage; Lightning: your lightning abilities apply +1 extra Overload stack); **Grounded** (immune to Slowed). Reaction: **Arc Rebuke** (when an adjacent enemy damages you, discharge for 5 damage and +1 Overload stack on the attacker; cooldown 2 turns).
 
 ### Hero abilities (starter + pool of 7 more)
 
-Every hero starts with the basic attack + **1 starter ability** (fixed). The other 7 abilities enter the level-up pool (see §5). Upgrades are listed in §5.
+Every hero starts with the basic attack + **1 starter ability** (fixed). The other 7 abilities enter the level-up pool (see §5). Each ability lists its two upgrades (tier I, tier II).
 
-- **Artificer** (starter: **Incendiary Device** — 8 fire to a 1-hex burst, range 5, cooldown 3) · Lightning Coil (7 lightning, range 6, CD 2, Slowed 1) · Deploy Clockwork Turret (Bonus, 1×/arena, range 3 — summons a turret: 18 HP at Lv1 (+4 per level), range 6, shoots for 8 piercing, cannot move) · Repair Drone (Bonus, heal 7 + 4 Temp Shield, range 4, CD 2) · Flash-Bang Device (4 radiant, range 5, CD 3, Weakened 2) · Grapple Line (5 piercing, range 5, CD 2, pull 2) · Smoke Screen (Bonus, self, +6 Temp Shield, CD 3) · Overcharge Shot (11 lightning, range 6, costs 3 of your own HP).
-- **Warrior** (starter: **Seismic Slam** — 8 bludgeoning, range 1, CD 2, Prone 1) · Overclock Strike (9 slashing, only while you are wounded) · Core Vent (5 fire + gain 6 Temp Shield, only while you are wounded) · Shield Bash (7 bludgeoning, CD 2, Slowed 1, push 1) · Iron Challenge (Bonus, range 3, CD 2, Weakened 2 on the target, gain 6 Temp Shield) · Executioner Blow (12 slashing, only against a Bloodied target — below half HP) · Whirlwind Cleave (6 slashing to up to 2 adjacent enemies, CD 3) · Bulwark Stance (Bonus, self, +10 Temp Shield, CD 3).
-- **Demolisher** (starter: **Frag Grenade** — 8 piercing to a 1-hex burst, range 5, CD 3, Bleeding 2) · Mortar Shell (9 bludgeoning, range 7, CD 3, push 2) · Incendiary Round (7 fire, range 7, CD 2, Bleeding 2) · Double Tap (6 piercing, range 7, only against a debuffed target) · Powder Keg (Bonus, 8 fire to a 1-hex burst, range 3, 2×/arena) · Sniper Shot (11 piercing, range 8, costs 2 of your own HP) · Concussion Blast (6 bludgeoning, range 5, CD 3, Prone 1, push 1) · Take Cover (Bonus, +5 Temp Shield to an ally or yourself, range 4, CD 2).
-- **Guardian** (starter: **Shield Bash** — 7 bludgeoning, range 1, CD 2, Prone 1) · Rally Banner (Bonus, heal 8, range 4, CD 3) · Aegis Wall (Bonus, +8 Temp Shield to an ally or yourself, range 4, CD 2) · Guardian Challenge (Bonus, range 3, CD 2, Weakened 2 on the target, gain 5 Temp Shield) · Holy Smite (9 radiant, range 2, CD 2, Illuminated 2 — radiant killing blows stop Undead from rising, see §8) · Guardian Cleave (6 slashing to up to 2 adjacent enemies, CD 3) · Last Stand (8 slashing, only while you are wounded, gain 6 Temp Shield) · Intercept Charge (10 slashing, range 5, 1×/arena).
-- **Alchemist** (starter: **Healing Draught** — Bonus, heal 8, range 5, CD 2) · Firebomb (8 fire to a 1-hex burst, range 5, CD 3, Bleeding 2) · Acid Spray (7 acid, range 4, CD 2, Weakened 2) · Stoneskin Tonic (Bonus, +8 Temp Shield to an ally or yourself, range 4, CD 3) · Adrenal Draught (Bonus, self, heal 6, CD 3) · Sleeping Gas (5 poison, range 4, 2×/arena, Slowed 2) · Volatile Concoction (11 fire to a 1-hex burst, range 5, costs 3 of your own HP) · Mending Mist (Bonus, self, heal 6 + 4 Temp Shield, CD 3).
-- **Sparkbearer** (starter: **Chain Lightning** — 8 lightning, range 6, CD 2, Slowed 1) · Fire Lance (8 fire, range 7, CD 2) · Gravitic Crush (9 arcane, range 5, CD 3, Prone 1) · Magnet Pull (6 arcane, range 5, CD 2, pull 2) · Core Overload (12 lightning, range 6, costs 3 of your own HP) · Static Field (Bonus, self, +7 Temp Shield, CD 3) · Storm Burst (10 lightning to a 1-hex burst, range 6, 1×/arena) · Energy Siphon (6 lightning, range 5, only against a debuffed target).
+- **Artificer** (starter: **Deploy Turret** — Bonus, 1 charge/arena, adjacent hex: summons a Clockwork Turret — 18 HP at Lv1 (+4 per level), range 5, shoots for 6 damage, +1 damage per 3 levels, takes its turn right after yours, cannot move; upgrades: +2 turret damage, turret range +1) · **Incendiary Device** (8, burst 1, range 5, CD 3, Exposed 2) · **Lightning Coil** (7, range 6, CD 2, Slowed 1) · **Grapple Line** (Bonus, swing to any empty hex within 5, no movement spent, CD 2) · **Flash Bang** (4, burst 1, range 5, CD 3, Slowed 1 + target loses its reaction) · **Repair Drone** (Bonus, heal 6 to an ally or your turret within 4, CD 2) · **Smoke Screen** (Bonus, 1-hex smoke zone within 4 for 2 turns; ranged attacks through it deal −2, CD 3) · **Overcharge Shot** (11, range 6, 1 charge/arena, +4 vs Exposed).
+- **Warrior** (starter: **Seismic Slam** — 8, adjacent, CD 2, Prone 1; while Overclocked also Bleeding 2) · **Overclock Strike** (9, adjacent, CD 2; while Overclocked hits all adjacent enemies + Bleeding 2) · **Core Vent** (5 to all adjacent enemies + gain 4 Temp Shield, CD 2; while Overheated clears Overheated and +4 damage) · **Crushing Blow** (7, adjacent, CD 2, Bleeding 2; while Overclocked also Prone 1) · **Iron Challenge** (Bonus, pull an enemy within 3 hexes 1 hex toward you; if it ends adjacent it Bleeds 2; while Overclocked pull 2 hexes, CD 2) · **Executioner Blow** (12, adjacent, only vs a Prone or Bleeding enemy; while Overheated usable vs ANY enemy for 10) · **Whirlwind** (6 to all adjacent enemies, CD 3; while Overheated also 2 damage to all adjacent enemies) · **Bulwark Stance** (Bonus, DR 2 until your next turn, cannot be moved; while Overheated also +4 Temp Shield, CD 3).
+- **Demolisher** (starter: **Frag Grenade** — 8, burst 1, range 5, CD 3, Burning 2) · **Mortar Shell** (9, range 7, CD 3, Ensnared 1) · **Incendiary Round** (7, range 7, CD 2, Burning 2) · **Double Tap** (two shots of 5, range 7, CD 2 — applies 2 Demolished stacks at once) · **Powder Keg** (Bonus, place a keg in an adjacent hex, 2 charges/arena; explodes at the start of your next turn or when an enemy enters its hex: 8, burst 1, Burning 2) · **Sniper Shot** (11, range 8, 1 charge/arena, +4 vs Ensnared) · **Concussion Blast** (6, range 5, CD 3, push 2) · **Take Cover** (Bonus, +6 Temp Shield to an ally within 4, CD 2).
+- **Guardian** (starter: **Guardian's Challenge** — Taunt an enemy within 3 hexes for 1 turn, CD 2; upgrade II also Illuminated 2) · **Aegis Wall** (Bonus, +8 Temp Shield to an ally within 4, CD 2) · **Holy Smite** (9, range 2, CD 2, Illuminated 2) · **Rally Banner** (Bonus, allies within 4 heal 4, CD 3) · **Cleave** (6 to the target and all enemies adjacent to it within 2, CD 3) · **Last Stand** (8, adjacent, only while below half HP, +4 while below half HP) · **Intercept** (move up to 5 hexes toward an enemy that attacked an ally, then strike for 8, 1 charge/arena) · **Judgment** (7, range 2, CD 2, +4 vs Illuminated).
+- **Alchemist** (starter: **Healing Draught** — Bonus, heal 8 to an ally within 5, revives a downed ally, CD 2) · **Poison Bomb** (8, burst 1, range 5, CD 3, Poisoned 2) · **Acid Spray** (7, range 4, CD 2, Corroded 2) · **Stoneskin Tonic** (Bonus, +8 Temp Shield to yourself or an ally within 4, CD 3) · **Adrenal Draught** (Bonus, an ally within 4 gains +2 movement and +2 damage until your next turn, CD 3) · **Sleeping Gas** (5, range 4, 2 charges/arena, Poisoned 2 — if the target is ALREADY Poisoned it also falls Asleep 1) · **Volatile Concoction** (11, range 5, 1 charge/arena, +4 vs Corroded) · **Mending Mist** (Bonus, cleanse all conditions from allies within 3, CD 3).
+- **Sparkbearer** (starter: **Chain Lightning** — 8, range 6, CD 2, chains to a second enemy within 3 for 5, 1 Overload stack to both) · **Fire Lance** (8, range 7, CD 2) · **Gravitic Crush** (9, range 5, CD 3, Blinded 1) · **Static Field** (Bonus, 1-hex field within 5 for 2 turns: enemies entering take 5 and gain 1 Overload stack, CD 3) · **Overload** (12, range 6, 1 charge/arena, discharges all Overload stacks on the target for +2 per stack) · **Storm Burst** (6, burst 1, range 6, CD 3, 1 Overload stack to each) · **Siphon** (6, range 5, CD 2, you gain Temp Shield equal to the damage dealt) · **Blinding Flash** (4, burst 1, range 5, CD 2, Blinded 1).
 
-## 3. Turn structure
+## 4. Skill-bar mechanics
 
-- Each hero's turn: **1 Action + 1 Bonus Action + free movement** (4–6 hexes, see the table in §2). There is no Dash — movement is just movement.
-- **Basic attack is free of cost** (it uses your Action, like any Action ability, but has no cooldown, charges, or HP cost). Every other ability always has a cost (see §4).
-- **Initiative is fixed, not rolled:** heroes act in initiative order 1–3 (Warrior 1, Artificer/Guardian/Demolisher 2, Alchemist/Sparkbearer 3); enemies act at 1, the arena-5 mini-boss at 2, the arena-10 boss at 3. Ties break heroes-first.
+Three mechanics live on the skill bar as abilities (they are not in the level-up pool and cannot be unlearned):
+
+- **Warrior — Overclock Core** (Bonus Action). Gain **Overclocked** until end of turn (+1 Bonus Action, +4 damage on all attacks). When Overclocked ends, you gain **Overheated** for 2 turns (cannot use Overclock Core; Slowed during the first turn). The Warrior is a **rotation** character: every Warrior ability reacts to Overclocked or Overheated (see §3).
+- **Alchemist — Master Brewer** (Bonus Action, 1 charge per arena). Press it to choose a tonic for your **whole party**: **Vitality** (+6 HP to all allies), **Swiftness** (+2 movement to all allies until end of arena), or **Iron** (+4 Temp Shield to all allies). The choice appears as a prompt when you press the skill.
+- **Sparkbearer — Siege Mode** (Bonus Action toggle). While sieged you **cannot move**, but your attacks deal **+2 damage** and gain **+1 range**. Toggle it off to move again. The mechanic box shows whether Siege Mode is ON or OFF.
+
+## 5. Turn structure
+
+- Each hero's turn: **1 Action + 1 Bonus Action + free movement** (4–5 hexes, see the table in §3). There is no Dash — movement is just movement.
+- **Basic attack is free of cost** (it uses your Action, like any Action ability, but has no cooldown, charges, or HP cost). Every other ability always has a cost (see §6).
+- **Initiative is fixed, not rolled:** Warrior 1, Artificer/Guardian/Demolisher 2, Alchemist/Sparkbearer 3; enemies act at 1, the arena-5 mini-boss at 2, the arena-10 boss at 3. Ties break heroes-first.
 - **Fog of war:** you can only target enemies you can see. Moving reveals the board.
 - **Opportunity attacks:** a melee hero (or enemy) that walks out of an adjacent enemy's reach is struck for free for basic-attack damage. Ranged weapons cannot make opportunity attacks.
-- **Downed:** a hero at 0 HP is downed, not dead. Heal abilities that say they can target a downed ally revive them. If all 3 heroes are down, the run ends. (Guardian's Healing Device, §2, rallies him once per arena instead of going down.)
+- **Reactions:** when a reaction could fire, the game asks **Use or Save** (it never auto-fires). Each hero gets 1 reaction use per round. Enemy reactions work the same way for the player — you decide.
+- **Downed:** a hero at 0 HP is downed, not dead. Heal abilities that say they can target a downed ally revive them. If all 3 heroes are down, the run ends. (Guardian's Healing Device rallies him once per arena instead of going down.)
 
-## 4. Ability costs — every non-basic ability costs something
+## 6. Ability costs — every non-basic ability costs something
 
 Each non-basic ability has **exactly one** cost:
 
 | Cost | Meaning |
 |---|---|
-| **Cooldown (N turns)** | After use, unavailable for N turns. |
-| **Charges per arena** | Usable N times per arena, then gone until the next arena. |
-| **Own-HP cost** | Pay N of your own HP to use it. |
-| **Condition** | Only usable while you are wounded (below full HP), only against a Bloodied target (below half HP), or only against a debuffed target. |
+| Cooldown (CD) | Cannot be used again for that many of your turns. |
+| Charges per arena | A fixed number of uses per arena; they do not refresh until the next arena. |
+| Condition gate | Only usable while a condition holds (e.g. only vs a Prone/Bleeding enemy, only while below half HP, only after an enemy attacked an ally). |
+| Bonus Action | Uses your Bonus Action for the turn instead of your Action. |
 
-Action abilities use your Action; Bonus abilities use your Bonus Action. A hero with nothing left to do ends their turn; unused movement does not carry over.
+There are **no own-HP costs** anywhere in the redesign. The old HP-cost abilities (Overcharge Shot, Sniper Shot, Overload, Volatile Concoction) now cost 1 charge per arena.
 
-## 5. Level-up — 3 random options, no tree, no slots
+## 7. Level-up — 3 choices, no tree, no loadout
 
-- **After every won arena, each hero levels up** (level = arenas won + 1, up to 10) and draws **3 random options** from its own ability pool. You must pick exactly 1 option per hero before advancing — nothing is ever auto-picked.
-- Each option is either a **NEW ability** (one of the 7 pool abilities you have not learned yet) or an **UPGRADE** of an ability you already know.
-- **Upgrades stack to +2 tiers max.** Each tier is one of: **+2 fixed damage**, **−1 cooldown**, or **+1 range** (chosen per ability — see the ability's own upgrade lines in the game). A maxed (+2) ability is never offered as an upgrade again.
-- **Abilities accumulate without limit** — there are no slots and no loadout. Everything you learn stays learned for the rest of the run.
-- Heroes start each new arena at **full HP** with cooldowns and charges reset.
+- After winning an arena, each hero levels up and draws **3 random options**. Each option is either a **NEW ability** (from the hero's pool of 8) or an **UPGRADE** to an already-learned ability (tier I, then tier II — max tier 2).
+- You must pick **1 option per hero** before advancing. The Advance button stays disabled until every hero has picked.
+- Abilities **accumulate with no limit** — there are no ability slots and no loadout to manage. Upgrades apply immediately (e.g. Seismic Slam 8 → 10 at tier I).
+- A maxed-out hero (all 8 abilities at tier 2) draws zero options — never a fake option.
 
-## 6. Reactions — use it or save it
+## 8. Enemies, bosses, and arenas
 
-Reactions **never fire automatically**. When a trigger happens (you take damage, or an adjacent enemy damages you), the game pauses and asks: **Use <reaction>? [Use] [Save]** — with the reaction's description and its cooldown.
+- **6 enemy factions**, each playing like a hero (basic attack + faction mechanic + abilities): Wild Impure, Order Bandits, Ascended Extremists, Natural Beasts, Unnatural Beasts, Undead.
+- **Arena 5 mini-boss: Grand Marshal Varn.** **Arena 10 boss: Herald of the Fallen Star.**
+- Undead with **Deathless Hunger** rise again unless finished by fire or radiant damage — the only place damage types still matter.
+- Enemy balance tuning for the redesign (2026-12-06): enemy HP growth reduced by 1 per level and enemy base damage reduced by 1 (see VALIDATION.md). Bosses included.
+- Music: 4 licensed tracks (Kevin MacLeod, CC BY 4.0) with volume sliders and a mute toggle. See MUSIC.md.
 
-- **Recharge:** 1 reaction use per round per hero, plus each reaction's own cooldown in turns (2 or 3).
-- Saving costs nothing and you can be asked again next round.
-- **Hero reactions:** halve the damage of one attack (Artificer, Demolisher, Alchemist — cooldown 3) or counter-attack for fixed damage (Warrior, Guardian, Sparkbearer — cooldown 2). See §2.
-- **Enemy reactions** work the same way (the enemy AI answers them): most halve one attack (cooldown 2–3); the Brute, Varn and the boss counter-attack in melee instead. See §8.
+## 9. What was removed vs the old ALT build
 
-## 7. Defense — HP, shields, reduction, resistance, conditions
-
-- **Temp Shield** absorbs damage before HP. It does not stack-refresh between turns unless an effect grants it.
-- **Damage Reduction (DR)** subtracts a flat amount from every hit taken. The Warrior and the Guardian have DR 1; the Warrior's Tempered Plate subtracts 1 more from physical weapon damage, and the Demolisher's Blast Padding / Sparkbearer's Faraday Plating subtract 1 more from ranged weapon damage.
-- **Resistance (−50%):** damage of a resisted type is halved (rounded down, minimum 1). Resistances are listed per hero in §2; the Alchemist's Alchemical Adaptation also grants −50% to a newly-taken damage type for 2 turns.
-- **Conditions** (no saving throw — they apply whenever the hitting ability says so):
-
-| Condition | Effect |
-|---|---|
-| **Bleeding** | Loses 3 HP at the start of its turn. |
-| **Poisoned** | Loses 2 HP at the start of its turn. |
-| **Prone** | Knocked down: standing up costs half your Movement. |
-| **Slowed** | −1 hex of Movement. |
-| **Ensnared** | Movement halved. |
-| **Weakened** | All damage it deals is reduced by 2. |
-| **Sundered** | Takes +2 damage from every attack. |
-| **Illuminated** | Takes +2 damage from every attack. |
-
-## 8. Enemy factions — they play like heroes
-
-Enemies have a basic attack, a **faction mechanic**, and 1–3 abilities — the same structure as heroes. Arenas 1–4 and 6–9 are single-faction (one enemy faction per arena); the boss arenas are scripted mixed encounters: arena 5 is Grand Marshal Varn with a mixed retinue, arena 10 is the Herald of the Fallen Star with a mixed retinue.
-
-| Enemy faction | Mechanic | Enemies |
-|---|---|---|
-| **Wild Impure** | Feral Adaptation — when an ally falls, the survivors gain +1 damage and heal 4 HP | Orckin Iron-Vanguard, Impure Blight-Caller |
-| **Order Bandits** | Salvage Discipline — when one is slain, each surviving Order Bandit immediately moves up to 3 hexes for free | Order Flintlock Fusilier, **Grand Marshal Varn (mini-boss, arena 5)** |
-| **Ascended Extremists** | Purifying Light — their hits leave the victim Illuminated for 2 turns (takes +2 damage from every attack); Ascended deal +2 damage to Illuminated targets | Ascended Sun-Zealot, Ascended Thorn-Archer |
-| **Natural Beasts** | Pack Hunt — +2 damage against a hero adjacent to another Natural Beast, and +2 damage after moving 4+ hexes in a turn | Mutated Crater-Warg, Deep-Vein Giant Spider |
-| **Unnatural Beasts** | Meteor Corruption — every hex they leave behind turns blighted for 2 turns; heroes entering a blighted hex take 3 shadow damage | Meteor Crater Brute, **Herald of the Fallen Star (boss, arena 10)** |
-| **Undead** | Deathless Hunger — the first time each arena an Undead enemy is reduced to 0 HP, it rises again at half HP. Only a **radiant or fire killing blow** keeps it down | Feral Ghoul Scavenger, Pale Revenant |
-
-Enemy numbers (base, before arena scaling — see §9): basic attacks deal 4 fixed damage (Brute 6, Varn 5, Herald 6); damage abilities deal 4–7 (Brute 7, Zealot's Smite 6, Herald's abilities 5–7). Enemy damage abilities are mostly on a 2-turn cooldown; a few are on 3 (the Brute's boulder, the Zealot's burst, the Herald's starfall).
-
-Enemy reactions: Warg, Ghoul, Fusilier, Orckin, Revenant, Zealot and the Herald halve one attack (cooldown 2–3); the Brute and Varn counter-attack in melee (cooldown 2). The Thorn-Archer and the Blight-Caller have no reaction. The Blight-Caller heals an ally for 3 (Mend, cooldown 2); Varn can also bark a decree (bonus, cooldown 3) ordering an ally to make a free weapon attack.
-
-## 9. Arenas, objectives & scaling
-
-- **10 arenas.** Maps are 15×13 hexes. Arena 5 is the mini-boss (Grand Marshal Varn, 36 base HP); arena 10 is the final boss (Herald of the Fallen Star, 88 base HP).
-- **Objectives:** most arenas are **Exterminate** (kill the warband). Some roll a special objective instead: **Survive** (hold 5 rounds — reinforcements arrive), **Waves** (2 waves, no HP or resource recovery between them), or **Capture** (hold the central landmark for 3 rounds). Boss arenas are always "defeat the boss and its retinue".
-- **Encounter composition:** 2 front-line enemies + 1 back-line/archer, + a healer from arena 4, + an extra front-line enemy from arena 8. The first front-line enemy is Elite from arena 2 (Elite: +10 HP).
-- **Enemy scaling:** HP = base HP + HP-per-level × (arena − 1); damage +1 per 3 arenas. Heroes scale the same way on HP (base HP + HP-per-level × (level − 1)) and grow through level-up abilities and upgrades instead of gear.
-- **Balance:** tuned so a reasonable party can complete all 10 arenas (see the tuning log in `VALIDATION.md`, ALT section). Early arenas are reliable wins; the boss arenas — 5 (Varn) and 10 (Herald) — are the hardest fights but fair. Balance was verified with automated playthroughs only, not by human playtesting yet.
-
-## 10. What is NOT in this version
-
-- **No d20 system** — no attack rolls, no hit chance, no Armor Class, no saving throws, no critical hits on a natural 20.
-- **No races, no classes, no talent tree, no ability slots/loadout.** Heroes are ready-made; abilities accumulate without limit (§5).
-- **No Dash, no Shove, no generic basic attack.** Movement is free movement; the only basic attack is each hero's fixed starting weapon.
-- **No loot.** No weapon/armor upgrades, no runes, no equipment choices of any kind.
-- **No Mercenaries.** Only the Order's 6 heroes exist for now; Impure and Ascended heroes come later.
-- **No campaign mode** — comes later, only after the whole game is polished.
-
-## 11. Animations & sound
-
-- **Ranged:** a projectile visibly flies from attacker to target before the hit lands.
-- **Melee:** a quick diagonal slash/cut overlay on the target, plus hit shake and floating damage numbers.
-- **Magic:** a radial burst on the target.
-- **Sound:** sound effects are synthesized WebAudio (Foley engine — bow twang/whoosh, sword swoosh + thud, zap, hit, death). Music is licensed MP3 files in `assets/audio/` (see `MUSIC.md` for full credits): menu "Darkness is Coming" and combat "Volatile Reaction" by Kevin MacLeod (CC BY 4.0), plus victory/defeat stingers (excerpts of "Strength of the Titans" / "Hero Down"). Volume: Music and SFX sliders (0–100) sit next to the 🎵 Music toggle on the party and arena screens; they apply live, persist between sessions, and mute is separate from volume. If an MP3 fails to load, the game falls back to the old synthesized WebAudio loop. The game works silently if audio is unavailable.
-- **Art:** all board standees are transparent PNGs (alpha channel, no black rectangles). Portraits are framed and opaque. The 6 hero portraits + standees are new for ALT (see `assets/TRANSPARENCY_CHECK.txt`).
+- **Elemental damage resistance** — gone from heroes, enemies, and the Alchemical Adaptation handler (deleted).
+- **Own-HP ability costs** — gone; replaced by 1 charge per arena.
+- **Damage-type words in ability text** — abilities show only the damage number.
+- **Stoneform** (Demolisher mechanic) — replaced by **Demolish**.
+- **Magnetic Polarity** (Sparkbearer mechanic + turn-start prompt) — replaced by **Siege Mode** (skill-bar toggle).
+- **Turn-start choice prompts** — gone. Mechanics that used to prompt (Overclock, Master Brewer) are now skill-bar abilities you press when you want them. The only prompt left is the Master Brewer tonic choice, which appears when you press the skill.
+- **Old reactions** (Interceptor Drone halving your own damage, Blast Shielding, Smoke Veil) — replaced by the ally-protection and counter reactions in §3.

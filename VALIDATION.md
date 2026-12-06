@@ -4,6 +4,64 @@
 
 ---
 
+---
+
+## A0. REDESIGN verification (2026-12-06, current)
+
+The 2026-12-06 redesign (condition table, skill-bar mechanics, resistance/HP-cost/damage-type-text removal) was implemented per `../ALT_DESIGN.md` and verified by a new engine harness + balance driver + the existing UI harness. Everything below is the current record; §A1–§A6 describe the pre-redesign ALT v1 build and are kept as history.
+
+### A0.1 Redesign engine harness — 64 PASS, 0 FAIL (stable across 6 runs)
+
+Harness: `/tmp/alt_redesign_tests.js` (NOT in the repo). Loads the real engine (`src/core/bg3Combat.js` + `src/core/hex.js`) and the real data in a node vm.
+
+| Check | Result |
+|---|---|
+| Data rules (D1–D8, D10) | 6 heroes × 8 pool abilities; starters per doc; **no `resistTypes` on heroes or enemies**; **no `hpCost`** anywhere in hero pools; **no damage-type text** in any hero ability description (regex `\d+ (fire\|lightning\|acid\|…)` clean); skill-bar abilities only on Warrior/Alchemist/Sparkbearer and never in the level-up pool; all 16 conditions carry their owner tag; every hero has a unique mechanic id and a unique reaction |
+| Distinctness (D9) | **Full-shape check: 0 duplicates** across all 48 pool abilities (shape = damage, condition(s), cost, target, aoe, range, cooldown, charges, magnitudes, zone type, push/pull, shield/heal amounts, gates, secondary effects). **Strict 5-tuple check** (damage, condition, costType, targetType, aoe) reports 15 collisions — all doc-specified same-role abilities that differ in magnitude/cooldown/secondary effect (e.g. Take Cover +6 shield vs Aegis Wall +8; Repair Drone heal 6 vs Healing Draught heal 8 + revive; Smoke Screen zone vs Powder Keg zone; Last Stand wounded-gate +4 vs Fire Lance; Concussion Blast push 2 vs Siphon shield-on-deal). Listed here, not hidden. |
+| Conditions (C1–C11) | All 16 fire with their stated effect: Burning 3/turn; Taunted forces attacks on the Guardian (AI verified — see A0.2); Corroded +2 physical; Overloaded stacks, +1 lightning damage per stack, discharge 6 at 3 stacks and clears; Overclocked +4 damage and +1 Bonus Action → Overheated 2 turns (skill blocked, Slowed first turn, clears after 2 turns, skill usable again); Demolished stacks per attack (+1 damage taken per stack, clears at the start of the target's next turn); Asleep only when already Poisoned, skips the next turn, wakes on damage; Siege Mode immobile +2 damage +1 range, toggles off; Elemental Cycle alternates Fire/Lightning (Fire +2, Lightning +1 extra stack); Master Brewer opens a 3-tonic choice and all three tonics work (Vitality +6 HP, Swiftness +2 movement, Iron +4 shield, whole party); turret Lv1 18 HP / 6 damage / range 5 and Lv7 42 HP / 8 damage; Field Repairs +3 HP at turn start |
+| Reactions (R1–R11) | Interceptor Drone halves damage to an ally within 3 (10 → 5, minus the warrior's own DR 1 = 4 dealt); Riposte Guard counters 6 + Taunts; Volatile Flask applies Corroded to a melee attacker; Arc Rebuke counters 5 + 1 Overload stack; Retaliatory Plating counters 6 + Bleeding; Booby Trap triggers on moving adjacent (5 + Burning); Flash Bang applies Slowed + Reaction Denied and the denial blocks reactions; Grapple Line (Bonus) teleports without spending movement; Smoke Screen −2 to ranged attacks through it; Static Field 5 + 1 Overload stack on entry; Powder Keg detonates on entry (8 + Burning) |
+| Warrior interplay (W1–W7) | Executioner Blow gated on Prone/Bleeding, usable vs any enemy while Overheated for 10; Core Vent +4 and clears Overheated; Seismic Slam while Overclocked also Bleeds; Siphon grants shield equal to damage dealt; Chain Lightning chains for 5; Iron Challenge pulls adjacent + Bleeds; Intercept gated on attacked-ally, moves adjacent and strikes 8 |
+| Upgrades & level-up (U1–U2) | Tier upgrades apply (chainCount 2, turret +2, Slowed duration 2); level-up draws 3 distinct options; maxed (tier 2) abilities never offered as upgrades |
+| Spec & formula (E1–E3) | Skill-bar abilities are on the unit bar, not in the pool; spec formula shows the damage number only; Slowed −2 movement, Ensnared 0 movement |
+
+### A0.2 Engine bugs the harness found and fixed (all in `src/core/bg3Combat.js`)
+
+1. **Overheated damage variants never reached the spec** — Executioner Blow dealt 12 while Overheated instead of the doc's 10, and Core Vent dealt 5 instead of 9. Fixed in `getAbilityRollSummarySpec` (`overheatedVariant.fixedDamage` and `overheatedBonus.bonusDamage` now apply). Verified by W1b/W2.
+2. **Asleep could never skip a turn** — a Sleeping Gas target is always Poisoned first (by design), and the Poisoned turn-start tick went through `applyDamageToUnit`, whose wake-on-damage hook removed Asleep before the skip branch ran. Fixed: turn-start DoT ticks (bleeding/poisoned/burning) pass `isDot: true` and do not wake a sleeper; attacks and abilities still do. Verified by C7b/C7c.
+3. **Taunted enemies attacked non-taunters** — the AI's target scoring ranked the Guardian first, but the basic-attack/special/bonus-ability steps filtered by *range first*, so a melee taunted enemy with an adjacent non-Guardian attacked that hero instead of moving toward the Guardian. Fixed: when taunted, offensive target selection is restricted to the taunter only (steps 1e, 3, 4), and movement heads toward the taunter even when another hero is adjacent (step 5). Verified by C2b.
+
+### A0.3 Balance — naive driver, 32 runs per measurement (4 parties × 8 seeds)
+
+Driver (upgraded for the redesign): uses Action + Bonus Action each turn (turret, kegs, fields, pulls, shields, buffs), skill-bar mechanics (Overclock only when already in melee, Master Brewer once per arena, Siege only when an enemy is in attack range), heals when hurt, focus-fires lowest HP, reactions = Use, level-up prefers upgrades, seeded RNG. It still does **not** kite, save reactions, plan condition setups, or play objectives — a human using the full kit should do noticeably better.
+
+**Enemy tuning for the redesign (log):** after the first measurements showed the redesign weaker for a naive driver (0/32 full runs, A3–A4 gate), enemy HP growth was reduced by 1 per level (`hpPerLevel` 3→2, 4→3, 5→4) and enemy base damage reduced by 1 (4→3, 6→5, boss 6→5) in `data/bg3/enemies.json`. Hero stats were NOT changed (they are doc-specified).
+
+| Measurement | Full runs | A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | A9 | A10 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Pre-tune, no bonus actions | 0/32 (0%) | 94% | 83% | 88% | 50% | 18% | — | — | — | — | — |
+| Pre-tune, + bonus actions | 2/32 (6%) | 88% | 82% | 65% | 67% | 40% | 75% | 100% | 100% | 100% | 67% |
+| Post-tune (hp −1/lv), + bonus actions | 1/32 (3%) | 84% | 89% | 71% | 59% | 20% | 50% | 100% | 100% | 100% | 100% |
+| Post-tune, upgrades-first level-ups | 3/32 (9%) | 91% | 86% | 60% | 53% | 75% | 83% | 100% | 60% | 100% | 100% |
+| **Post-tune (hp −1/lv, dmg −1), upgrades-first** | **2/32 (6%)** | **91%** | **97%** | **71%** | **75%** | **27%** | **75%** | **100%** | **100%** | **100%** | **67%** |
+
+**Honest read:** the redesign is completable (full 10-arena runs happen in every configuration) but the naive-driver full-run rate is lower than the pre-redesign ALT baseline (5/32, 16%): ~4% across all redesign measurements (8/192). The gate moved from arena 5 (old) to arenas 3–5 (new). Every loss in the diagnostic runs was a party wipe (`heroesAlive=[]`), usually in rounds 4–6 with 1–3 enemies left — a damage-race problem for a naive driver that does not set up conditions or focus fire deliberately, not an objective or timeout problem. Parties are balanced across the four test parties (no single hero is load-bearing anymore — P1/P2/P3/P4 each won full runs in at least one measurement). **Balance is untested by humans; these numbers are the driver's, not a human's.**
+
+### A0.4 UI harness — 41 PASS, 0 FAIL
+
+`~/workspace/user/projects/cronicas-alt/final_review_alt_ui_test.js` (real app in node vm): hero picker → arena 1 won by clicks only → level-up 3-choice modal → arena 2 won, picks live. Five stale expectations from the pre-redesign build were updated to the new design (Stoneform → Demolish, Incendiary Device as starter → Deploy Turret, Magnetic Polarity → Siege Mode, turn-start Overclock/Polarity prompts → none exist anymore — Overclock is a skill-bar ability now). The required flow (picker → arena 1 won → level-up modal → arena 2) passed before and after the update.
+
+### A0.5 Syntax, data & bundle (re-run for the redesign)
+
+- `node --check` passes on every `.js` (engine, UI, hex, renderer, audio, icons, bundle, regen tool).
+- `JSON.parse` passes on every `data/bg3/*.json`; `data_bundle.js` regenerated with `tools/regen_bundle.js` and **deep-matches** heroes + enemies (verified by node vm comparison).
+- No `resistTypes` on heroes/enemies; no `hpCost` in hero pools; no damage-type text in hero ability descriptions (grep-verified, see D5).
+- UI changes for the redesign: condition badges show the owner tag and stack counts; ability tooltips show a "Conditions: … — Owner" line and a "⚙️ Mechanic Skill" tag for skill-bar abilities; the mechanic box shows Siege Mode ON/OFF and the Warrior's Overclocked/Overheated state.
+
+### A0.6 Honest limits (unchanged)
+
+- **No live browser playthrough** and no full 10-arena run by a human. The UI harness drives the real app in a node vm; the balance driver is engine-level and naive.
+- Balance numbers above are a naive driver's. A human who sets up conditions, saves reactions, and positions deliberately should do better — that has not been demonstrated.
+
 ## A1. ALT harness results (balance + final verification agent's own runs, 2026-12-06)
 
 | Harness | Result | What it covers |

@@ -5,7 +5,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "piercing",
-        "description": "Bite for 8 piercing damage — always hits, and knocks the target Prone for 1 turn on hit. Cooldown 2.",
+        "description": "Bite for 8 piercing damage \u2014 always hits, and knocks the target Prone for 1 turn on hit. Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_warg_tendon_bite",
         "name": "Tendon-Snap Jaws",
@@ -19,7 +19,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "piercing",
-        "description": "Snaps at the tendons for 8 piercing damage — always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 2.",
+        "description": "Snaps at the tendons for 8 piercing damage \u2014 always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_warg_hamstring",
         "name": "Hamstring Snap",
@@ -43,8 +43,8 @@
       },
       "name": "Natural Beasts"
     },
-    "fixedDamage": 4,
-    "hpPerLevel": 3,
+    "fixedDamage": 3,
+    "hpPerLevel": 2,
     "id": "briar_warg",
     "maxArena": 10,
     "minArena": 1,
@@ -56,16 +56,14 @@
     "reactions": [
       {
         "cooldown": 2,
-        "description": "Warg Reaction (↺ • CD 2 turns): Snarls and darts low, halving the damage of the attack that hit it!",
+        "description": "Warg Reaction (\u21ba \u2022 CD 2 turns): Snarls and darts low, halving the damage of the attack that hit it!",
         "halveDamage": true,
         "id": "react_warg_snarl",
         "name": "Lupine Sidestep",
         "trigger": "on_damaged"
       }
     ],
-    "resistTypes": [
-      "cold"
-    ],
+    "resistTypes": [],
     "role": "skirmisher",
     "speed": 6,
     "standee": "assets/standees/bg_warg.png",
@@ -81,7 +79,7 @@
         "cooldown": 3,
         "costType": "action",
         "damageType": "poison",
-        "description": "Spit binding silk at range 5 for 5 poison damage — always hits, and Ensnares the target for 1 turn (half movement). Cooldown 3.",
+        "description": "Spit binding silk at range 5 for 5 poison damage \u2014 always hits, and Ensnares the target for 1 turn (half movement). Cooldown 3.",
         "fixedDamage": 4,
         "id": "en_spider_web",
         "name": "Spit Binding Silk",
@@ -93,7 +91,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "poison",
-        "description": "Venomous bite for 8 poison damage — always hits, and Poisons the target for 2 turns on hit (2 damage at the start of each of their turns). Cooldown 2.",
+        "description": "Venomous bite for 8 poison damage \u2014 always hits, and Poisons the target for 2 turns on hit (2 damage at the start of each of their turns). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_spider_venom_bite",
         "name": "Paralytic Fang",
@@ -117,8 +115,8 @@
       },
       "name": "Natural Beasts"
     },
-    "fixedDamage": 4,
-    "hpPerLevel": 3,
+    "fixedDamage": 3,
+    "hpPerLevel": 2,
     "id": "cavern_spider",
     "ignoreDifficultTerrain": true,
     "maxArena": 9,
@@ -129,9 +127,7 @@
     "powerBonus": 1,
     "range": 1,
     "reactions": [],
-    "resistTypes": [
-      "poison"
-    ],
+    "resistTypes": [],
     "role": "skirmisher",
     "speed": 6,
     "standee": "assets/standees/bg_aranha_caverna.png",
@@ -143,7 +139,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "slashing",
-        "description": "Infected claws for 8 slashing damage — always hits, and makes the target Bleed for 2 turns on hit (3 damage at the start of each of their turns). Cooldown 2.",
+        "description": "Infected claws for 8 slashing damage \u2014 always hits, and makes the target Bleed for 2 turns on hit (3 damage at the start of each of their turns). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_ghoul_rend",
         "name": "Infected Claw Rend",
@@ -185,15 +181,15 @@
       },
       "name": "Undead"
     },
-    "fixedDamage": 4,
-    "hpPerLevel": 3,
+    "fixedDamage": 3,
+    "hpPerLevel": 2,
     "id": "ghoul_scavenger",
     "maxArena": 10,
     "minArena": 1,
     "name": "Feral Ghoul Scavenger",
     "passives": [
       {
-        "description": "Heals +2 HP whenever it hits a Bleeding target, and resists 50% Shadow and Poison damage.",
+        "description": "Heals +2 HP whenever it hits a Bleeding target.",
         "effect": {
           "conditions": [
             "bleeding"
@@ -210,17 +206,14 @@
     "reactions": [
       {
         "cooldown": 3,
-        "description": "Ghoul Reaction (↺ • CD 3 turns): Twists unnaturally to halve incoming damage!",
+        "description": "Ghoul Reaction (\u21ba \u2022 CD 3 turns): Twists unnaturally to halve incoming damage!",
         "halveDamage": true,
         "id": "react_ghoul_lurch",
         "name": "Spasmodic Lurch",
         "trigger": "on_damaged"
       }
     ],
-    "resistTypes": [
-      "shadow",
-      "poison"
-    ],
+    "resistTypes": [],
     "role": "minion",
     "speed": 6,
     "standee": "assets/standees/en_ghoul_scavenger.png",
@@ -232,7 +225,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "piercing",
-        "description": "Armor-breaking shot for 8 piercing damage — always hits, and Sunders the target for 2 turns on hit (it takes +2 damage from every attack while Sundered). Cooldown 2.",
+        "description": "Armor-breaking shot for 8 piercing damage \u2014 always hits, and Sunders the target for 2 turns on hit (it takes +2 damage from every attack while Sundered). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_fusilier_piercer",
         "name": "Rifled Armor-Breaker Shot",
@@ -270,8 +263,8 @@
       },
       "name": "Order Bandits"
     },
-    "fixedDamage": 4,
-    "hpPerLevel": 3,
+    "fixedDamage": 3,
+    "hpPerLevel": 2,
     "id": "order_fusilier",
     "maxArena": 10,
     "minArena": 1,
@@ -284,7 +277,7 @@
     "reactions": [
       {
         "cooldown": 2,
-        "description": "Fusilier Reaction (↺ • CD 2 turns): Parries with the steel rifle barrel, halving the damage of the attack that hit it!",
+        "description": "Fusilier Reaction (\u21ba \u2022 CD 2 turns): Parries with the steel rifle barrel, halving the damage of the attack that hit it!",
         "halveDamage": true,
         "id": "react_fusilier_bayonet",
         "name": "Bayonet Guard",
@@ -303,7 +296,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "poison",
-        "description": "Poisoned arrow for 8 poison damage — always hits, and Poisons the target for 2 turns on hit (2 damage at the start of each of their turns). Cooldown 2.",
+        "description": "Poisoned arrow for 8 poison damage \u2014 always hits, and Poisons the target for 2 turns on hit (2 damage at the start of each of their turns). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_sylvan_poison_arrow",
         "name": "Hemlock Shaft",
@@ -317,7 +310,7 @@
         "cooldown": 3,
         "costType": "action",
         "damageType": "piercing",
-        "description": "Root-binding arrow for 8 piercing damage — always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 3.",
+        "description": "Root-binding arrow for 8 piercing damage \u2014 always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 3.",
         "fixedDamage": 5,
         "id": "en_sylvan_pin_arrow",
         "name": "Root-Bind Arrow",
@@ -341,8 +334,8 @@
       },
       "name": "Ascended Extremists"
     },
-    "fixedDamage": 4,
-    "hpPerLevel": 3,
+    "fixedDamage": 3,
+    "hpPerLevel": 2,
     "id": "sylvan_ambusher",
     "ignoreDifficultTerrain": true,
     "maxArena": 10,
@@ -366,9 +359,7 @@
     "range": 7,
     "ranged": true,
     "reactions": [],
-    "resistTypes": [
-      "poison"
-    ],
+    "resistTypes": [],
     "role": "ranged",
     "speed": 5,
     "standee": "assets/standees/bg_harad_archer.png",
@@ -399,7 +390,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "shadow",
-        "description": "Bolt of meteor-blight at range 6 for 8 shadow damage — always hits, and Slows the target for 2 turns (-1 movement). Cooldown 2.",
+        "description": "Bolt of meteor-blight at range 6 for 8 shadow damage \u2014 always hits, and Slows the target for 2 turns (-1 movement). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_shaman_curse",
         "name": "Meteor-Blight Bolt",
@@ -421,8 +412,8 @@
       },
       "name": "Wild Impure"
     },
-    "fixedDamage": 4,
-    "hpPerLevel": 3,
+    "fixedDamage": 3,
+    "hpPerLevel": 2,
     "id": "blight_shaman",
     "maxArena": 10,
     "minArena": 2,
@@ -433,10 +424,7 @@
     "range": 6,
     "ranged": true,
     "reactions": [],
-    "resistTypes": [
-      "shadow",
-      "acid"
-    ],
+    "resistTypes": [],
     "role": "caster",
     "speed": 5,
     "standee": "assets/standees/bg_healer.png",
@@ -452,7 +440,7 @@
         "cooldown": 3,
         "costType": "action",
         "damageType": "bludgeoning",
-        "description": "Hurl a meteoric boulder at range 5 for 11 bludgeoning damage — always hits, and knocks the target Prone for 1 turn on hit. Cooldown 3.",
+        "description": "Hurl a meteoric boulder at range 5 for 11 bludgeoning damage \u2014 always hits, and knocks the target Prone for 1 turn on hit. Cooldown 3.",
         "fixedDamage": 7,
         "id": "en_brute_boulder",
         "name": "Hurl Meteoric Boulder",
@@ -464,7 +452,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "bludgeoning",
-        "description": "Heavy club strike for 11 bludgeoning damage — always hits. Cooldown 2.",
+        "description": "Heavy club strike for 11 bludgeoning damage \u2014 always hits. Cooldown 2.",
         "fixedDamage": 7,
         "id": "en_brute_club",
         "name": "Shard-Club Pulverize",
@@ -478,15 +466,15 @@
     "enemyFaction": {
       "id": "unnatural_beasts",
       "mechanic": {
-        "description": "The meteor lives in them: every hex they leave behind turns blighted for 2 turns — heroes entering a blighted hex take 3 shadow damage.",
+        "description": "The meteor lives in them: every hex they leave behind turns blighted for 2 turns \u2014 heroes entering a blighted hex take 3 shadow damage.",
         "hook": "on_move",
         "id": "unnatural_beasts_meteor_corruption",
         "name": "Meteor Corruption"
       },
       "name": "Unnatural Beasts"
     },
-    "fixedDamage": 6,
-    "hpPerLevel": 4,
+    "fixedDamage": 5,
+    "hpPerLevel": 3,
     "id": "crater_brute",
     "knockbackImmune": true,
     "maxArena": 10,
@@ -500,15 +488,13 @@
       {
         "cooldown": 2,
         "counterWeaponStrike": true,
-        "description": "Brute Reaction (↺ • CD 2 turns): Swings back immediately with a fixed-damage counter-attack against an adjacent melee attacker!",
+        "description": "Brute Reaction (\u21ba \u2022 CD 2 turns): Swings back immediately with a fixed-damage counter-attack against an adjacent melee attacker!",
         "id": "react_brute_counter",
         "name": "Furious Backhand",
         "trigger": "on_damaged_melee"
       }
     ],
-    "resistTypes": [
-      "arcane"
-    ],
+    "resistTypes": [],
     "role": "brute",
     "speed": 5,
     "standee": "assets/standees/en_crater_brute.png",
@@ -520,7 +506,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "bludgeoning",
-        "description": "Shield slam for 8 bludgeoning damage — always hits, and knocks the target Prone for 1 turn on hit. Cooldown 2.",
+        "description": "Shield slam for 8 bludgeoning damage \u2014 always hits, and knocks the target Prone for 1 turn on hit. Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_orckin_bash",
         "name": "Shield Slam",
@@ -537,7 +523,7 @@
         },
         "cooldown": 3,
         "costType": "bonus",
-        "description": "Bellows a war-cry at an enemy within 4 hexes — it is Weakened for 1 turn (-2 damage dealt). No damage. Cooldown 3.",
+        "description": "Bellows a war-cry at an enemy within 4 hexes \u2014 it is Weakened for 1 turn (-2 damage dealt). No damage. Cooldown 3.",
         "fixedDamage": 0,
         "id": "en_orckin_warcry",
         "name": "Iron War-Cry",
@@ -560,8 +546,8 @@
       },
       "name": "Wild Impure"
     },
-    "fixedDamage": 4,
-    "hpPerLevel": 4,
+    "fixedDamage": 3,
+    "hpPerLevel": 3,
     "id": "orckin_reaver",
     "maxArena": 10,
     "minArena": 2,
@@ -573,7 +559,7 @@
     "reactions": [
       {
         "cooldown": 2,
-        "description": "Orckin Reaction (↺ • CD 2 turns): Raises the heavy iron shield, halving the damage of the attack that hit it!",
+        "description": "Orckin Reaction (\u21ba \u2022 CD 2 turns): Raises the heavy iron shield, halving the damage of the attack that hit it!",
         "halveDamage": true,
         "id": "react_orckin_shield",
         "name": "Iron Shield Block",
@@ -592,7 +578,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "cold",
-        "description": "Rakes the victim with freezing spectral claws at range 6 for 8 cold damage — always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 2.",
+        "description": "Rakes the victim with freezing spectral claws at range 6 for 8 cold damage \u2014 always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_revenant_chill_touch",
         "name": "Grave-Chill Touch",
@@ -608,7 +594,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "shadow",
-        "description": "Tears at the victim's soul at range 5 for 5 shadow damage — always hits — and heals itself for half the damage dealt. Cooldown 2.",
+        "description": "Tears at the victim's soul at range 5 for 5 shadow damage \u2014 always hits \u2014 and heals itself for half the damage dealt. Cooldown 2.",
         "fixedDamage": 4,
         "id": "en_revenant_soul_drain",
         "lifeLeechHalf": true,
@@ -635,8 +621,8 @@
       },
       "name": "Undead"
     },
-    "fixedDamage": 4,
-    "hpPerLevel": 3,
+    "fixedDamage": 3,
+    "hpPerLevel": 2,
     "id": "pale_revenant",
     "maxArena": 10,
     "minArena": 2,
@@ -660,18 +646,14 @@
     "reactions": [
       {
         "cooldown": 3,
-        "description": "Revenant Reaction (↺ • CD 3 turns): Fades half into the grave to halve incoming damage!",
+        "description": "Revenant Reaction (\u21ba \u2022 CD 3 turns): Fades half into the grave to halve incoming damage!",
         "halveDamage": true,
         "id": "react_revenant_fade",
         "name": "Spectral Fade",
         "trigger": "on_damaged"
       }
     ],
-    "resistTypes": [
-      "shadow",
-      "poison",
-      "cold"
-    ],
+    "resistTypes": [],
     "role": "caster",
     "speed": 5,
     "standee": "assets/standees/espectro_silvestre.png",
@@ -683,7 +665,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "radiant",
-        "description": "Halberd smite for 9 radiant damage — always hits, and Illuminates the target for 2 turns on hit (it takes +2 damage from every attack while Illuminated). Cooldown 2.",
+        "description": "Halberd smite for 9 radiant damage \u2014 always hits, and Illuminates the target for 2 turns on hit (it takes +2 damage from every attack while Illuminated). Cooldown 2.",
         "fixedDamage": 6,
         "id": "en_zealot_smite",
         "name": "Purging Halberd Smite",
@@ -701,7 +683,7 @@
         "cooldown": 3,
         "costType": "action",
         "damageType": "radiant",
-        "description": "Hurls a burst of purging light at range 5 for 8 radiant damage — always hits, and Illuminates the target for 2 turns (it takes +2 damage from every attack while Illuminated). Cooldown 3.",
+        "description": "Hurls a burst of purging light at range 5 for 8 radiant damage \u2014 always hits, and Illuminates the target for 2 turns (it takes +2 damage from every attack while Illuminated). Cooldown 3.",
         "fixedDamage": 5,
         "id": "en_zealot_radiant_burst",
         "name": "Radiant Burst",
@@ -723,8 +705,8 @@
       },
       "name": "Ascended Extremists"
     },
-    "fixedDamage": 4,
-    "hpPerLevel": 4,
+    "fixedDamage": 3,
+    "hpPerLevel": 3,
     "id": "ascended_zealot",
     "maxArena": 10,
     "minArena": 3,
@@ -736,16 +718,14 @@
     "reactions": [
       {
         "cooldown": 2,
-        "description": "Zealot Reaction (↺ • CD 2 turns): Spins the halberd shaft, halving the damage of the attack that hit it!",
+        "description": "Zealot Reaction (\u21ba \u2022 CD 2 turns): Spins the halberd shaft, halving the damage of the attack that hit it!",
         "halveDamage": true,
         "id": "react_zealot_parry",
         "name": "Halberd Deflection",
         "trigger": "on_damaged"
       }
     ],
-    "resistTypes": [
-      "radiant"
-    ],
+    "resistTypes": [],
     "role": "elite",
     "speed": 5,
     "standee": "assets/standees/en_ascended_zealot.png",
@@ -757,7 +737,7 @@
         "cooldown": 2,
         "costType": "bonus",
         "damageType": "piercing",
-        "description": "Masterwork shot at range 5 for 6 piercing damage — always hits, and Sunders the target for 2 turns on hit (it takes +2 damage from every attack while Sundered). Cooldown 2.",
+        "description": "Masterwork shot at range 5 for 6 piercing damage \u2014 always hits, and Sunders the target for 2 turns on hit (it takes +2 damage from every attack while Sundered). Cooldown 2.",
         "fixedDamage": 4,
         "id": "en_varn_pistol",
         "name": "Masterwork Dragoon Shot",
@@ -774,7 +754,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "slashing",
-        "description": "Cleave strike hitting up to 2 foes for 9 slashing damage each — always hits. Cooldown 2.",
+        "description": "Cleave strike hitting up to 2 foes for 9 slashing damage each \u2014 always hits. Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_varn_decree",
         "name": "Judgment Cleave",
@@ -783,7 +763,7 @@
       {
         "cooldown": 3,
         "costType": "bonus",
-        "description": "Grand Marshal Varn barks a decree — an ally within 6 hexes immediately makes a free weapon attack! Cooldown 3.",
+        "description": "Grand Marshal Varn barks a decree \u2014 an ally within 6 hexes immediately makes a free weapon attack! Cooldown 3.",
         "effect": {
           "type": "commander_strike"
         },
@@ -809,8 +789,8 @@
       },
       "name": "Order Bandits"
     },
-    "fixedDamage": 5,
-    "hpPerLevel": 5,
+    "fixedDamage": 4,
+    "hpPerLevel": 4,
     "id": "miniboss_inquisitor",
     "isMiniBoss": true,
     "knockbackImmune": true,
@@ -825,16 +805,13 @@
       {
         "cooldown": 2,
         "counterWeaponStrike": true,
-        "description": "Marshal Reaction (↺ • CD 2 turns): Ripostes with a fixed-damage counter-attack against an adjacent melee attacker!",
+        "description": "Marshal Reaction (\u21ba \u2022 CD 2 turns): Ripostes with a fixed-damage counter-attack against an adjacent melee attacker!",
         "id": "react_varn_parry",
         "name": "Marshal's Riposte Guard",
         "trigger": "on_damaged_melee"
       }
     ],
-    "resistTypes": [
-      "fire",
-      "shadow"
-    ],
+    "resistTypes": [],
     "role": "miniboss",
     "speed": 5,
     "standee": "assets/standees/bg_miniboss_castelao.png",
@@ -846,7 +823,7 @@
         "cooldown": 2,
         "costType": "bonus",
         "damageType": "arcane",
-        "description": "Singularity grasp at range 6 for 8 arcane damage — always hits — and pulls the target 2 hexes closer. Cooldown 2.",
+        "description": "Singularity grasp at range 6 for 8 arcane damage \u2014 always hits \u2014 and pulls the target 2 hexes closer. Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_boss_gravity_pull",
         "name": "Singularity Grasp",
@@ -863,7 +840,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "arcane",
-        "description": "Meteoric beam at range 7 for 10 arcane damage — always hits, and Sunders the target for 2 turns (it takes +2 damage from every attack while Sundered). Cooldown 2.",
+        "description": "Meteoric beam at range 7 for 10 arcane damage \u2014 always hits, and Sunders the target for 2 turns (it takes +2 damage from every attack while Sundered). Cooldown 2.",
         "fixedDamage": 7,
         "id": "en_boss_star_lance",
         "name": "Meteoric Judgment Beam",
@@ -876,7 +853,7 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "bludgeoning",
-        "description": "Shockwave cleave hitting up to 2 foes for 10 bludgeoning damage each — always hits — and knocks targets Prone for 1 turn on hit. Cooldown 2.",
+        "description": "Shockwave cleave hitting up to 2 foes for 10 bludgeoning damage each \u2014 always hits \u2014 and knocks targets Prone for 1 turn on hit. Cooldown 2.",
         "fixedDamage": 7,
         "id": "en_boss_cataclysm_sweep",
         "name": "Star-Mace Shockwave",
@@ -896,7 +873,7 @@
         "cooldown": 3,
         "costType": "action",
         "damageType": "arcane",
-        "description": "Calls down a shard of the fallen star at range 6 for 10 arcane damage in a 1-hex burst — always hits — and Slows survivors for 2 turns (-1 movement). Cooldown 3.",
+        "description": "Calls down a shard of the fallen star at range 6 for 10 arcane damage in a 1-hex burst \u2014 always hits \u2014 and Slows survivors for 2 turns (-1 movement). Cooldown 3.",
         "fixedDamage": 7,
         "id": "en_boss_starfall",
         "name": "Starfall Cataclysm",
@@ -915,15 +892,15 @@
     "enemyFaction": {
       "id": "unnatural_beasts",
       "mechanic": {
-        "description": "The meteor lives in them: every hex they leave behind turns blighted for 2 turns — heroes entering a blighted hex take 3 shadow damage.",
+        "description": "The meteor lives in them: every hex they leave behind turns blighted for 2 turns \u2014 heroes entering a blighted hex take 3 shadow damage.",
         "hook": "on_move",
         "id": "unnatural_beasts_meteor_corruption",
         "name": "Meteor Corruption"
       },
       "name": "Unnatural Beasts"
     },
-    "fixedDamage": 6,
-    "hpPerLevel": 5,
+    "fixedDamage": 5,
+    "hpPerLevel": 4,
     "id": "boss_fallen_star",
     "isBoss": true,
     "knockbackImmune": true,
@@ -937,18 +914,14 @@
     "reactions": [
       {
         "cooldown": 2,
-        "description": "Herald Reaction (↺ • CD 2 turns): Warps gravity around its armor to halve incoming damage!",
+        "description": "Herald Reaction (\u21ba \u2022 CD 2 turns): Warps gravity around its armor to halve incoming damage!",
         "halveDamage": true,
         "id": "react_boss_starshield",
         "name": "Event-Horizon Ward",
         "trigger": "on_damaged"
       }
     ],
-    "resistTypes": [
-      "arcane",
-      "shadow",
-      "radiant"
-    ],
+    "resistTypes": [],
     "role": "boss",
     "speed": 6,
     "standee": "assets/standees/en_boss_fallen_star.png",

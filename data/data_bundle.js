@@ -9,239 +9,252 @@ window.TacticsEmbeddedDataBG3 = {
     {
       "abilityPool": [
         {
-          "aoeRadius": 1,
-          "aoeType": "burst",
-          "cooldown": 3,
-          "costType": "action",
-          "damageType": "fire",
-          "description": "Action: Hurl an incendiary device at a hex within 5 hexes. It always hits for 8 fire damage to every enemy in a 1-hex burst. Cost: cooldown 3 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 8,
-          "id": "art_incendiary_device",
-          "name": "Incendiary Device",
-          "range": 5,
-          "targetType": "any_hex",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "aoe_fire"
-        },
-        {
-          "cooldown": 2,
-          "costType": "action",
-          "damageType": "lightning",
-          "description": "Action: Discharge the lightning coil at an enemy within 6 hexes. It always hits for 7 lightning damage and Slows the target for 1 turn (-1 movement). Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 7,
-          "id": "art_lightning_coil",
-          "name": "Lightning Coil",
-          "onHitCondition": {
-            "duration": 1,
-            "id": "slowed"
-          },
-          "range": 6,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "arcane_bolt"
-        },
-        {
-          "chargesPerArena": 1,
+          "id": "art_deploy_turret",
+          "name": "Deploy Turret",
+          "description": "Bonus Action: Deploy a Clockwork Turret on an empty adjacent hex. The turret takes its turn right after yours, attacks for 6 damage at range 5, and cannot move. It scales with your level (HP 18 + 4/level, damage +1 per 3 levels). Cost: 1 charge per arena. Upgrade I: +2 turret damage. Upgrade II: turret range +1.",
+          "fixedDamage": 0,
           "costType": "bonus",
-          "description": "Bonus Action: Assemble a Clockwork Repeating Turret on an empty hex within 3 hexes. The turret fights on your side and cannot move. Cost: 1 charge per arena. Upgrade I: +1 range. Upgrade II: +1 range.",
+          "chargesPerArena": 1,
+          "range": 1,
+          "targetType": "empty",
           "effect": {
             "summonId": "clockwork_turret",
             "type": "summon"
           },
-          "fixedDamage": 0,
-          "id": "art_deploy_turret",
-          "name": "Deploy Clockwork Turret",
-          "range": 3,
-          "targetType": "empty",
+          "vfxStyle": "buff_gold",
           "upgrades": [
             {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 1
+              "tier": 1,
+              "field": "turretDamage",
+              "delta": 2,
+              "effect": "+2 turret damage"
             },
             {
+              "tier": 2,
+              "field": "turretRange",
               "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
+              "effect": "turret range +1"
             }
-          ],
-          "vfxStyle": "buff_gold"
+          ]
         },
         {
-          "canTargetDowned": true,
-          "cooldown": 2,
-          "costType": "bonus",
-          "description": "Bonus Action: Send a repair drone to an ally within 4 hexes. It restores 7 HP and grants +4 Temp Shield, and revives a downed ally. Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
-          "effect": {
-            "grantTempHp": 4,
-            "healFlat": 7,
-            "type": "heal"
-          },
-          "fixedDamage": 0,
-          "id": "art_repair_drone",
-          "name": "Repair Drone",
-          "range": 4,
-          "targetType": "ally_or_self",
-          "upgrades": [
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
-            },
-            {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "heal_water"
-        },
-        {
-          "cooldown": 3,
+          "id": "art_incendiary_device",
+          "name": "Incendiary Device",
+          "description": "Action: Hurl an incendiary device at a hex within 5 hexes. It always hits for 8 damage to every enemy in a 1-hex burst. Survivors are Exposed for 2 turns (they take +2 damage from attacks). Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: burst +1 hex.",
+          "fixedDamage": 8,
           "costType": "action",
-          "damageType": "radiant",
-          "description": "Action: Detonate a flash-bang at an enemy within 5 hexes. It always hits for 4 radiant damage and Weakens the target for 2 turns (-2 damage dealt). Cost: cooldown 3 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 4,
-          "id": "art_flash_bang",
-          "name": "Flash-Bang Device",
+          "damageType": "fire",
+          "range": 5,
+          "targetType": "any_hex",
+          "aoeRadius": 1,
+          "aoeType": "burst",
           "onHitCondition": {
             "duration": 2,
-            "id": "weakened"
+            "id": "exposed"
           },
-          "range": 5,
-          "targetType": "enemy",
+          "vfxStyle": "aoe_fire",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "buff_gold"
-        },
-        {
-          "cooldown": 2,
-          "costType": "action",
-          "damageType": "piercing",
-          "description": "Action: Fire a grapple line at an enemy within 5 hexes. It always hits for 5 piercing damage and pulls the target 2 hexes toward you. Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 5,
-          "id": "art_grapple_line",
-          "name": "Grapple Line",
-          "pullTarget": 2,
-          "range": 5,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
+              "tier": 2,
+              "field": "aoeRadius",
               "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
+              "effect": "burst +1 hex"
             }
-          ],
-          "vfxStyle": "projectile"
+          ]
         },
         {
-          "cooldown": 3,
-          "costType": "bonus",
-          "description": "Bonus Action: Release a smoke screen around yourself and gain +6 Temp Shield. Cost: cooldown 3 turns. Upgrade I: -1 cooldown. Upgrade II: -1 cooldown.",
-          "effect": {
-            "shieldFlat": 6,
-            "type": "grant_shield"
-          },
-          "fixedDamage": 0,
-          "id": "art_smoke_screen",
-          "name": "Smoke Screen",
-          "targetType": "self",
-          "upgrades": [
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
-            },
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "buff_shadow"
-        },
-        {
+          "id": "art_lightning_coil",
+          "name": "Lightning Coil",
+          "description": "Action: Discharge the lightning coil at an enemy within 6 hexes. It always hits for 7 damage and Slows the target for 1 turn (-2 movement). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Slowed duration +1.",
+          "fixedDamage": 7,
           "costType": "action",
           "damageType": "lightning",
-          "description": "Action: Overcharge the repeater and fire a heavy lightning shot at an enemy within 6 hexes. It always hits for 11 lightning damage. Cost: 3 of your own HP. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 11,
-          "hpCost": 3,
-          "id": "art_overcharge_shot",
-          "name": "Overcharge Shot",
           "range": 6,
           "targetType": "enemy",
+          "onHitCondition": {
+            "duration": 1,
+            "id": "slowed"
+          },
+          "vfxStyle": "arcane_bolt",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "tier": 2,
+              "field": "conditionDuration",
+              "delta": 1,
+              "effect": "Slowed duration +1",
+              "conditionId": "slowed"
             }
-          ],
-          "vfxStyle": "arcane_bolt"
+          ]
+        },
+        {
+          "id": "art_grapple_line",
+          "name": "Grapple Line",
+          "description": "Bonus Action: Fire a grapple line and swing to any empty hex within 5 hexes (no movement spent). Cost: cooldown 2 turns. Upgrade I: range +1. Upgrade II: -1 cooldown.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "range": 5,
+          "targetType": "any_hex",
+          "effect": {
+            "type": "teleport"
+          },
+          "vfxStyle": "projectile",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "range",
+              "delta": 1,
+              "effect": "+1 range"
+            },
+            {
+              "tier": 2,
+              "field": "cooldown",
+              "delta": -1,
+              "effect": "-1 cooldown"
+            }
+          ]
+        },
+        {
+          "id": "art_flash_bang",
+          "name": "Flash Bang",
+          "description": "Action: Detonate a flash-bang at a hex within 5 hexes. It always hits for 4 damage to every enemy in a 1-hex burst. Enemies hit lose their reaction and are Slowed for 1 turn. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: burst +1 hex.",
+          "fixedDamage": 4,
+          "costType": "action",
+          "damageType": "radiant",
+          "range": 5,
+          "targetType": "any_hex",
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "onHitCondition": {
+            "duration": 1,
+            "id": "slowed"
+          },
+          "secondaryOnHitCondition": {
+            "duration": 1,
+            "id": "reaction_denied"
+          },
+          "vfxStyle": "buff_gold",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "aoeRadius",
+              "delta": 1,
+              "effect": "burst +1 hex"
+            }
+          ]
+        },
+        {
+          "id": "art_repair_drone",
+          "name": "Repair Drone",
+          "description": "Bonus Action: Send a repair drone to an ally or your turret within 4 hexes. It restores 6 HP. Cost: cooldown 2 turns. Upgrade I: +3 healing. Upgrade II: range +1.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "cooldown": 2,
+          "range": 4,
+          "targetType": "ally_or_self",
+          "effect": {
+            "healFlat": 6,
+            "type": "heal"
+          },
+          "vfxStyle": "heal_water",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "healFlat",
+              "delta": 3,
+              "effect": "+3 healing"
+            },
+            {
+              "tier": 2,
+              "field": "range",
+              "delta": 1,
+              "effect": "+1 range"
+            }
+          ]
+        },
+        {
+          "id": "art_smoke_screen",
+          "name": "Smoke Screen",
+          "description": "Bonus Action: Create a 1-hex smoke zone at a hex within 4 hexes for 2 turns; ranged attacks through it deal -2 damage. Cost: cooldown 3 turns. Upgrade I: zone lasts +1 turn. Upgrade II: zone is 2 hexes.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "cooldown": 3,
+          "range": 4,
+          "targetType": "any_hex",
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "createZone": {
+            "duration": 2,
+            "type": "smoke_screen"
+          },
+          "vfxStyle": "buff_shadow",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "zoneDuration",
+              "delta": 1,
+              "effect": "zone lasts +1 turn"
+            },
+            {
+              "tier": 2,
+              "field": "aoeRadius",
+              "delta": 1,
+              "effect": "zone is 2 hexes"
+            }
+          ]
+        },
+        {
+          "id": "art_overcharge_shot",
+          "name": "Overcharge Shot",
+          "description": "Action: Overcharge the repeater and fire a heavy shot at an enemy within 6 hexes. It always hits for 11 damage. If the target is Exposed, +4 damage. Cost: 1 charge per arena. Upgrade I: +2 damage. Upgrade II: +2 more damage vs Exposed.",
+          "fixedDamage": 11,
+          "costType": "action",
+          "damageType": "lightning",
+          "range": 6,
+          "targetType": "enemy",
+          "chargesPerArena": 1,
+          "bonusDamageVsCondition": {
+            "id": "exposed",
+            "value": 4
+          },
+          "vfxStyle": "arcane_bolt",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "bonusDamageVsConditionValue",
+              "delta": 2,
+              "effect": "+2 more damage vs Exposed"
+            }
+          ]
         }
       ],
       "baseHp": 20,
       "basicAttack": {
         "damageType": "piercing",
-        "description": "Action: Fire the clockwork repeater at an enemy within 6 hexes. It always hits for 5 piercing damage. No cost.",
+        "description": "Action: Fire the clockwork repeater at an enemy within 6 hexes. It always hits for 5 damage. No cost.",
         "fixedDamage": 5,
         "name": "Clockwork Repeater",
         "range": 6,
@@ -264,23 +277,20 @@ window.TacticsEmbeddedDataBG3 = {
       "name": "Human Artificer",
       "passives": [
         {
-          "description": "Your weapons deal +1 damage.",
-          "effect": {
-            "appliesTo": [
-              "weapon"
-            ],
-            "type": "bonus_damage_flat",
-            "value": 1
-          },
-          "name": "Tuned Mechanisms"
-        },
-        {
           "description": "Whenever you use an ability, gain +2 Temp Shield.",
           "effect": {
             "shieldFlat": 2,
             "type": "shield_on_cast"
           },
           "name": "Gadget Feedback"
+        },
+        {
+          "description": "At the start of your turn, your turret regains 3 HP.",
+          "effect": {
+            "healFlat": 3,
+            "type": "field_repairs"
+          },
+          "name": "Field Repairs"
         }
       ],
       "portrait": "assets/portraits/hero_artificer.jpg",
@@ -288,251 +298,289 @@ window.TacticsEmbeddedDataBG3 = {
       "reactions": [
         {
           "cooldown": 3,
-          "description": "Reaction: When you take damage, an interceptor drone halves the damage of that attack. Cost: cooldown 3 turns.",
+          "description": "Reaction: When an ally within 3 hexes takes damage, the drone intercepts and halves it. Cost: cooldown 3 turns.",
           "halveDamage": true,
           "id": "react_art_interceptor",
           "name": "Interceptor Drone",
-          "trigger": "on_damaged"
+          "protectRange": 3,
+          "trigger": "on_ally_damaged"
         }
       ],
-      "resistTypes": [],
       "standee": "assets/standees/hero_artificer.png",
       "startShield": 4,
-      "starterAbility": "art_incendiary_device",
+      "starterAbility": "art_deploy_turret",
       "tagline": "Gadgets, turrets and devices that imitate spells — every problem has a device for it."
     },
     {
       "abilityPool": [
         {
-          "cooldown": 2,
-          "costType": "action",
-          "damageType": "bludgeoning",
-          "description": "Action: Slam the ground at an adjacent enemy. It always hits for 8 bludgeoning damage and knocks the target Prone for 1 turn. Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 8,
           "id": "fw_seismic_slam",
           "name": "Seismic Slam",
+          "description": "Action: Slam the ground at an adjacent enemy. It always hits for 8 damage and knocks the target Prone for 1 turn. While Overclocked: also applies Bleeding for 2 turns. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Prone duration +1.",
+          "fixedDamage": 8,
+          "costType": "action",
+          "damageType": "bludgeoning",
+          "range": 1,
+          "targetType": "enemy",
+          "cooldown": 2,
           "onHitCondition": {
             "duration": 1,
             "id": "prone"
           },
-          "range": 1,
-          "targetType": "enemy",
+          "overclockedApplyCondition": {
+            "duration": 2,
+            "id": "bleeding"
+          },
+          "vfxStyle": "smash",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "tier": 2,
+              "field": "conditionDuration",
+              "delta": 1,
+              "effect": "Prone duration +1",
+              "conditionId": "prone"
             }
-          ],
-          "vfxStyle": "smash"
+          ]
         },
         {
-          "costType": "action",
-          "damageType": "slashing",
-          "description": "Action: A desperate overclocked slash at an adjacent enemy. It always hits for 9 slashing damage. Cost: only usable while you are wounded (at 50% HP or less). Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 9,
           "id": "fw_overclock_strike",
           "name": "Overclock Strike",
+          "description": "Action: A heavy slash at an adjacent enemy. It always hits for 9 damage. While Overclocked: hits all adjacent enemies and applies Bleeding for 2 turns. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Bleeding duration +1.",
+          "fixedDamage": 9,
+          "costType": "action",
+          "damageType": "slashing",
           "range": 1,
-          "requiresSelfWounded": 0.5,
           "targetType": "enemy",
+          "cooldown": 2,
+          "overclockedAoe": true,
+          "overclockedApplyCondition": {
+            "duration": 2,
+            "id": "bleeding"
+          },
+          "vfxStyle": "slash",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "tier": 2,
+              "field": "conditionDuration",
+              "delta": 1,
+              "effect": "Bleeding duration +1",
+              "conditionId": "bleeding"
             }
-          ],
-          "vfxStyle": "slash"
+          ]
         },
         {
-          "costType": "action",
-          "damageType": "fire",
-          "description": "Action: Vent superheated core gas at an adjacent enemy. It always hits for 5 fire damage and you gain +6 Temp Shield. Cost: only usable while you are wounded (at 50% HP or less). Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 5,
-          "grantSelfTempHp": 6,
           "id": "fw_core_vent",
           "name": "Core Vent",
-          "range": 1,
-          "requiresSelfWounded": 0.5,
-          "targetType": "enemy",
+          "description": "Action: Vent superheated core gas at all adjacent enemies. It always hits each for 5 damage and you gain +4 Temp Shield. While Overheated: vents the heat — clears Overheated and deals +4 damage. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: +2 Temp Shield.",
+          "fixedDamage": 5,
+          "costType": "action",
+          "damageType": "fire",
+          "targetType": "self",
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "cooldown": 2,
+          "grantSelfTempHp": 4,
+          "overheatedBonus": {
+            "bonusDamage": 4,
+            "clearOverheated": true
+          },
+          "vfxStyle": "smash",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
+              "tier": 2,
+              "field": "grantSelfTempHp",
               "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "effect": "+2 Temp Shield"
             }
-          ],
-          "vfxStyle": "smash"
+          ]
         },
         {
-          "cooldown": 2,
+          "id": "fw_crushing_blow",
+          "name": "Crushing Blow",
+          "description": "Action: Crush an adjacent enemy. It always hits for 7 damage and applies Bleeding for 2 turns. While Overclocked: also knocks the target Prone for 1 turn. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Bleeding duration +1.",
+          "fixedDamage": 7,
           "costType": "action",
           "damageType": "bludgeoning",
-          "description": "Action: Ram an adjacent enemy with your shield plating. It always hits for 7 bludgeoning damage, pushes the target 1 hex back and Slows it for 1 turn (-1 movement). Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 7,
-          "id": "fw_shield_bash",
-          "name": "Shield Bash",
-          "onHitCondition": {
-            "duration": 1,
-            "id": "slowed"
-          },
-          "pushTarget": 1,
           "range": 1,
           "targetType": "enemy",
+          "cooldown": 2,
+          "onHitCondition": {
+            "duration": 2,
+            "id": "bleeding"
+          },
+          "overclockedApplyCondition": {
+            "duration": 1,
+            "id": "prone"
+          },
+          "vfxStyle": "smash",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "tier": 2,
+              "field": "conditionDuration",
+              "delta": 1,
+              "effect": "Bleeding duration +1",
+              "conditionId": "bleeding"
             }
-          ],
-          "vfxStyle": "smash"
+          ]
         },
         {
-          "applyCondition": {
-            "duration": 2,
-            "id": "weakened"
-          },
-          "cooldown": 2,
-          "costType": "bonus",
-          "description": "Bonus Action: Challenge an enemy within 3 hexes. It is Weakened for 2 turns (-2 damage dealt) and you gain +6 Temp Shield. Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
-          "fixedDamage": 0,
-          "grantSelfTempHp": 6,
           "id": "fw_iron_challenge",
           "name": "Iron Challenge",
+          "description": "Bonus Action: Pull an enemy within 3 hexes 1 hex toward you; if it ends adjacent, it Bleeds for 2 turns. While Overclocked: pull +1 hex (2 total). Cost: cooldown 2 turns. Upgrade I: pull +1 hex. Upgrade II: -1 cooldown.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "cooldown": 2,
           "range": 3,
           "targetType": "enemy",
+          "effect": {
+            "type": "iron_challenge"
+          },
+          "pullTarget": 1,
+          "vfxStyle": "buff_gold",
           "upgrades": [
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
+              "tier": 1,
+              "field": "pullTarget",
+              "delta": 1,
+              "effect": "pull +1 hex"
             },
             {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
+              "tier": 2,
+              "field": "cooldown",
+              "delta": -1,
+              "effect": "-1 cooldown"
             }
-          ],
-          "vfxStyle": "buff_gold"
+          ]
         },
         {
-          "costType": "action",
-          "damageType": "slashing",
-          "description": "Action: A finishing blow against an adjacent enemy. It always hits for 12 slashing damage. Cost: only usable against an enemy at 25% HP or less. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 12,
           "id": "fw_executioner_blow",
           "name": "Executioner Blow",
-          "range": 1,
-          "requiresTargetBloodied": 0.25,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "slash"
-        },
-        {
-          "cleaveTargets": 2,
-          "cooldown": 3,
+          "description": "Action: A finishing blow against an adjacent enemy. It always hits for 12 damage. Cost: only usable against a Prone or Bleeding enemy. While Overheated: reckless — usable against ANY enemy, deals 10 damage. Upgrade I: +2 damage. Upgrade II: also knocks Prone.",
+          "fixedDamage": 12,
           "costType": "action",
           "damageType": "slashing",
-          "description": "Action: Spin the greatblade in a wide arc, hitting up to 2 adjacent enemies. It always hits each for 6 slashing damage. Cost: cooldown 3 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 6,
-          "id": "fw_whirlwind",
-          "name": "Whirlwind Cleave",
           "range": 1,
           "targetType": "enemy",
+          "requiresTargetCondition": [
+            "prone",
+            "bleeding"
+          ],
+          "overheatedVariant": {
+            "fixedDamage": 10
+          },
+          "vfxStyle": "slash",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "tier": 2,
+              "field": "setOnHitCondition",
+              "effect": "also knocks Prone",
+              "value": {
+                "duration": 1,
+                "id": "prone"
+              }
             }
-          ],
-          "vfxStyle": "slash"
+          ]
         },
         {
-          "cooldown": 3,
-          "costType": "bonus",
-          "description": "Bonus Action: Lock your plates into a bulwark stance and gain +10 Temp Shield. Cost: cooldown 3 turns. Upgrade I: -1 cooldown. Upgrade II: -1 cooldown.",
-          "effect": {
-            "shieldFlat": 10,
-            "type": "grant_shield"
-          },
-          "fixedDamage": 0,
-          "id": "fw_bulwark_stance",
-          "name": "Bulwark Stance",
+          "id": "fw_whirlwind",
+          "name": "Whirlwind",
+          "description": "Action: Spin the greatblade in a wide arc, hitting all adjacent enemies. It always hits each for 6 damage. While Overheated: the heat radiates — also deals 2 damage to all adjacent enemies. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: also applies Bleeding.",
+          "fixedDamage": 6,
+          "costType": "action",
+          "damageType": "slashing",
           "targetType": "self",
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "cooldown": 3,
+          "overheatedBonus": {
+            "splashDamage": 2
+          },
+          "vfxStyle": "slash",
           "upgrades": [
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
+              "tier": 2,
+              "field": "setOnHitCondition",
+              "effect": "also applies Bleeding",
+              "value": {
+                "duration": 2,
+                "id": "bleeding"
+              }
             }
-          ],
-          "vfxStyle": "buff_gold"
+          ]
+        },
+        {
+          "id": "fw_bulwark_stance",
+          "name": "Bulwark Stance",
+          "description": "Bonus Action: Lock your plates into a bulwark stance: gain DR 2 until your next turn and cannot be moved. While Overheated: also gain +4 Temp Shield (hunkering down to cool). Cost: cooldown 3 turns. Upgrade I: DR +1. Upgrade II: stance lasts +1 turn.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "cooldown": 3,
+          "targetType": "self",
+          "applyBuff": {
+            "duration": 2,
+            "id": "bulwark_stance",
+            "potency": 2
+          },
+          "overheatedBonus": {
+            "bonusShield": 4
+          },
+          "vfxStyle": "buff_gold",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "buffPotency",
+              "delta": 1,
+              "effect": "DR +1"
+            },
+            {
+              "tier": 2,
+              "field": "buffDuration",
+              "delta": 1,
+              "effect": "stance lasts +1 turn"
+            }
+          ]
         }
       ],
       "baseHp": 24,
       "basicAttack": {
         "damageType": "slashing",
-        "description": "Action: Swing the greatblade at an adjacent enemy. It always hits for 6 slashing damage. No cost.",
+        "description": "Action: Swing the greatblade at an adjacent enemy. It always hits for 6 damage. No cost.",
         "fixedDamage": 6,
         "name": "Forged Greatblade",
         "range": 1,
@@ -549,9 +597,9 @@ window.TacticsEmbeddedDataBG3 = {
       "id": "warrior",
       "initiative": 1,
       "mechanic": {
-        "description": "Once per arena, at the start of your turn you may Overclock: gain +1 Bonus Action and +4 damage on all attacks until end of turn, then you are Slowed for 1 turn.",
-        "hook": "on_turn_start_choice",
-        "id": "forged_overclock",
+        "description": "Skill-bar ability (Bonus Action): gain Overclocked until end of turn (+1 Bonus Action, +4 damage on all attacks). When Overclocked ends, you gain Overheated for 2 turns (cannot use Overclock; Slowed during the first turn of Overheated).",
+        "hook": "skill_bar",
+        "id": "overclock_core",
         "name": "Overclock Core"
       },
       "movement": 4,
@@ -570,15 +618,12 @@ window.TacticsEmbeddedDataBG3 = {
           "name": "Tempered Plate"
         },
         {
-          "description": "Your weapons deal +1 damage.",
+          "description": "After you move 3+ hexes in a turn, your next attack deals +2 damage.",
           "effect": {
-            "appliesTo": [
-              "weapon"
-            ],
-            "type": "bonus_damage_flat",
-            "value": 1
+            "type": "momentum",
+            "value": 2
           },
-          "name": "Magnetic Grip"
+          "name": "Momentum"
         }
       ],
       "portrait": "assets/portraits/hero_forged_warrior.jpg",
@@ -586,257 +631,286 @@ window.TacticsEmbeddedDataBG3 = {
       "reactions": [
         {
           "cooldown": 2,
-          "counterWeaponStrike": true,
-          "description": "Reaction: When an adjacent enemy damages you, your plating strikes back with a fixed-damage counter-attack. Cost: cooldown 2 turns.",
+          "description": "Reaction: When an adjacent enemy damages you, your plating strikes back for 6 damage and applies Bleeding for 2 turns. Cost: cooldown 2 turns.",
+          "fixedDamage": 6,
           "id": "react_fw_retaliatory_plating",
           "name": "Retaliatory Plating",
+          "applyConditionToAttacker": {
+            "duration": 2,
+            "id": "bleeding"
+          },
           "trigger": "on_damaged_melee"
         }
       ],
-      "resistTypes": [
-        "cold",
-        "poison"
-      ],
       "standee": "assets/standees/hero_forged_warrior.png",
       "starterAbility": "fw_seismic_slam",
-      "tagline": "A living machine of war — metal body, overclocked core, and temp HP vented from every wound."
+      "tagline": "A living machine of war — metal body, overclocked core, and temp HP vented from every wound.",
+      "skillBarAbilities": [
+        {
+          "id": "skill_overclock_core",
+          "name": "Overclock Core",
+          "description": "Bonus Action: Overclock your core — gain Overclocked until end of turn (+1 Bonus Action, +4 damage on all attacks). When Overclocked ends, you gain Overheated for 2 turns (cannot use Overclock; Slowed during the first turn of Overheated).",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "targetType": "self",
+          "effect": {
+            "type": "overclock_core"
+          },
+          "vfxStyle": "buff_gold",
+          "upgrades": []
+        }
+      ]
     },
     {
       "abilityPool": [
         {
-          "aoeRadius": 1,
-          "aoeType": "burst",
-          "applyCondition": {
-            "duration": 2,
-            "id": "bleeding"
-          },
-          "cooldown": 3,
-          "costType": "action",
-          "damageType": "piercing",
-          "description": "Action: Hurl a fragmentation grenade at a hex within 5 hexes. It always hits for 8 piercing damage to every enemy in a 1-hex burst and makes them Bleed for 2 turns (3 damage at the start of each of their turns). Cost: cooldown 3 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 8,
           "id": "dem_frag_grenade",
           "name": "Frag Grenade",
-          "range": 5,
-          "targetType": "any_hex",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "smash"
-        },
-        {
-          "cooldown": 3,
-          "costType": "action",
-          "damageType": "bludgeoning",
-          "description": "Action: Lob a mortar shell at an enemy within 7 hexes. It always hits for 9 bludgeoning damage and pushes the target 2 hexes back. Cost: cooldown 3 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 9,
-          "id": "dem_mortar_shell",
-          "name": "Mortar Shell",
-          "pushTarget": 2,
-          "range": 7,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "smash"
-        },
-        {
-          "cooldown": 2,
-          "costType": "action",
-          "damageType": "fire",
-          "description": "Action: Fire an incendiary round at an enemy within 7 hexes. It always hits for 7 fire damage and makes the target Bleed for 2 turns (3 damage at the start of each of their turns). Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 7,
-          "id": "dem_incendiary_round",
-          "name": "Incendiary Round",
-          "onHitCondition": {
-            "duration": 2,
-            "id": "bleeding"
-          },
-          "range": 7,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "aoe_fire"
-        },
-        {
+          "description": "Action: Hurl a fragmentation grenade at a hex within 5 hexes. It always hits for 8 damage to every enemy in a 1-hex burst and applies Burning for 2 turns (3 damage at the start of each of their turns). Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: Burning duration +1.",
+          "fixedDamage": 8,
           "costType": "action",
           "damageType": "piercing",
-          "description": "Action: Two fast aimed shots at an enemy within 7 hexes. They always hit for 6 piercing damage. Cost: only usable against an enemy suffering a Debuff (Prone, Bleeding, Sundered, Slowed, Weakened or similar). Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 6,
-          "id": "dem_double_tap",
-          "name": "Double Tap",
-          "range": 7,
-          "requiresTargetDebuffed": true,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "arrow_shot"
-        },
-        {
+          "range": 5,
+          "targetType": "any_hex",
           "aoeRadius": 1,
           "aoeType": "burst",
-          "chargesPerArena": 2,
-          "costType": "bonus",
-          "damageType": "fire",
-          "description": "Bonus Action: Roll a powder keg to a hex within 3 hexes and detonate it. It always hits for 8 fire damage to every enemy in a 1-hex burst. Cost: 2 charges per arena. Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 8,
-          "id": "dem_powder_keg",
-          "name": "Powder Keg",
-          "range": 3,
-          "targetType": "any_hex",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "smash"
-        },
-        {
-          "costType": "action",
-          "damageType": "piercing",
-          "description": "Action: Hold your breath and fire a single perfect shot at an enemy within 8 hexes. It always hits for 11 piercing damage. Cost: 2 of your own HP. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 11,
-          "hpCost": 2,
-          "id": "dem_sniper_shot",
-          "name": "Sniper Shot",
-          "range": 8,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "arrow_shot"
-        },
-        {
           "cooldown": 3,
+          "onHitCondition": {
+            "duration": 2,
+            "id": "burning"
+          },
+          "vfxStyle": "smash",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "conditionDuration",
+              "delta": 1,
+              "effect": "Burning duration +1",
+              "conditionId": "burning"
+            }
+          ]
+        },
+        {
+          "id": "dem_mortar_shell",
+          "name": "Mortar Shell",
+          "description": "Action: Lob a mortar shell at an enemy within 7 hexes. It always hits for 9 damage and applies Ensnared for 1 turn (cannot move). Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: Ensnared duration +1.",
+          "fixedDamage": 9,
           "costType": "action",
           "damageType": "bludgeoning",
-          "description": "Action: Fire a concussion blast at an enemy within 5 hexes. It always hits for 6 bludgeoning damage, pushes the target 1 hex back and knocks it Prone for 1 turn. Cost: cooldown 3 turns. Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 6,
-          "id": "dem_concussion_blast",
-          "name": "Concussion Blast",
+          "range": 7,
+          "targetType": "enemy",
+          "cooldown": 3,
           "onHitCondition": {
             "duration": 1,
-            "id": "prone"
+            "id": "ensnared"
           },
-          "pushTarget": 1,
-          "range": 5,
-          "targetType": "enemy",
+          "vfxStyle": "smash",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
+              "tier": 2,
+              "field": "conditionDuration",
               "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
+              "effect": "Ensnared duration +1",
+              "conditionId": "ensnared"
             }
-          ],
-          "vfxStyle": "smash"
+          ]
         },
         {
+          "id": "dem_incendiary_round",
+          "name": "Incendiary Round",
+          "description": "Action: Fire an incendiary round at an enemy within 7 hexes. It always hits for 7 damage and applies Burning for 2 turns (3 damage at the start of each of their turns). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: range +1.",
+          "fixedDamage": 7,
+          "costType": "action",
+          "damageType": "fire",
+          "range": 7,
+          "targetType": "enemy",
           "cooldown": 2,
-          "costType": "bonus",
-          "description": "Bonus Action: Dive behind cover and brace — grant +5 Temp Shield to yourself or an ally within 4 hexes. Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
-          "effect": {
-            "shieldFlat": 5,
-            "type": "grant_shield"
+          "onHitCondition": {
+            "duration": 2,
+            "id": "burning"
           },
-          "fixedDamage": 0,
-          "id": "dem_take_cover",
-          "name": "Take Cover",
-          "range": 4,
-          "targetType": "ally_or_self",
+          "vfxStyle": "aoe_fire",
           "upgrades": [
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 1,
-              "effect": "+1 range",
+              "tier": 2,
               "field": "range",
-              "tier": 2
+              "delta": 1,
+              "effect": "+1 range"
             }
-          ],
-          "vfxStyle": "buff_shadow"
+          ]
+        },
+        {
+          "id": "dem_double_tap",
+          "name": "Double Tap",
+          "description": "Action: Fire twice at the same target, 5 damage each (10 total), range 7. The two hits apply 2 stacks of Demolished at once. Cost: cooldown 2 turns. Upgrade I: +1 damage per shot. Upgrade II: -1 cooldown.",
+          "fixedDamage": 5,
+          "costType": "action",
+          "damageType": "piercing",
+          "range": 7,
+          "targetType": "enemy",
+          "cooldown": 2,
+          "multiShot": 2,
+          "vfxStyle": "arrow_shot",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 1,
+              "effect": "+1 damage per shot"
+            },
+            {
+              "tier": 2,
+              "field": "cooldown",
+              "delta": -1,
+              "effect": "-1 cooldown"
+            }
+          ]
+        },
+        {
+          "id": "dem_powder_keg",
+          "name": "Powder Keg",
+          "description": "Bonus Action: Place a keg in an adjacent hex (2 charges per arena). It explodes at the start of your next turn, or when an enemy enters its hex: 8 damage in a 1-hex burst, applies Burning for 2 turns. Upgrade I: +2 explosion damage. Upgrade II: +1 charge per arena.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "chargesPerArena": 2,
+          "range": 1,
+          "targetType": "any_hex",
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "createZone": {
+            "applyCondition": {
+              "duration": 2,
+              "id": "burning"
+            },
+            "duration": 2,
+            "fixedDamage": 8,
+            "type": "powder_keg"
+          },
+          "vfxStyle": "smash",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "zoneDamage",
+              "delta": 2,
+              "effect": "+2 explosion damage"
+            },
+            {
+              "tier": 2,
+              "field": "chargesPerArena",
+              "delta": 1,
+              "effect": "+1 charge per arena"
+            }
+          ]
+        },
+        {
+          "id": "dem_sniper_shot",
+          "name": "Sniper Shot",
+          "description": "Action: Hold your breath and fire a single perfect shot at an enemy within 8 hexes. It always hits for 11 damage, +4 damage vs Ensnared targets. Cost: 1 charge per arena. Upgrade I: +2 damage. Upgrade II: range +1.",
+          "fixedDamage": 11,
+          "costType": "action",
+          "damageType": "piercing",
+          "range": 8,
+          "targetType": "enemy",
+          "chargesPerArena": 1,
+          "bonusDamageVsCondition": {
+            "id": "ensnared",
+            "value": 4
+          },
+          "vfxStyle": "arrow_shot",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "range",
+              "delta": 1,
+              "effect": "+1 range"
+            }
+          ]
+        },
+        {
+          "id": "dem_concussion_blast",
+          "name": "Concussion Blast",
+          "description": "Action: Fire a concussion blast at an enemy within 5 hexes. It always hits for 6 damage and pushes the target 2 hexes away. Cost: cooldown 3 turns. Upgrade I: push +1 hex. Upgrade II: +2 damage.",
+          "fixedDamage": 6,
+          "costType": "action",
+          "damageType": "bludgeoning",
+          "range": 5,
+          "targetType": "enemy",
+          "cooldown": 3,
+          "pushTarget": 2,
+          "vfxStyle": "smash",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "pushTarget",
+              "delta": 1,
+              "effect": "push +1 hex"
+            },
+            {
+              "tier": 2,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            }
+          ]
+        },
+        {
+          "id": "dem_take_cover",
+          "name": "Take Cover",
+          "description": "Bonus Action: Grant an ally within 4 hexes +6 Temp Shield. Cost: cooldown 2 turns. Upgrade I: +2 Temp Shield. Upgrade II: range +1.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "cooldown": 2,
+          "range": 4,
+          "targetType": "ally_or_self",
+          "effect": {
+            "shieldFlat": 6,
+            "type": "grant_shield"
+          },
+          "vfxStyle": "buff_shadow",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "shieldFlat",
+              "delta": 2,
+              "effect": "+2 Temp Shield"
+            },
+            {
+              "tier": 2,
+              "field": "range",
+              "delta": 1,
+              "effect": "+1 range"
+            }
+          ]
         }
       ],
       "baseHp": 20,
       "basicAttack": {
         "damageType": "piercing",
-        "description": "Action: Fire the long-barrel rifle at an enemy within 7 hexes. It always hits for 5 piercing damage. No cost.",
+        "description": "Action: Fire the long-barrel rifle at an enemy within 7 hexes. It always hits for 5 damage. No cost.",
         "fixedDamage": 5,
         "name": "Long-Barrel Rifle",
         "range": 7,
@@ -850,10 +924,10 @@ window.TacticsEmbeddedDataBG3 = {
       "id": "demolisher",
       "initiative": 2,
       "mechanic": {
-        "description": "Your stance is bedrock: ignore the first forced movement (push or pull) against you each round, and ignore the first Prone you would suffer each arena.",
-        "hook": "on_forced_move",
-        "id": "dwarf_stoneform",
-        "name": "Stoneform"
+        "description": "Each of your attacks demolishes the target's armor: each time you damage an enemy, it gains 1 stack of Demolished (max 3 stacks, +1 damage taken per stack). All stacks clear at the start of that enemy's next turn.",
+        "hook": "on_hit",
+        "id": "demolish",
+        "name": "Demolish"
       },
       "movement": 5,
       "name": "Dwarf Demolisher",
@@ -870,31 +944,32 @@ window.TacticsEmbeddedDataBG3 = {
           "name": "Blast Padding"
         },
         {
-          "description": "Your weapons deal +1 damage.",
+          "description": "Burning enemies take +2 damage from your attacks.",
           "effect": {
-            "appliesTo": [
-              "weapon"
+            "conditions": [
+              "burning"
             ],
-            "type": "bonus_damage_flat",
-            "value": 1
+            "fixedDamage": 2,
+            "type": "bonus_damage_vs_condition"
           },
-          "name": "Demolition Expert"
+          "name": "Powder Burns"
         }
       ],
       "portrait": "assets/portraits/hero_demolisher.jpg",
       "raceLabel": "Dwarf",
       "reactions": [
         {
-          "cooldown": 3,
-          "description": "Reaction: When you take damage, your blast padding halves the damage of that attack. Cost: cooldown 3 turns.",
-          "halveDamage": true,
-          "id": "react_dem_blast_shielding",
-          "name": "Blast Shielding",
-          "trigger": "on_damaged"
+          "cooldown": 2,
+          "description": "Reaction: When an enemy moves adjacent to you, a trap triggers: 5 damage and Burning for 2 turns. Cost: cooldown 2 turns.",
+          "fixedDamage": 5,
+          "id": "react_dem_booby_trap",
+          "name": "Booby Trap",
+          "applyConditionOnTrigger": {
+            "duration": 2,
+            "id": "burning"
+          },
+          "trigger": "on_enemy_move_adjacent"
         }
-      ],
-      "resistTypes": [
-        "fire"
       ],
       "standee": "assets/standees/hero_demolisher.png",
       "starterAbility": "dem_frag_grenade",
@@ -903,239 +978,250 @@ window.TacticsEmbeddedDataBG3 = {
     {
       "abilityPool": [
         {
-          "cooldown": 2,
+          "id": "grd_guardians_challenge",
+          "name": "Guardian's Challenge",
+          "description": "Action: Taunt an enemy within 3 hexes for 1 turn (it must attack you if able). Cost: cooldown 2 turns. Upgrade I: Taunt duration +1. Upgrade II: also applies Illuminated for 2 turns.",
+          "fixedDamage": 0,
           "costType": "action",
-          "damageType": "bludgeoning",
-          "description": "Action: Bash an adjacent enemy with your tower shield. It always hits for 7 bludgeoning damage and knocks the target Prone for 1 turn. Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 7,
-          "id": "grd_shield_bash",
-          "name": "Shield Bash",
-          "onHitCondition": {
-            "duration": 1,
-            "id": "prone"
-          },
-          "range": 1,
+          "cooldown": 2,
+          "range": 3,
           "targetType": "enemy",
+          "applyCondition": {
+            "duration": 1,
+            "id": "taunted"
+          },
+          "vfxStyle": "buff_gold",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
+              "tier": 1,
+              "field": "conditionDuration",
+              "delta": 1,
+              "effect": "Taunt duration +1",
+              "conditionId": "taunted"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "tier": 2,
+              "field": "setSecondaryApplyCondition",
+              "effect": "also applies Illuminated",
+              "value": {
+                "duration": 2,
+                "id": "illuminated"
+              }
             }
-          ],
-          "vfxStyle": "smash"
+          ]
         },
         {
-          "canTargetDowned": true,
-          "cooldown": 3,
-          "costType": "bonus",
-          "description": "Bonus Action: Raise the rally banner for an ally within 4 hexes. It restores 8 HP and revives a downed ally. Cost: cooldown 3 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
-          "effect": {
-            "healFlat": 8,
-            "type": "heal"
-          },
+          "id": "grd_aegis_wall",
+          "name": "Aegis Wall",
+          "description": "Bonus Action: Grant an ally within 4 hexes +8 Temp Shield. Cost: cooldown 2 turns. Upgrade I: +2 Temp Shield. Upgrade II: range +1.",
           "fixedDamage": 0,
-          "id": "grd_rally_banner",
-          "name": "Rally Banner",
+          "costType": "bonus",
+          "cooldown": 2,
           "range": 4,
           "targetType": "ally_or_self",
-          "upgrades": [
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
-            },
-            {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "heal_water"
-        },
-        {
-          "cooldown": 2,
-          "costType": "bonus",
-          "description": "Bonus Action: Project an aegis wall onto yourself or an ally within 4 hexes, granting +8 Temp Shield. Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
           "effect": {
             "shieldFlat": 8,
             "type": "grant_shield"
           },
-          "fixedDamage": 0,
-          "id": "grd_aegis_wall",
-          "name": "Aegis Wall",
-          "range": 4,
-          "targetType": "ally_or_self",
+          "vfxStyle": "buff_gold",
           "upgrades": [
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
+              "tier": 1,
+              "field": "shieldFlat",
+              "delta": 2,
+              "effect": "+2 Temp Shield"
             },
             {
-              "delta": 1,
-              "effect": "+1 range",
+              "tier": 2,
               "field": "range",
-              "tier": 2
+              "delta": 1,
+              "effect": "+1 range"
             }
-          ],
-          "vfxStyle": "buff_gold"
+          ]
         },
         {
-          "applyCondition": {
-            "duration": 2,
-            "id": "weakened"
-          },
-          "cooldown": 2,
-          "costType": "bonus",
-          "description": "Bonus Action: Challenge an enemy within 3 hexes. It is Weakened for 2 turns (-2 damage dealt) and you gain +5 Temp Shield. Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
-          "fixedDamage": 0,
-          "grantSelfTempHp": 5,
-          "id": "grd_challenge",
-          "name": "Guardian Challenge",
-          "range": 3,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
-            },
-            {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "buff_gold"
-        },
-        {
-          "cooldown": 2,
-          "costType": "action",
-          "damageType": "radiant",
-          "description": "Action: Strike an enemy within 2 hexes with holy light. It always hits for 9 radiant damage and Illuminates the target for 2 turns (it takes +2 damage from every attack while Illuminated). Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 9,
           "id": "grd_holy_smite",
           "name": "Holy Smite",
+          "description": "Action: Strike an enemy within 2 hexes with holy light. It always hits for 9 damage and applies Illuminated for 2 turns (it takes +2 damage from every attack while Illuminated). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Illuminated duration +1.",
+          "fixedDamage": 9,
+          "costType": "action",
+          "damageType": "radiant",
+          "range": 2,
+          "targetType": "enemy",
+          "cooldown": 2,
           "onHitCondition": {
             "duration": 2,
             "id": "illuminated"
           },
-          "range": 2,
-          "targetType": "enemy",
+          "vfxStyle": "smite_gold",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "smite_gold"
-        },
-        {
-          "cleaveTargets": 2,
-          "cooldown": 3,
-          "costType": "action",
-          "damageType": "slashing",
-          "description": "Action: Sweep the halberd in a wide arc, hitting up to 2 enemies within 2 hexes. It always hits each for 6 slashing damage. Cost: cooldown 3 turns. Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 6,
-          "id": "grd_cleave",
-          "name": "Guardian Cleave",
-          "range": 2,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
+              "tier": 2,
+              "field": "conditionDuration",
               "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
+              "effect": "Illuminated duration +1",
+              "conditionId": "illuminated"
             }
-          ],
-          "vfxStyle": "slash"
+          ]
         },
         {
+          "id": "grd_rally_banner",
+          "name": "Rally Banner",
+          "description": "Bonus Action: Allies within 4 hexes heal 4 HP. Cost: cooldown 3 turns. Upgrade I: +2 healing. Upgrade II: range +1.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "cooldown": 3,
+          "targetType": "self",
+          "effect": {
+            "healFlat": 4,
+            "radius": 4,
+            "type": "mass_heal"
+          },
+          "vfxStyle": "heal_water",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "healFlat",
+              "delta": 2,
+              "effect": "+2 healing"
+            },
+            {
+              "tier": 2,
+              "field": "effectRadius",
+              "delta": 1,
+              "effect": "+1 range"
+            }
+          ]
+        },
+        {
+          "id": "grd_cleave",
+          "name": "Cleave",
+          "description": "Action: Sweep the halberd in a wide arc, hitting the target and all enemies adjacent to it within 2 hexes. It always hits each for 6 damage. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: range +1.",
+          "fixedDamage": 6,
           "costType": "action",
           "damageType": "slashing",
-          "description": "Action: A defiant stand — slash an adjacent enemy for 8 slashing damage and gain +6 Temp Shield. Cost: only usable while you are wounded (at 50% HP or less). Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 8,
-          "grantSelfTempHp": 6,
+          "range": 2,
+          "targetType": "enemy",
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "cooldown": 3,
+          "vfxStyle": "slash",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "range",
+              "delta": 1,
+              "effect": "+1 range"
+            }
+          ]
+        },
+        {
           "id": "grd_last_stand",
           "name": "Last Stand",
-          "range": 1,
-          "requiresSelfWounded": 0.5,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "slash"
-        },
-        {
-          "chargesPerArena": 1,
+          "description": "Action: A defiant stand — slash an adjacent enemy for 8 damage. Cost: only usable while you are below half HP; deals +4 damage while below half HP. Upgrade I: +2 damage. Upgrade II: usable below 3/4 HP instead of half.",
+          "fixedDamage": 8,
           "costType": "action",
           "damageType": "slashing",
-          "description": "Action: Charge an enemy within 5 hexes and strike for 10 slashing damage. It always hits. Cost: 1 charge per arena. Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 10,
-          "id": "grd_intercept",
-          "name": "Intercept Charge",
-          "range": 5,
+          "range": 1,
           "targetType": "enemy",
+          "requiresSelfWounded": 0.5,
+          "bonusDamageWhenWounded": {
+            "threshold": 0.5,
+            "value": 4
+          },
+          "vfxStyle": "slash",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
+              "tier": 2,
+              "field": "woundedThreshold",
+              "effect": "usable below 3/4 HP instead of half",
+              "value": 0.75
             }
-          ],
-          "vfxStyle": "slash"
+          ]
+        },
+        {
+          "id": "grd_intercept",
+          "name": "Intercept",
+          "description": "Action: Move up to 5 hexes toward an enemy that attacked an ally, then attack it for 8 damage. Cost: 1 charge per arena. Upgrade I: +2 damage. Upgrade II: +1 charge per arena.",
+          "fixedDamage": 8,
+          "costType": "action",
+          "damageType": "slashing",
+          "range": 5,
+          "targetType": "enemy",
+          "chargesPerArena": 1,
+          "effect": {
+            "type": "intercept_strike"
+          },
+          "requiresAttackedAlly": true,
+          "vfxStyle": "slash",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "chargesPerArena",
+              "delta": 1,
+              "effect": "+1 charge per arena"
+            }
+          ]
+        },
+        {
+          "id": "grd_judgment",
+          "name": "Judgment",
+          "description": "Action: Judge an enemy within 2 hexes. It always hits for 7 damage, +4 damage vs Illuminated targets. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: +2 more damage vs Illuminated.",
+          "fixedDamage": 7,
+          "costType": "action",
+          "damageType": "radiant",
+          "range": 2,
+          "targetType": "enemy",
+          "cooldown": 2,
+          "bonusDamageVsCondition": {
+            "id": "illuminated",
+            "value": 4
+          },
+          "vfxStyle": "smite_gold",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "bonusDamageVsConditionValue",
+              "delta": 2,
+              "effect": "+2 more damage vs Illuminated"
+            }
+          ]
         }
       ],
       "baseHp": 22,
       "basicAttack": {
         "damageType": "slashing",
-        "description": "Action: Strike with the halberd at an enemy within 2 hexes. It always hits for 5 slashing damage. No cost.",
+        "description": "Action: Strike with the halberd at an enemy within 2 hexes. It always hits for 5 damage. No cost.",
         "fixedDamage": 5,
         "name": "Guardian Halberd",
         "range": 2,
@@ -1183,261 +1269,277 @@ window.TacticsEmbeddedDataBG3 = {
       "reactions": [
         {
           "cooldown": 2,
-          "counterWeaponStrike": true,
-          "description": "Reaction: When an adjacent enemy damages you, your halberd strikes back with a fixed-damage counter-attack. Cost: cooldown 2 turns.",
+          "description": "Reaction: When an adjacent enemy damages an ally, your halberd strikes back for 6 damage and Taunts the attacker for 1 turn (it must attack you if able). Cost: cooldown 2 turns.",
+          "fixedDamage": 6,
           "id": "react_grd_riposte_guard",
           "name": "Riposte Guard",
-          "trigger": "on_damaged_melee"
+          "applyConditionToAttacker": {
+            "duration": 1,
+            "id": "taunted"
+          },
+          "trigger": "on_ally_damaged"
         }
       ],
-      "resistTypes": [],
       "standee": "assets/standees/hero_guardian.png",
-      "starterAbility": "grd_shield_bash",
+      "starterAbility": "grd_guardians_challenge",
       "tagline": "An armored warrior whose auras shield allies and break enemies — the line that does not move."
     },
     {
       "abilityPool": [
         {
-          "canTargetDowned": true,
-          "cooldown": 2,
+          "id": "alc_healing_draught",
+          "name": "Healing Draught",
+          "description": "Bonus Action: Throw a healing draught to an ally within 5 hexes. It restores 8 HP and revives a downed ally. Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: range +1.",
+          "fixedDamage": 0,
           "costType": "bonus",
-          "description": "Bonus Action: Throw a healing draught to an ally within 5 hexes. It restores 8 HP and revives a downed ally. Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
+          "cooldown": 2,
+          "range": 5,
+          "targetType": "ally_or_self",
+          "canTargetDowned": true,
           "effect": {
             "healFlat": 8,
             "type": "heal"
           },
-          "fixedDamage": 0,
-          "id": "alc_healing_draught",
-          "name": "Healing Draught",
-          "range": 5,
-          "targetType": "ally_or_self",
+          "vfxStyle": "heal_water",
           "upgrades": [
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
+              "tier": 1,
               "field": "cooldown",
-              "tier": 1
+              "delta": -1,
+              "effect": "-1 cooldown"
             },
             {
-              "delta": 1,
-              "effect": "+1 range",
+              "tier": 2,
               "field": "range",
-              "tier": 2
+              "delta": 1,
+              "effect": "+1 range"
             }
-          ],
-          "vfxStyle": "heal_water"
+          ]
         },
         {
-          "aoeRadius": 1,
-          "aoeType": "burst",
-          "applyCondition": {
-            "duration": 2,
-            "id": "bleeding"
-          },
-          "cooldown": 3,
-          "costType": "action",
-          "damageType": "fire",
-          "description": "Action: Hurl a firebomb at a hex within 5 hexes. It always hits for 8 fire damage to every enemy in a 1-hex burst and makes them Bleed for 2 turns (3 damage at the start of each of their turns). Cost: cooldown 3 turns. Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
+          "id": "alc_poison_bomb",
+          "name": "Poison Bomb",
+          "description": "Action: Hurl a poison bomb at a hex within 5 hexes. It always hits for 8 damage to every enemy in a 1-hex burst and applies Poisoned for 2 turns (2 damage at the start of each of their turns, and -2 damage dealt). Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: Poisoned duration +1.",
           "fixedDamage": 8,
-          "id": "alc_firebomb",
-          "name": "Firebomb",
+          "costType": "action",
+          "damageType": "poison",
           "range": 5,
           "targetType": "any_hex",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "aoe_fire"
-        },
-        {
-          "cooldown": 2,
-          "costType": "action",
-          "damageType": "acid",
-          "description": "Action: Spray corrosive acid at an enemy within 4 hexes. It always hits for 7 acid damage and Weakens the target for 2 turns (-2 damage dealt). Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 7,
-          "id": "alc_acid_spray",
-          "name": "Acid Spray",
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "cooldown": 3,
           "onHitCondition": {
             "duration": 2,
-            "id": "weakened"
+            "id": "poisoned"
           },
-          "range": 4,
-          "targetType": "enemy",
+          "vfxStyle": "aoe_fire",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "tier": 2,
+              "field": "conditionDuration",
+              "delta": 1,
+              "effect": "Poisoned duration +1",
+              "conditionId": "poisoned"
             }
-          ],
-          "vfxStyle": "arcane_bolt"
+          ]
         },
         {
-          "cooldown": 3,
+          "id": "alc_acid_spray",
+          "name": "Acid Spray",
+          "description": "Action: Spray corrosive acid at an enemy within 4 hexes. It always hits for 7 damage and applies Corroded for 2 turns (it takes +2 damage from physical attacks). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Corroded duration +1.",
+          "fixedDamage": 7,
+          "costType": "action",
+          "damageType": "acid",
+          "range": 4,
+          "targetType": "enemy",
+          "cooldown": 2,
+          "onHitCondition": {
+            "duration": 2,
+            "id": "corroded"
+          },
+          "vfxStyle": "arcane_bolt",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "conditionDuration",
+              "delta": 1,
+              "effect": "Corroded duration +1",
+              "conditionId": "corroded"
+            }
+          ]
+        },
+        {
+          "id": "alc_stoneskin_tonic",
+          "name": "Stoneskin Tonic",
+          "description": "Bonus Action: Give a stoneskin tonic to yourself or an ally within 4 hexes, granting +8 Temp Shield. Cost: cooldown 3 turns. Upgrade I: +2 Temp Shield. Upgrade II: range +1.",
+          "fixedDamage": 0,
           "costType": "bonus",
-          "description": "Bonus Action: Give a stoneskin tonic to yourself or an ally within 4 hexes, granting +8 Temp Shield. Cost: cooldown 3 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
+          "cooldown": 3,
+          "range": 4,
+          "targetType": "ally_or_self",
           "effect": {
             "shieldFlat": 8,
             "type": "grant_shield"
           },
-          "fixedDamage": 0,
-          "id": "alc_stoneskin_tonic",
-          "name": "Stoneskin Tonic",
-          "range": 4,
-          "targetType": "ally_or_self",
+          "vfxStyle": "buff_gold",
           "upgrades": [
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
+              "tier": 1,
+              "field": "shieldFlat",
+              "delta": 2,
+              "effect": "+2 Temp Shield"
             },
             {
-              "delta": 1,
-              "effect": "+1 range",
+              "tier": 2,
               "field": "range",
-              "tier": 2
+              "delta": 1,
+              "effect": "+1 range"
             }
-          ],
-          "vfxStyle": "buff_gold"
+          ]
         },
         {
-          "cooldown": 3,
-          "costType": "bonus",
-          "description": "Bonus Action: Drink an adrenal draught and restore 6 HP to yourself. Cost: cooldown 3 turns. Upgrade I: -1 cooldown. Upgrade II: -1 cooldown.",
-          "effect": {
-            "healFlat": 6,
-            "type": "heal"
-          },
-          "fixedDamage": 0,
           "id": "alc_adrenal_draught",
           "name": "Adrenal Draught",
-          "targetType": "self",
+          "description": "Bonus Action: An ally within 4 hexes gains +2 movement and +2 damage until your next turn. Cost: cooldown 3 turns. Upgrade I: +1 damage. Upgrade II: range +1.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "cooldown": 3,
+          "range": 4,
+          "targetType": "ally_or_self",
+          "applyBuff": {
+            "damageBonus": 2,
+            "duration": 2,
+            "id": "adrenal",
+            "moveBonus": 2
+          },
+          "vfxStyle": "heal_water",
           "upgrades": [
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
+              "tier": 1,
+              "field": "buffDamageBonus",
+              "delta": 1,
+              "effect": "+1 damage"
             },
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
+              "tier": 2,
+              "field": "range",
+              "delta": 1,
+              "effect": "+1 range"
             }
-          ],
-          "vfxStyle": "heal_water"
+          ]
         },
         {
-          "chargesPerArena": 2,
-          "costType": "action",
-          "damageType": "poison",
-          "description": "Action: Release sleeping gas at an enemy within 4 hexes. It always hits for 5 poison damage and Slows the target for 2 turns (-1 movement). Cost: 2 charges per arena. Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 5,
           "id": "alc_sleeping_gas",
           "name": "Sleeping Gas",
-          "onHitCondition": {
-            "duration": 2,
-            "id": "slowed"
-          },
+          "description": "Action: Release sleeping gas at an enemy within 4 hexes. It always hits for 5 damage and applies Poisoned for 2 turns. If the target is already Poisoned, it also falls Asleep for 1 turn (skips its next turn; wakes if damaged). Cost: 2 charges per arena. Upgrade I: +2 damage. Upgrade II: +1 charge per arena.",
+          "fixedDamage": 5,
+          "costType": "action",
+          "damageType": "poison",
           "range": 4,
           "targetType": "enemy",
+          "chargesPerArena": 2,
+          "onHitCondition": {
+            "duration": 2,
+            "id": "poisoned"
+          },
+          "alsoApplyIfCondition": {
+            "apply": {
+              "duration": 1,
+              "id": "asleep"
+            },
+            "ifId": "poisoned"
+          },
+          "vfxStyle": "buff_shadow",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
+              "tier": 2,
+              "field": "chargesPerArena",
               "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
+              "effect": "+1 charge per arena"
             }
-          ],
-          "vfxStyle": "buff_shadow"
+          ]
         },
         {
-          "aoeRadius": 1,
-          "aoeType": "burst",
-          "costType": "action",
-          "damageType": "fire",
-          "description": "Action: Hurl an unstable volatile concoction at a hex within 5 hexes. It always hits for 11 fire damage to every enemy in a 1-hex burst. Cost: 3 of your own HP. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 11,
-          "hpCost": 3,
           "id": "alc_volatile_concoction",
           "name": "Volatile Concoction",
+          "description": "Action: Hurl an unstable volatile concoction at an enemy within 5 hexes. It always hits for 11 damage, +4 damage vs Corroded targets. Cost: 1 charge per arena. Upgrade I: +2 damage. Upgrade II: +2 more damage vs Corroded.",
+          "fixedDamage": 11,
+          "costType": "action",
+          "damageType": "fire",
           "range": 5,
-          "targetType": "any_hex",
+          "targetType": "enemy",
+          "chargesPerArena": 1,
+          "bonusDamageVsCondition": {
+            "id": "corroded",
+            "value": 4
+          },
+          "vfxStyle": "aoe_fire",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
+              "tier": 2,
+              "field": "bonusDamageVsConditionValue",
               "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "effect": "+2 more damage vs Corroded"
             }
-          ],
-          "vfxStyle": "aoe_fire"
+          ]
         },
         {
-          "cooldown": 3,
-          "costType": "bonus",
-          "description": "Bonus Action: Release a mending mist around yourself, restoring 6 HP and granting +4 Temp Shield. Cost: cooldown 3 turns. Upgrade I: -1 cooldown. Upgrade II: -1 cooldown.",
-          "effect": {
-            "grantTempHp": 4,
-            "healFlat": 6,
-            "type": "heal"
-          },
-          "fixedDamage": 0,
           "id": "alc_mending_mist",
           "name": "Mending Mist",
+          "description": "Bonus Action: Release a mending mist that cleanses all conditions from allies within 3 hexes. Cost: cooldown 3 turns. Upgrade I: range +1. Upgrade II: also heals 3 HP.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "cooldown": 3,
           "targetType": "self",
+          "effect": {
+            "radius": 3,
+            "type": "cleanse_allies"
+          },
+          "vfxStyle": "heal_water",
           "upgrades": [
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
+              "tier": 1,
+              "field": "effectRadius",
+              "delta": 1,
+              "effect": "+1 range"
             },
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
+              "tier": 2,
+              "field": "setEffectHealFlat",
+              "effect": "also heals 3 HP",
+              "value": 3
             }
-          ],
-          "vfxStyle": "heal_water"
+          ]
         }
       ],
       "baseHp": 20,
       "basicAttack": {
         "damageType": "acid",
-        "description": "Action: Toss an acid flask at an enemy within 5 hexes. It always hits for 4 acid damage. No cost.",
+        "description": "Action: Toss an acid flask at an enemy within 5 hexes. It always hits for 4 damage. No cost.",
         "fixedDamage": 4,
         "name": "Flask Toss",
         "range": 5,
@@ -1451,10 +1553,10 @@ window.TacticsEmbeddedDataBG3 = {
       "id": "alchemist",
       "initiative": 3,
       "mechanic": {
-        "description": "When you take damage of a new type, your body adapts: you resist that damage type (-50%) for 2 turns.",
-        "hook": "on_damaged",
-        "id": "adapt_resist",
-        "name": "Alchemical Adaptation"
+        "description": "Skill-bar ability (Bonus Action, 1 charge per arena): choose a tonic for your whole party — Vitality (+6 HP to all allies), Swiftness (+2 movement to all allies until end of arena), or Iron (+4 Temp Shield to all allies).",
+        "hook": "skill_bar",
+        "id": "master_brewer",
+        "name": "Master Brewer"
       },
       "movement": 5,
       "name": "Dwarf Alchemist",
@@ -1468,262 +1570,298 @@ window.TacticsEmbeddedDataBG3 = {
           "name": "Brew Shield"
         },
         {
-          "description": "Your damaging abilities deal +1 damage.",
+          "description": "Your Poisoned and Corroded targets take +2 damage from your attacks.",
           "effect": {
-            "type": "bonus_damage_flat",
-            "value": 1
+            "conditions": [
+              "poisoned",
+              "corroded"
+            ],
+            "fixedDamage": 2,
+            "type": "bonus_damage_vs_condition"
           },
-          "name": "Potent Brews"
+          "name": "Toxicologist"
         }
       ],
       "portrait": "assets/portraits/hero_alchemist.jpg",
       "raceLabel": "Dwarf",
       "reactions": [
         {
-          "cooldown": 3,
-          "description": "Reaction: When you take damage, a smoke veil halves the damage of that attack. Cost: cooldown 3 turns.",
-          "halveDamage": true,
-          "id": "react_alc_smoke_veil",
-          "name": "Smoke Veil",
-          "trigger": "on_damaged"
+          "cooldown": 2,
+          "description": "Reaction: When an enemy damages you in melee, splash it with acid: apply Corroded for 2 turns (it takes +2 damage from physical attacks). Cost: cooldown 2 turns.",
+          "id": "react_alc_volatile_flask",
+          "name": "Volatile Flask",
+          "applyConditionToAttacker": {
+            "duration": 2,
+            "id": "corroded"
+          },
+          "trigger": "on_damaged_melee"
         }
-      ],
-      "resistTypes": [
-        "poison",
-        "acid"
       ],
       "standee": "assets/standees/hero_alchemist.png",
       "starterAbility": "alc_healing_draught",
-      "tagline": "Alchemy that simulates magic — healing draughts, firebombs and tonics brewed on the spot."
+      "tagline": "Alchemy that simulates magic — healing draughts, poison bombs and tonics brewed on the spot.",
+      "skillBarAbilities": [
+        {
+          "id": "skill_master_brewer",
+          "name": "Master Brewer",
+          "description": "Bonus Action: Brew a tonic for your whole party — Vitality (+6 HP to all allies), Swiftness (+2 movement to all allies until end of arena), or Iron (+4 Temp Shield to all allies). Cost: 1 charge per arena.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "targetType": "self",
+          "chargesPerArena": 1,
+          "effect": {
+            "type": "master_brewer"
+          },
+          "vfxStyle": "heal_water",
+          "upgrades": []
+        }
+      ]
     },
     {
       "abilityPool": [
         {
-          "cooldown": 2,
-          "costType": "action",
-          "damageType": "lightning",
-          "description": "Action: Unleash chain lightning at an enemy within 6 hexes. It always hits for 8 lightning damage and Slows the target for 1 turn (-1 movement). Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 8,
           "id": "spk_chain_lightning",
           "name": "Chain Lightning",
-          "onHitCondition": {
-            "duration": 1,
-            "id": "slowed"
-          },
+          "description": "Action: Unleash chain lightning at an enemy within 6 hexes. It always hits for 8 damage, chains to a second enemy within 3 hexes of the first for 5 damage, and applies 1 Overload stack to both. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: chains to a third enemy.",
+          "fixedDamage": 8,
+          "costType": "action",
+          "damageType": "lightning",
           "range": 6,
           "targetType": "enemy",
+          "cooldown": 2,
+          "chainTarget": true,
+          "chainDamage": 5,
+          "chainCount": 1,
+          "overloadStacks": 1,
+          "vfxStyle": "arcane_bolt",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "tier": 2,
+              "field": "chainCount",
+              "delta": 1,
+              "effect": "chains to a third enemy"
             }
-          ],
-          "vfxStyle": "arcane_bolt"
+          ]
         },
         {
-          "cooldown": 2,
-          "costType": "action",
-          "damageType": "fire",
-          "description": "Action: Hurl a lance of core-fire at an enemy within 7 hexes. It always hits for 8 fire damage. Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 8,
           "id": "spk_fire_lance",
           "name": "Fire Lance",
+          "description": "Action: Hurl a lance of core-fire at an enemy within 7 hexes. It always hits for 8 damage. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: range +1.",
+          "fixedDamage": 8,
+          "costType": "action",
+          "damageType": "fire",
           "range": 7,
           "targetType": "enemy",
+          "cooldown": 2,
+          "vfxStyle": "aoe_fire",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
+              "tier": 2,
+              "field": "range",
+              "delta": 1,
+              "effect": "+1 range"
             }
-          ],
-          "vfxStyle": "aoe_fire"
+          ]
         },
         {
-          "cooldown": 3,
-          "costType": "action",
-          "damageType": "arcane",
-          "description": "Action: Multiply gravity on an enemy within 5 hexes. It always hits for 9 arcane damage and knocks the target Prone for 1 turn. Cost: cooldown 3 turns. Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 9,
           "id": "spk_gravitic_crush",
           "name": "Gravitic Crush",
-          "onHitCondition": {
-            "duration": 1,
-            "id": "prone"
-          },
-          "range": 5,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "aoe_void"
-        },
-        {
-          "cooldown": 2,
+          "description": "Action: Multiply gravity on an enemy within 5 hexes. It always hits for 9 damage and applies Blinded for 1 turn (deals -2 damage, cannot use reactions). Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: Blinded duration +1.",
+          "fixedDamage": 9,
           "costType": "action",
           "damageType": "arcane",
-          "description": "Action: Magnetize an enemy within 5 hexes and drag it 2 hexes toward you. It always hits for 6 arcane damage. Cost: cooldown 2 turns. Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 6,
-          "id": "spk_magnet_pull",
-          "name": "Magnet Pull",
-          "pullTarget": 2,
           "range": 5,
           "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "arcane_bolt"
-        },
-        {
-          "costType": "action",
-          "damageType": "lightning",
-          "description": "Action: Overload your core and release the surge at an enemy within 6 hexes. It always hits for 12 lightning damage. Cost: 3 of your own HP. Upgrade I: +2 fixed damage. Upgrade II: +2 fixed damage.",
-          "fixedDamage": 12,
-          "hpCost": 3,
-          "id": "spk_overload",
-          "name": "Core Overload",
-          "range": 6,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "arcane_bolt"
-        },
-        {
           "cooldown": 3,
-          "costType": "bonus",
-          "description": "Bonus Action: Raise a static field around yourself and gain +7 Temp Shield. Cost: cooldown 3 turns. Upgrade I: -1 cooldown. Upgrade II: -1 cooldown.",
-          "effect": {
-            "shieldFlat": 7,
-            "type": "grant_shield"
+          "onHitCondition": {
+            "duration": 1,
+            "id": "blinded"
           },
-          "fixedDamage": 0,
+          "vfxStyle": "aoe_void",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "conditionDuration",
+              "delta": 1,
+              "effect": "Blinded duration +1",
+              "conditionId": "blinded"
+            }
+          ]
+        },
+        {
           "id": "spk_static_field",
           "name": "Static Field",
-          "targetType": "self",
+          "description": "Bonus Action: Create a 1-hex field at a hex within 5 hexes for 2 turns: enemies entering it take 5 damage and gain 1 Overload stack. Cost: cooldown 3 turns. Upgrade I: field lasts +1 turn. Upgrade II: +2 damage.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "cooldown": 3,
+          "range": 5,
+          "targetType": "any_hex",
+          "aoeType": "single",
+          "damageType": "lightning",
+          "createZone": {
+            "duration": 2,
+            "fixedDamage": 5,
+            "onEnterOnly": true,
+            "overloadStacks": 1,
+            "type": "static_field"
+          },
+          "vfxStyle": "buff_gold",
           "upgrades": [
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 1
+              "tier": 1,
+              "field": "zoneDuration",
+              "delta": 1,
+              "effect": "field lasts +1 turn"
             },
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
+              "tier": 2,
+              "field": "zoneDamage",
+              "delta": 2,
+              "effect": "+2 damage"
             }
-          ],
-          "vfxStyle": "buff_gold"
+          ]
         },
         {
-          "aoeRadius": 1,
-          "aoeType": "burst",
-          "chargesPerArena": 1,
+          "id": "spk_overload",
+          "name": "Overload",
+          "description": "Action: Discharge your core at an enemy within 6 hexes. It always hits for 12 damage. Discharges all Overload stacks on the target for +2 damage per stack. Cost: 1 charge per arena. Upgrade I: +2 damage. Upgrade II: +1 damage per discharged stack.",
+          "fixedDamage": 12,
           "costType": "action",
           "damageType": "lightning",
-          "description": "Action: Call a storm burst down on a hex within 6 hexes. It always hits for 10 lightning damage to every enemy in a 1-hex burst. Cost: 1 charge per arena. Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 10,
+          "range": 6,
+          "targetType": "enemy",
+          "chargesPerArena": 1,
+          "dischargeOverload": true,
+          "dischargePerStack": 2,
+          "vfxStyle": "arcane_bolt",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "dischargePerStack",
+              "delta": 1,
+              "effect": "+1 damage per discharged stack"
+            }
+          ]
+        },
+        {
           "id": "spk_storm_burst",
           "name": "Storm Burst",
-          "range": 6,
-          "targetType": "any_hex",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 fixed damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "aoe_void"
-        },
-        {
+          "description": "Action: Call a storm burst down on a hex within 6 hexes. It always hits for 6 damage to every enemy in a 1-hex burst and applies 1 Overload stack to each. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: burst +1 hex.",
+          "fixedDamage": 6,
           "costType": "action",
           "damageType": "lightning",
-          "description": "Action: Siphon energy from an enemy within 5 hexes. It always hits for 6 lightning damage. Cost: only usable against an enemy suffering a Debuff (Prone, Bleeding, Sundered, Slowed, Weakened or similar). Upgrade I: +2 fixed damage. Upgrade II: +1 range.",
-          "fixedDamage": 6,
-          "id": "spk_siphon",
-          "name": "Energy Siphon",
-          "range": 5,
-          "requiresTargetDebuffed": true,
-          "targetType": "enemy",
+          "range": 6,
+          "targetType": "any_hex",
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "cooldown": 3,
+          "overloadStacks": 1,
+          "vfxStyle": "aoe_void",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 fixed damage",
+              "tier": 1,
               "field": "fixedDamage",
-              "tier": 1
+              "delta": 2,
+              "effect": "+2 damage"
             },
             {
+              "tier": 2,
+              "field": "aoeRadius",
               "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
+              "effect": "burst +1 hex"
             }
-          ],
-          "vfxStyle": "arcane_bolt"
+          ]
+        },
+        {
+          "id": "spk_siphon",
+          "name": "Siphon",
+          "description": "Action: Siphon energy from an enemy within 5 hexes. It always hits for 6 damage; you gain Temp Shield equal to the damage dealt. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "fixedDamage": 6,
+          "costType": "action",
+          "damageType": "lightning",
+          "range": 5,
+          "targetType": "enemy",
+          "cooldown": 2,
+          "shieldOnDamageDealt": true,
+          "vfxStyle": "arcane_bolt",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "cooldown",
+              "delta": -1,
+              "effect": "-1 cooldown"
+            }
+          ]
+        },
+        {
+          "id": "spk_blinding_flash",
+          "name": "Blinding Flash",
+          "description": "Action: Flash a blinding arc at a hex within 5 hexes. It always hits for 4 damage to every enemy in a 1-hex burst and applies Blinded for 1 turn (deals -2 damage, cannot use reactions). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Blinded duration +1.",
+          "fixedDamage": 4,
+          "costType": "action",
+          "damageType": "lightning",
+          "range": 5,
+          "targetType": "any_hex",
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "cooldown": 2,
+          "onHitCondition": {
+            "duration": 1,
+            "id": "blinded"
+          },
+          "vfxStyle": "arcane_bolt",
+          "upgrades": [
+            {
+              "tier": 1,
+              "field": "fixedDamage",
+              "delta": 2,
+              "effect": "+2 damage"
+            },
+            {
+              "tier": 2,
+              "field": "conditionDuration",
+              "delta": 1,
+              "effect": "Blinded duration +1",
+              "conditionId": "blinded"
+            }
+          ]
         }
       ],
       "baseHp": 19,
       "basicAttack": {
         "damageType": "lightning",
-        "description": "Action: Discharge an arc of lightning at an enemy within 6 hexes. It always hits for 5 lightning damage. No cost.",
+        "description": "Action: Discharge an arc at an enemy within 6 hexes. It always hits for 5 damage. No cost.",
         "fixedDamage": 5,
         "name": "Arc Discharge",
         "range": 6,
@@ -1731,7 +1869,7 @@ window.TacticsEmbeddedDataBG3 = {
       },
       "color": "#c084fc",
       "condImmunities": [
-        "poisoned"
+        "slowed"
       ],
       "damageReduction": 0,
       "factionId": "order",
@@ -1739,32 +1877,27 @@ window.TacticsEmbeddedDataBG3 = {
       "id": "sparkbearer",
       "initiative": 3,
       "mechanic": {
-        "description": "At the start of each of your turns choose a polarity — Attract: enemies within 3 hexes are pulled 1 hex toward you; Repel: enemies that end their movement adjacent to you are pushed 1 hex away.",
-        "hook": "on_turn_start_choice",
-        "id": "sparkbearer_magnetic_polarity",
-        "name": "Magnetic Polarity"
+        "description": "Skill-bar toggle (Bonus Action to toggle on or off). While in Siege Mode you cannot move, but your attacks deal +2 damage and gain +1 range.",
+        "hook": "skill_bar",
+        "id": "siege_mode",
+        "name": "Siege Mode"
       },
       "movement": 5,
       "name": "Forged Sparkbearer",
       "passives": [
         {
-          "description": "Your damaging abilities deal +1 damage.",
+          "description": "At the start of each of your turns, attune to Fire or Lightning, alternating each turn (Fire first). Fire attunement: your fire abilities deal +2 damage. Lightning attunement: your lightning abilities apply +1 extra Overload stack.",
           "effect": {
-            "type": "bonus_damage_flat",
-            "value": 1
+            "type": "elemental_cycle"
           },
-          "name": "Core Resonance"
+          "name": "Elemental Cycle"
         },
         {
-          "description": "Reduces ranged weapon damage taken by 1.",
+          "description": "You are immune to Slowed.",
           "effect": {
-            "damageKinds": [
-              "ranged"
-            ],
-            "type": "damage_reduction",
-            "value": 1
+            "type": "cond_immunity_note"
           },
-          "name": "Faraday Plating"
+          "name": "Grounded"
         }
       ],
       "portrait": "assets/portraits/hero_sparkbearer.jpg",
@@ -1772,20 +1905,32 @@ window.TacticsEmbeddedDataBG3 = {
       "reactions": [
         {
           "cooldown": 2,
-          "counterWeaponStrike": true,
-          "description": "Reaction: When an adjacent enemy damages you, your core discharges back with a fixed-damage counter-attack. Cost: cooldown 2 turns.",
+          "description": "Reaction: When an adjacent enemy damages you, your core discharges: 5 damage and +1 Overload stack on the attacker. Cost: cooldown 2 turns.",
+          "fixedDamage": 5,
           "id": "react_spk_arc_rebuke",
           "name": "Arc Rebuke",
+          "overloadStacksToAttacker": 1,
           "trigger": "on_damaged_melee"
         }
       ],
-      "resistTypes": [
-        "lightning",
-        "fire"
-      ],
       "standee": "assets/standees/hero_sparkbearer.png",
       "starterAbility": "spk_chain_lightning",
-      "tagline": "Long-range lightning and fire from the hidden powers of the core — a sorcerer built of metal."
+      "tagline": "Heavy artillery — long-range lightning and fire from the hidden powers of the core.",
+      "skillBarAbilities": [
+        {
+          "id": "skill_siege_mode",
+          "name": "Siege Mode",
+          "description": "Bonus Action: Toggle Siege Mode on or off. While sieged you cannot move, but your attacks deal +2 damage and gain +1 range.",
+          "fixedDamage": 0,
+          "costType": "bonus",
+          "targetType": "self",
+          "effect": {
+            "type": "siege_mode_toggle"
+          },
+          "vfxStyle": "buff_gold",
+          "upgrades": []
+        }
+      ]
     }
   ],
   "factions": [
@@ -6941,8 +7086,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Natural Beasts"
       },
-      "fixedDamage": 4,
-      "hpPerLevel": 3,
+      "fixedDamage": 3,
+      "hpPerLevel": 2,
       "id": "briar_warg",
       "maxArena": 10,
       "minArena": 1,
@@ -6961,9 +7106,7 @@ window.TacticsEmbeddedDataBG3 = {
           "trigger": "on_damaged"
         }
       ],
-      "resistTypes": [
-        "cold"
-      ],
+      "resistTypes": [],
       "role": "skirmisher",
       "speed": 6,
       "standee": "assets/standees/bg_warg.png",
@@ -7015,8 +7158,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Natural Beasts"
       },
-      "fixedDamage": 4,
-      "hpPerLevel": 3,
+      "fixedDamage": 3,
+      "hpPerLevel": 2,
       "id": "cavern_spider",
       "ignoreDifficultTerrain": true,
       "maxArena": 9,
@@ -7027,9 +7170,7 @@ window.TacticsEmbeddedDataBG3 = {
       "powerBonus": 1,
       "range": 1,
       "reactions": [],
-      "resistTypes": [
-        "poison"
-      ],
+      "resistTypes": [],
       "role": "skirmisher",
       "speed": 6,
       "standee": "assets/standees/bg_aranha_caverna.png",
@@ -7083,15 +7224,15 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Undead"
       },
-      "fixedDamage": 4,
-      "hpPerLevel": 3,
+      "fixedDamage": 3,
+      "hpPerLevel": 2,
       "id": "ghoul_scavenger",
       "maxArena": 10,
       "minArena": 1,
       "name": "Feral Ghoul Scavenger",
       "passives": [
         {
-          "description": "Heals +2 HP whenever it hits a Bleeding target, and resists 50% Shadow and Poison damage.",
+          "description": "Heals +2 HP whenever it hits a Bleeding target.",
           "effect": {
             "conditions": [
               "bleeding"
@@ -7115,10 +7256,7 @@ window.TacticsEmbeddedDataBG3 = {
           "trigger": "on_damaged"
         }
       ],
-      "resistTypes": [
-        "shadow",
-        "poison"
-      ],
+      "resistTypes": [],
       "role": "minion",
       "speed": 6,
       "standee": "assets/standees/en_ghoul_scavenger.png",
@@ -7168,8 +7306,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Order Bandits"
       },
-      "fixedDamage": 4,
-      "hpPerLevel": 3,
+      "fixedDamage": 3,
+      "hpPerLevel": 2,
       "id": "order_fusilier",
       "maxArena": 10,
       "minArena": 1,
@@ -7239,8 +7377,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Ascended Extremists"
       },
-      "fixedDamage": 4,
-      "hpPerLevel": 3,
+      "fixedDamage": 3,
+      "hpPerLevel": 2,
       "id": "sylvan_ambusher",
       "ignoreDifficultTerrain": true,
       "maxArena": 10,
@@ -7264,9 +7402,7 @@ window.TacticsEmbeddedDataBG3 = {
       "range": 7,
       "ranged": true,
       "reactions": [],
-      "resistTypes": [
-        "poison"
-      ],
+      "resistTypes": [],
       "role": "ranged",
       "speed": 5,
       "standee": "assets/standees/bg_harad_archer.png",
@@ -7319,8 +7455,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Wild Impure"
       },
-      "fixedDamage": 4,
-      "hpPerLevel": 3,
+      "fixedDamage": 3,
+      "hpPerLevel": 2,
       "id": "blight_shaman",
       "maxArena": 10,
       "minArena": 2,
@@ -7331,10 +7467,7 @@ window.TacticsEmbeddedDataBG3 = {
       "range": 6,
       "ranged": true,
       "reactions": [],
-      "resistTypes": [
-        "shadow",
-        "acid"
-      ],
+      "resistTypes": [],
       "role": "caster",
       "speed": 5,
       "standee": "assets/standees/bg_healer.png",
@@ -7383,8 +7516,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Unnatural Beasts"
       },
-      "fixedDamage": 6,
-      "hpPerLevel": 4,
+      "fixedDamage": 5,
+      "hpPerLevel": 3,
       "id": "crater_brute",
       "knockbackImmune": true,
       "maxArena": 10,
@@ -7404,9 +7537,7 @@ window.TacticsEmbeddedDataBG3 = {
           "trigger": "on_damaged_melee"
         }
       ],
-      "resistTypes": [
-        "arcane"
-      ],
+      "resistTypes": [],
       "role": "brute",
       "speed": 5,
       "standee": "assets/standees/en_crater_brute.png",
@@ -7458,8 +7589,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Wild Impure"
       },
-      "fixedDamage": 4,
-      "hpPerLevel": 4,
+      "fixedDamage": 3,
+      "hpPerLevel": 3,
       "id": "orckin_reaver",
       "maxArena": 10,
       "minArena": 2,
@@ -7533,8 +7664,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Undead"
       },
-      "fixedDamage": 4,
-      "hpPerLevel": 3,
+      "fixedDamage": 3,
+      "hpPerLevel": 2,
       "id": "pale_revenant",
       "maxArena": 10,
       "minArena": 2,
@@ -7565,11 +7696,7 @@ window.TacticsEmbeddedDataBG3 = {
           "trigger": "on_damaged"
         }
       ],
-      "resistTypes": [
-        "shadow",
-        "poison",
-        "cold"
-      ],
+      "resistTypes": [],
       "role": "caster",
       "speed": 5,
       "standee": "assets/standees/espectro_silvestre.png",
@@ -7621,8 +7748,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Ascended Extremists"
       },
-      "fixedDamage": 4,
-      "hpPerLevel": 4,
+      "fixedDamage": 3,
+      "hpPerLevel": 3,
       "id": "ascended_zealot",
       "maxArena": 10,
       "minArena": 3,
@@ -7641,9 +7768,7 @@ window.TacticsEmbeddedDataBG3 = {
           "trigger": "on_damaged"
         }
       ],
-      "resistTypes": [
-        "radiant"
-      ],
+      "resistTypes": [],
       "role": "elite",
       "speed": 5,
       "standee": "assets/standees/en_ascended_zealot.png",
@@ -7707,8 +7832,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Order Bandits"
       },
-      "fixedDamage": 5,
-      "hpPerLevel": 5,
+      "fixedDamage": 4,
+      "hpPerLevel": 4,
       "id": "miniboss_inquisitor",
       "isMiniBoss": true,
       "knockbackImmune": true,
@@ -7729,10 +7854,7 @@ window.TacticsEmbeddedDataBG3 = {
           "trigger": "on_damaged_melee"
         }
       ],
-      "resistTypes": [
-        "fire",
-        "shadow"
-      ],
+      "resistTypes": [],
       "role": "miniboss",
       "speed": 5,
       "standee": "assets/standees/bg_miniboss_castelao.png",
@@ -7820,8 +7942,8 @@ window.TacticsEmbeddedDataBG3 = {
         },
         "name": "Unnatural Beasts"
       },
-      "fixedDamage": 6,
-      "hpPerLevel": 5,
+      "fixedDamage": 5,
+      "hpPerLevel": 4,
       "id": "boss_fallen_star",
       "isBoss": true,
       "knockbackImmune": true,
@@ -7842,11 +7964,7 @@ window.TacticsEmbeddedDataBG3 = {
           "trigger": "on_damaged"
         }
       ],
-      "resistTypes": [
-        "arcane",
-        "shadow",
-        "radiant"
-      ],
+      "resistTypes": [],
       "role": "boss",
       "speed": 6,
       "standee": "assets/standees/en_boss_fallen_star.png",

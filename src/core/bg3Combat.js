@@ -87,8 +87,8 @@
     clockwork_turret: {
       name: 'Clockwork Repeating Turret', icon: '⚙️', portrait: 'assets/portraits/summon_turret.jpg',
       standee: 'assets/standees/summon_turret.png', color: '#38bdf8',
-      baseHp: 18, hpPerLevel: 4, speed: 0, sightRange: 10, range: 6,
-      fixedDamage: 5, vfxStyle: 'projectile', reactions: [],
+      baseHp: 18, hpPerLevel: 4, speed: 0, sightRange: 10, range: 5,
+      fixedDamage: 6, vfxStyle: 'projectile', reactions: [],
       abilities: [
         { id: 'bg_summon_turret_shot', name: 'Repeating Shot (●)', costType: 'action',
           fixedDamage: 8, vfxStyle: 'projectile',
@@ -154,7 +154,8 @@
       icon: '🔻',
       isDebuff: true,
       color: '#eab308',
-      describe: () => `Knocked to the ground: standing up costs half your Movement.`
+      owner: 'Warrior',
+      describe: () => `Knocked to the ground: standing up costs half your Movement, and deals -2 damage while prone.`
     },
     paralyzed: {
       name: 'Paralyzed',
@@ -168,14 +169,16 @@
       icon: '✨',
       isDebuff: true,
       color: '#fde047',
+      owner: 'Guardian',
       describe: c => `Revealed in the Fog — takes +2 damage from every attack (${c.duration} turn${c.duration === 1 ? '' : 's'})!`
     },
     blinded: {
-      name: 'Blinded in Darkness',
+      name: 'Blinded (-2 Damage, No Reactions)',
       icon: '🌑',
       isDebuff: true,
       color: '#64748b',
-      describe: () => `Blind: loses Reactions and cannot make Opportunity Attacks!`
+      owner: 'Sparkbearer',
+      describe: c => `Blinded (${c.duration} turn${c.duration === 1 ? '' : 's'}): deals -2 damage and cannot use Reactions!`
     },
     stealth: {
       name: 'Hidden in Shadows',
@@ -210,6 +213,7 @@
       icon: '\u2728',
       isDebuff: true,
       color: '#fde047',
+      owner: 'Artificer',
       describe: c => `Exposed (${c.duration} turn${c.duration === 1 ? '' : 's'}): takes +2 damage from every attack!`
     },
     slowed: {
@@ -217,7 +221,8 @@
       icon: '🐌',
       isDebuff: true,
       color: '#38bdf8',
-      describe: c => `Slowed (${c.duration} turn${c.duration === 1 ? '' : 's'}): -1 hex of Movement!`
+      owner: 'Artificer',
+      describe: c => `Slowed (${c.duration} turn${c.duration === 1 ? '' : 's'}): -2 hexes of Movement!`
     },
     hex_curse: {
       name: 'Hex Curse',
@@ -238,21 +243,24 @@
       icon: '🩸',
       isDebuff: true,
       color: '#ef4444',
+      owner: 'Warrior',
       describe: c => `Loses 3 HP to bleeding at the start of their turn (${c.duration} turn${c.duration === 1 ? '' : 's'}).`
     },
     poisoned: {
-      name: 'Poisoned',
+      name: 'Poisoned (-2 Damage)',
       icon: '🐍',
       isDebuff: true,
       color: '#22c55e',
-      describe: c => `Intoxicated (${c.duration} turn${c.duration === 1 ? '' : 's'}): loses 2 HP to poison at the start of the turn!`
+      owner: 'Alchemist',
+      describe: c => `Intoxicated (${c.duration} turn${c.duration === 1 ? '' : 's'}): loses 2 HP to poison at the start of the turn and deals -2 damage!`
     },
     ensnared: {
       name: 'Ensnared',
       icon: '⚙️',
       isDebuff: true,
       color: '#f97316',
-      describe: c => `Held by jaw/snare (${c.duration} turn${c.duration === 1 ? '' : 's'}): movement halved!`
+      owner: 'Demolisher',
+      describe: c => `Held by jaw/snare (${c.duration} turn${c.duration === 1 ? '' : 's'}): cannot move (can still attack)!`
     },
     hamstrung: {
       name: 'Hamstrung',
@@ -361,11 +369,100 @@
       describe: c => `Marked (${c.duration} turn${c.duration === 1 ? '' : 's'}): the next hit against this unit detonates the mark for +4 bonus damage, then the mark is gone!`
     },
     overloaded: {
-      name: 'Overloaded (Action locked)',
+      name: 'Overloaded',
       icon: '⚡',
       isDebuff: true,
       color: '#eab308',
-      describe: () => `Overloaded: cannot use an Action (●) on the next turn (movement and Bonus Action still work)!`
+      owner: 'Sparkbearer',
+      describe: c => `Overloaded (${c.stacks || 1} stack${(c.stacks || 1) === 1 ? '' : 's'}, max 3): takes +1 damage from lightning per stack. At 3 stacks it discharges for 6 damage and the stacks clear!`
+    },
+    burning: {
+      name: 'Burning',
+      icon: '🔥',
+      isDebuff: true,
+      color: '#f97316',
+      owner: 'Demolisher',
+      describe: c => `Burning (${c.duration} turn${c.duration === 1 ? '' : 's'}): loses 3 HP at the start of their turn!`
+    },
+    taunted: {
+      name: 'Taunted',
+      icon: '😤',
+      isDebuff: true,
+      color: '#facc15',
+      owner: 'Guardian',
+      describe: c => `Taunted (${c.duration} turn${c.duration === 1 ? '' : 's'}): must attack the Guardian if able!`
+    },
+    corroded: {
+      name: 'Corroded (+2 Physical Damage Taken)',
+      icon: '🧪',
+      isDebuff: true,
+      color: '#22c55e',
+      owner: 'Alchemist',
+      describe: c => `Corroded (${c.duration} turn${c.duration === 1 ? '' : 's'}): takes +2 damage from physical attacks!`
+    },
+    demolished: {
+      name: 'Demolished',
+      icon: '🔨',
+      isDebuff: true,
+      color: '#f97316',
+      owner: 'Demolisher',
+      describe: c => `Demolished (${c.stacks || 1} stack${(c.stacks || 1) === 1 ? '' : 's'}, max 3): takes +1 damage from attacks per stack. All stacks clear at the start of its next turn!`
+    },
+    asleep: {
+      name: 'Asleep',
+      icon: '😴',
+      isDebuff: true,
+      color: '#818cf8',
+      owner: 'Alchemist',
+      describe: () => `Asleep: skips its next turn. Wakes up if it takes damage!`
+    },
+    overclocked: {
+      name: 'Overclocked (+1 Bonus Action, +4 Damage)',
+      icon: '🔥',
+      isDebuff: false,
+      color: '#fb923c',
+      owner: 'Warrior',
+      describe: () => `Overclocked: +1 Bonus Action and +4 damage on all attacks until end of turn. Then you gain Overheated!`
+    },
+    overheated: {
+      name: 'Overheated',
+      icon: '🌡️',
+      isDebuff: true,
+      color: '#ef4444',
+      owner: 'Warrior',
+      describe: c => `Overheated (${c.duration} turn${c.duration === 1 ? '' : 's'}): cannot use Overclock. Slowed during the first turn of Overheated!`
+    },
+    reaction_denied: {
+      name: 'Reaction Denied',
+      icon: '🚫',
+      isDebuff: true,
+      color: '#94a3b8',
+      owner: 'Artificer',
+      describe: c => `Cannot use reactions (${c.duration} turn${c.duration === 1 ? '' : 's'})!`
+    },
+    adrenal: {
+      name: 'Adrenal Surge (+2 Damage, +2 Movement)',
+      icon: '💉',
+      isDebuff: false,
+      color: '#4ade80',
+      owner: 'Alchemist',
+      describe: () => `Adrenal Surge: +2 damage and +2 movement until your next turn!`
+    },
+    swiftness: {
+      name: 'Swiftness (+2 Movement)',
+      icon: '💨',
+      isDebuff: false,
+      color: '#38bdf8',
+      owner: 'Alchemist',
+      describe: () => `Swiftness: +2 movement until the end of the arena!`
+    },
+    bulwark_stance: {
+      name: 'Bulwark Stance (DR 2, Immovable)',
+      icon: '🛡️',
+      isDebuff: false,
+      color: '#94a3b8',
+      owner: 'Warrior',
+      describe: () => `Bulwark Stance: DR 2 and cannot be moved until your next turn!`
     },
     adapted: {
       name: 'Adapted (resistance swapped)',
@@ -394,7 +491,10 @@
     hunger_hadar: { name: 'Smoke Bomb', icon: '💨', color: 'rgba(71, 85, 105, 0.56)', stroke: '#cbd5e1', blinds: true },
     darkness: { name: 'Black Lotus Smoke', icon: '🌑', color: 'rgba(15, 23, 42, 0.68)', stroke: '#94a3b8', blinds: true },
     spikes: { name: 'Iron Caltrops', icon: '⚙️', color: 'rgba(120, 113, 108, 0.42)', stroke: '#d6d3d1', difficult: true },
-    starfall: { name: 'Starfall Zone', icon: '✨', color: 'rgba(253, 224, 71, 0.30)', stroke: '#fde047' }
+    starfall: { name: 'Starfall Zone', icon: '✨', color: 'rgba(253, 224, 71, 0.30)', stroke: '#fde047' },
+    smoke_screen: { name: 'Smoke Screen', icon: '💨', color: 'rgba(148, 163, 184, 0.42)', stroke: '#cbd5e1' },
+    static_field: { name: 'Static Field', icon: '⚡', color: 'rgba(192, 132, 252, 0.34)', stroke: '#c084fc' },
+    powder_keg: { name: 'Powder Keg', icon: '🧨', color: 'rgba(249, 115, 22, 0.42)', stroke: '#f97316' }
   };
 
   const ARMOR_RANK = { light: 1, medium: 2, heavy: 3 };
@@ -512,9 +612,74 @@
     for (let t = 1; t <= (tier || 0); t++) {
       const up = ups.find(u => u.tier === t);
       if (!up) continue;
-      if (up.field === 'fixedDamage') copy.fixedDamage = (copy.fixedDamage || 0) + (up.delta || 0);
-      else if (up.field === 'cooldown') copy.cooldown = Math.max(0, (copy.cooldown || 0) + (up.delta || 0));
-      else if (up.field === 'range') copy.range = (copy.range || 0) + (up.delta || 0);
+      const bumpCond = (cond, delta) => {
+        if (!cond) return;
+        if (!up.conditionId || cond.id === up.conditionId) cond.duration = (cond.duration || 1) + delta;
+      };
+      switch (up.field) {
+        case 'fixedDamage': copy.fixedDamage = (copy.fixedDamage || 0) + (up.delta || 0); break;
+        case 'cooldown': copy.cooldown = Math.max(0, (copy.cooldown || 0) + (up.delta || 0)); break;
+        case 'range': copy.range = (copy.range || 0) + (up.delta || 0); break;
+        case 'aoeRadius': copy.aoeRadius = (copy.aoeRadius || 0) + (up.delta || 0); break;
+        case 'chainCount': copy.chainCount = (copy.chainCount || 1) + (up.delta || 0); break;
+        case 'chargesPerArena': copy.chargesPerArena = (copy.chargesPerArena || 0) + (up.delta || 0); break;
+        case 'pullTarget': copy.pullTarget = (copy.pullTarget || 0) + (up.delta || 0); break;
+        case 'pushTarget': copy.pushTarget = (copy.pushTarget || 0) + (up.delta || 0); break;
+        case 'dischargePerStack': copy.dischargePerStack = (copy.dischargePerStack || 2) + (up.delta || 0); break;
+        case 'grantSelfTempHp': copy.grantSelfTempHp = (copy.grantSelfTempHp || 0) + (up.delta || 0); break;
+        case 'conditionDuration':
+          for (const k of ['onHitCondition', 'applyCondition', 'secondaryOnHitCondition', 'secondaryApplyCondition', 'overclockedApplyCondition']) {
+            if (copy[k]) copy[k] = { ...copy[k] };
+          }
+          bumpCond(copy.onHitCondition, up.delta || 0);
+          bumpCond(copy.applyCondition, up.delta || 0);
+          bumpCond(copy.secondaryOnHitCondition, up.delta || 0);
+          bumpCond(copy.secondaryApplyCondition, up.delta || 0);
+          bumpCond(copy.overclockedApplyCondition, up.delta || 0);
+          break;
+        case 'shieldFlat':
+          if (copy.effect?.shieldFlat !== undefined) copy.effect = { ...copy.effect, shieldFlat: copy.effect.shieldFlat + (up.delta || 0) };
+          else copy.grantSelfTempHp = (copy.grantSelfTempHp || 0) + (up.delta || 0);
+          break;
+        case 'healFlat':
+          if (copy.effect?.healFlat !== undefined) copy.effect = { ...copy.effect, healFlat: copy.effect.healFlat + (up.delta || 0) };
+          break;
+        case 'effectRadius':
+          if (copy.effect) copy.effect = { ...copy.effect, radius: (copy.effect.radius || 0) + (up.delta || 0) };
+          break;
+        case 'setEffectHealFlat':
+          if (copy.effect) copy.effect = { ...copy.effect, healFlat: up.value };
+          break;
+        case 'zoneDuration':
+          if (copy.createZone) copy.createZone = { ...copy.createZone, duration: (copy.createZone.duration || 0) + (up.delta || 0) };
+          break;
+        case 'zoneDamage':
+          if (copy.createZone) copy.createZone = { ...copy.createZone, fixedDamage: (copy.createZone.fixedDamage || 0) + (up.delta || 0) };
+          break;
+        case 'bonusDamageVsConditionValue':
+          if (copy.bonusDamageVsCondition) copy.bonusDamageVsCondition = { ...copy.bonusDamageVsCondition, value: (copy.bonusDamageVsCondition.value || 0) + (up.delta || 0) };
+          break;
+        case 'buffDamageBonus':
+          if (copy.applyBuff) copy.applyBuff = { ...copy.applyBuff, damageBonus: (copy.applyBuff.damageBonus || 0) + (up.delta || 0) };
+          break;
+        case 'buffPotency':
+          if (copy.applyBuff) copy.applyBuff = { ...copy.applyBuff, potency: (copy.applyBuff.potency || 0) + (up.delta || 0) };
+          break;
+        case 'buffDuration':
+          if (copy.applyBuff) copy.applyBuff = { ...copy.applyBuff, duration: (copy.applyBuff.duration || 0) + (up.delta || 0) };
+          break;
+        case 'woundedThreshold':
+          copy.requiresSelfWounded = up.value;
+          if (copy.bonusDamageWhenWounded) copy.bonusDamageWhenWounded = { ...copy.bonusDamageWhenWounded, threshold: up.value };
+          break;
+        case 'setOnHitCondition': copy.onHitCondition = up.value ? { ...up.value } : copy.onHitCondition; break;
+        case 'setSecondaryApplyCondition': copy.secondaryApplyCondition = up.value ? { ...up.value } : copy.secondaryApplyCondition; break;
+        // ALT: turret upgrades are applied at summon time (instantiateSummonUnit).
+        case 'turretDamage':
+        case 'turretRange':
+          break;
+        default: break; // unknown upgrade field — ignore, never crash
+      }
     }
     copy.tier = tier || 0;
     return copy;
@@ -559,7 +724,10 @@
       description: ba.description || `Action: ${ba.name} — always hits for ${ba.fixedDamage} ${ba.damageType || ''} damage. No cost.`
     };
     const actions = [basicAttackAction];
-    const allAbilities = [...actions, ...learnedAbilities];
+    // ALT redesign: skill-bar mechanic abilities (Overclock Core, Master
+    // Brewer, Siege Mode) — always on the bar, never in the level-up pool.
+    const skillBarAbilities = (hero.skillBarAbilities || []).map(a => ({ ...a, isSkillBar: true, sourceLabel: hero.name }));
+    const allAbilities = [...actions, ...learnedAbilities, ...skillBarAbilities];
 
     const maxHp = Math.max(8, (hero.baseHp || 14) + (hero.hpPerLevel || 3) * (level - 1));
     const reactions = [
@@ -764,21 +932,32 @@
     const tpl = SUMMON_TEMPLATES[summonId] || SUMMON_TEMPLATES.lobo_sombrio;
     const lvl = caster.level || 1;
     const maxHp = tpl.baseHp + tpl.hpPerLevel * (lvl - 1);
-    const isRanged = (tpl.range || 1) > 1;
+    // ALT redesign: the Clockwork Turret scales with the Artificer's level
+    // (damage +1 per 3 levels, the same step enemies use) and with the
+    // Deploy Turret upgrades (+2 damage at tier 1, +1 range at tier 2).
+    let turretDamageBonus = 0;
+    let turretRangeBonus = 0;
+    if (summonId === 'clockwork_turret') {
+      turretDamageBonus = Math.floor((lvl - 1) / 3);
+      const deployTier = (caster.abilityTiers || {})['art_deploy_turret'] || 0;
+      if (deployTier >= 1) turretDamageBonus += 2;
+      if (deployTier >= 2) turretRangeBonus += 1;
+    }
+    const isRanged = ((tpl.range || 1) + turretRangeBonus) > 1;
     const basic = {
       id: 'basic_attack',
       name: `Attack: ${tpl.name}`,
       isBasicAttack: true,
       costType: 'action',
-      range: tpl.range || 1,
+      range: (tpl.range || 1) + turretRangeBonus,
       targetType: 'enemy',
       aoeType: 'single',
-      fixedDamage: tpl.fixedDamage,
+      fixedDamage: tpl.fixedDamage + turretDamageBonus,
       damageType: 'piercing',
       vfxStyle: tpl.vfxStyle || 'slash',
-      description: `Action (●): ${tpl.name} attacks — always hits for ${tpl.fixedDamage} damage.`
+      description: `Action (●): ${tpl.name} attacks — always hits for ${tpl.fixedDamage + turretDamageBonus} damage.`
     };
-    const abilities = [basic, ...(tpl.abilities || []).map(x => ({ ...x }))];
+    const abilities = [basic, ...(tpl.abilities || []).map(x => ({ ...x, fixedDamage: x.fixedDamage !== undefined ? x.fixedDamage + turretDamageBonus : x.fixedDamage }))];
     const reactions = [
       buildOpportunityReactionDef(isRanged),
       ...(tpl.reactions || []).map(r => ({ ...r, isReaction: true }))
@@ -830,9 +1009,9 @@
       reactionMaxPerRound: 1,
       reactionUsedThisRound: false,
       disabledReactions: [],
-      weapon: { name: tpl.name, ranged: isRanged, range: tpl.range || 1 },
-      weaponRange: tpl.range || 1,
-      fixedDamage: tpl.fixedDamage,
+      weapon: { name: tpl.name, ranged: isRanged, range: (tpl.range || 1) + turretRangeBonus },
+      weaponRange: (tpl.range || 1) + turretRangeBonus,
+      fixedDamage: tpl.fixedDamage + turretDamageBonus,
       condImmunities: [],
       resistTypes: [],
       walkedThisTurn: 0,
@@ -1058,7 +1237,7 @@
   function canMakeOpportunityAttack(unit) {
     if (!unit || unit.knockedOut || unit.dead || !unit.reactionAvailable) return false;
     if ((unit.reactionChargesThisRound ?? 1) <= 0) return false;
-    if (getCondition(unit, 'paralyzed') || getCondition(unit, 'blinded')) return false;
+    if (getCondition(unit, 'paralyzed') || getCondition(unit, 'blinded') || getCondition(unit, 'reaction_denied')) return false;
     if (unit.disabledReactions?.includes('react_opportunity')) return false;
     const isRangedWpn = !!unit.weapon?.ranged;
     return !isRangedWpn;
@@ -1074,7 +1253,7 @@
 
   function isReactionUsableNow(unit, r, state) {
     if (!unit || unit.knockedOut || unit.dead || !unit.reactionAvailable) return false;
-    if (getCondition(unit, 'paralyzed') || getCondition(unit, 'blinded')) return false;
+    if (getCondition(unit, 'paralyzed') || getCondition(unit, 'blinded') || getCondition(unit, 'reaction_denied')) return false;
     if (state && doesZoneBlindHex(state, unit.q, unit.r) && (unit.sightRange || 10) < 12) return false;
     if (unit.disabledReactions?.includes(r.id)) return false;
     if (r.disabledByRangedWeapon) return false;
@@ -1122,10 +1301,56 @@
     if (existing) {
       existing.duration = Math.max(existing.duration, duration);
       if (condSpec.spellName) existing.spellName = condSpec.spellName;
+      // ALT redesign: stacking conditions (Demolished, Overloaded) keep a
+      // stack count (max 3); re-applying adds 1 stack.
+      if (condSpec.id === 'demolished' || condSpec.id === 'overloaded') {
+        existing.stacks = Math.min(3, (existing.stacks || 1) + (condSpec.stacks || 1));
+      }
+      if (condSpec.taunterUid) existing.taunterUid = condSpec.taunterUid;
     } else {
-      unit.conditions.push({ id: condSpec.id, potency, duration, spellName: condSpec.spellName || null });
+      const rec = { id: condSpec.id, potency, duration, spellName: condSpec.spellName || null };
+      if (condSpec.taunterUid) rec.taunterUid = condSpec.taunterUid;
+      if (condSpec.id === 'demolished' || condSpec.id === 'overloaded') rec.stacks = condSpec.stacks || 1;
+      if (condSpec.damageBonus !== undefined) rec.damageBonus = condSpec.damageBonus;
+      if (condSpec.moveBonus !== undefined) rec.moveBonus = condSpec.moveBonus;
+      unit.conditions.push(rec);
     }
     return CONDITION_META[condSpec.id] ? CONDITION_META[condSpec.id].name : condSpec.id;
+  }
+
+  // ALT redesign: Overloaded stacks (Sparkbearer). Each stack: +1 damage
+  // taken from lightning. At 3 stacks: discharges for 6 damage and clears.
+  function applyOverloadStack(state, target, n, attacker, vfxEvents) {
+    if (!target || target.dead || target.knockedOut || !n) return;
+    for (let i = 0; i < n; i++) {
+      if (target.dead || target.knockedOut) return;
+      addOrRefreshCondition(target, { id: 'overloaded', duration: 2, stacks: 1 });
+      const cur = getCondition(target, 'overloaded');
+      if (cur && (cur.stacks || 1) >= 3) {
+        target.conditions = target.conditions.filter(c => c.id !== 'overloaded');
+        const res = applyDamageToUnit(state, target, 6, { attacker, damageType: 'lightning', isReactionDmg: true, vfxEvents });
+        if (state) state.logs.push(`⚡ OVERLOAD DISCHARGE! ${target.name} took ${res.dealt} damage as its Overload stacks detonated!`);
+        if (vfxEvents) vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: `-${res.dealt} DISCHARGE!`, color: '#eab308' });
+        return;
+      }
+    }
+  }
+
+  // ALT redesign: Powder Keg detonation — damages every enemy in the keg's
+  // burst hexes, applies Burning, and removes the keg.
+  function detonatePowderKeg(state, zone, vfxEvents) {
+    if (!state?.concentrationZones) return;
+    state.concentrationZones = state.concentrationZones.filter(z => z.id !== zone.id);
+    const caster = state.units.find(u => u.uid === zone.casterUid);
+    for (const h of zone.hexes || []) {
+      const u = getUnitAt(state, h.q, h.r);
+      if (u && u.team !== zone.casterTeam && !u.dead && !u.knockedOut) {
+        const res = applyDamageToUnit(state, u, zone.fixedDamage || 8, { attacker: caster, damageType: 'fire', vfxEvents });
+        if (zone.applyCondition) addOrRefreshCondition(u, zone.applyCondition);
+        if (state) state.logs.push(`💥 Powder Keg! ${u.name} took ${res.dealt} damage and is Burning!`);
+        if (vfxEvents) vfxEvents.push({ type: 'hit', q: u.q, r: u.r, text: `-${res.dealt} KEG!`, color: '#f97316' });
+      }
+    }
   }
 
   // STRICT RULE: at most 1 Concentration Skill/Lore (🧠) active per character at a time!
@@ -1192,18 +1417,27 @@
 
   function getEffectiveSpeed(unit) {
     if (getCondition(unit, 'paralyzed')) return 0;
+    if (unit._siegeMode) return 0; // ALT redesign: Siege Mode — cannot move
     let spd = unit.baseSpeed;
     if (getCondition(unit, 'hasted')) spd += 2;
     if (getCondition(unit, 'raging')) spd += 1;
     if (getCondition(unit, 'hamstrung')) spd -= 1;
-    if (getCondition(unit, 'slowed')) spd -= 1;
-    if (getCondition(unit, 'ensnared')) spd = Math.max(1, Math.floor(spd * 0.5));
+    if (getCondition(unit, 'slowed')) spd -= 2; // ALT redesign: Slowed is -2 movement
+    const adrenal = getCondition(unit, 'adrenal');
+    if (adrenal) spd += adrenal.moveBonus || 2;
+    const swift = getCondition(unit, 'swiftness');
+    if (swift) spd += swift.moveBonus || 2;
+    if (getCondition(unit, 'ensnared')) return 0; // ALT redesign: Ensnared cannot move
     return Math.max(1, spd);
   }
 
   function getAbilityRange(unit, ability) {
-    if (ability.range !== undefined && ability.range !== null) return ability.range;
-    return unit.weaponRange || 1;
+    let r;
+    if (ability.range !== undefined && ability.range !== null) r = ability.range;
+    else r = unit.weaponRange || 1;
+    // ALT redesign: Siege Mode — attacks gain +1 range while sieged.
+    if (unit._siegeMode && (ability.fixedDamage !== undefined || ability.isBasicAttack)) r += 1;
+    return r;
   }
 
   function getEffectiveCooldown(unit, ability) {
@@ -1250,6 +1484,11 @@
       ability.effect?.type === 'werebeast_form' ||
       ability.effect?.type === 'woodfolk_camouflage' ||
       ability.effect?.type === 'forged_overcharge' ||
+      ability.effect?.type === 'overclock_core' ||
+      ability.effect?.type === 'siege_mode_toggle' ||
+      ability.effect?.type === 'master_brewer' ||
+      ability.effect?.type === 'iron_challenge' ||
+      ability.effect?.type === 'cleanse_allies' ||
       ability.effect?.type === 'second_wind' ||
       ability.effect?.type === 'teleport_and_hide' ||
       ability.effect?.type === 'leap_strike' ||
@@ -1269,8 +1508,17 @@
     const blessedFixed = getCondition(caster, 'blessed') ? 2 : 0;
     const hexFixed = optionalTarget && getCondition(optionalTarget, 'hex_curse') ? 4 : 0;
     const markFixed = optionalTarget && getCondition(optionalTarget, 'hunters_mark') ? 4 : 0;
-    const baseFixed = ability.fixedDamage !== undefined ? ability.fixedDamage : (caster.fixedDamage || 0);
-    const mod = passiveFlat + passiveFixed + overloadFixed + hawkeyeFixed + blessedFixed + hexFixed + markFixed - weakenedPenalty(caster);
+    let baseFixed = ability.fixedDamage !== undefined ? ability.fixedDamage : (caster.fixedDamage || 0);
+    // ALT redesign: while Overheated, an ability with an overheatedVariant
+    // uses the variant damage (Executioner Blow: 10 instead of 12).
+    if (getCondition(caster, 'overheated') && ability.overheatedVariant?.fixedDamage !== undefined) {
+      baseFixed = ability.overheatedVariant.fixedDamage;
+    }
+    // ALT redesign: while Overheated, overheatedBonus.bonusDamage applies
+    // (Core Vent: +4 damage while Overheated).
+    const overheatedBonusFixed = getCondition(caster, 'overheated') && ability.overheatedBonus?.bonusDamage
+      ? ability.overheatedBonus.bonusDamage : 0;
+    const mod = passiveFlat + passiveFixed + overloadFixed + hawkeyeFixed + blessedFixed + hexFixed + markFixed + overheatedBonusFixed - weakenedPenalty(caster);
     const total = Math.max(0, baseFixed + mod);
     const beams = ability.multiShot || 1;
     return {
@@ -1283,7 +1531,7 @@
       mod,
       total,
       damageType: ability.damageType || caster.damageType || 'piercing',
-      formula: formatFixedDamage(total, 0, ability.damageType || caster.damageType || 'piercing'),
+      formula: formatFixedDamage(total, 0), // ALT redesign: only the damage number is shown (no damage-type text)
       atkMod: null
     };
   }
@@ -1298,28 +1546,10 @@
     // so the knockout/death check below can fire.
     let amount = Number.isFinite(rawAmount) ? Math.max(1, Math.round(rawAmount)) : 1;
     if (!Number.isFinite(target.hp)) target.hp = 0;
-    const ignoreRes = false;
     const vfxEvents = options.vfxEvents || null;
 
-    if (options.damageType && !ignoreRes) {
-      const hasRes = (target.resistTypes && target.resistTypes.includes(options.damageType)) || (options.damageType === 'fire' && target.resistFire);
-      if (hasRes) {
-        amount = Math.max(1, Math.floor(amount * 0.5));
-      }
-      // v3 condition "adapted": resistance was swapped to the last damage type.
-      const adaptedCond = getCondition(target, 'adapted');
-      if (adaptedCond && adaptedCond.resistType === options.damageType) {
-        amount = Math.max(1, Math.floor(amount * 0.5));
-      }
-    }
-    // v3 Orckin Adaptive Hide: resist the next damage type this round
-    // (the first damage type that hits becomes the resisted type).
-    if (target._adaptiveHideArmed && target._adaptiveHideRound === (state?.round || 1) && options.damageType) {
-      if (!target._adaptiveHideResistedType) target._adaptiveHideResistedType = options.damageType;
-      if (target._adaptiveHideResistedType === options.damageType) {
-        amount = Math.max(1, Math.floor(amount * 0.5));
-      }
-    }
+    // ALT redesign: elemental damage resistance is GONE (heroes, enemies,
+    // Alchemical Adaptation, Adaptive Hide) — no damage type is halved.
     const isMagicalDmg = ['fire', 'radiant', 'lightning', 'cold', 'shadow', 'arcane', 'psychic', 'poison', 'bleeding', 'acid'].includes(options.damageType);
     if (!isMagicalDmg && getCondition(target, 'raging')) {
       amount = Math.max(1, Math.floor(amount * 0.5));
@@ -1329,9 +1559,31 @@
     if (getCondition(target, 'sundered') || getCondition(target, 'illuminated') || getCondition(target, 'exposed')) {
       amount += 2;
     }
+    // ALT redesign: Corroded — +2 damage from physical attacks.
+    if (getCondition(target, 'corroded') && ['piercing', 'bludgeoning', 'slashing'].includes(options.damageType)) {
+      amount += 2;
+    }
+    // ALT redesign: Demolished — +1 damage taken per stack (max 3).
+    const demolishedCond = getCondition(target, 'demolished');
+    if (demolishedCond) amount += demolishedCond.stacks || 1;
+    // ALT redesign: Overloaded — +1 damage taken from lightning per stack.
+    const overloadedCond = getCondition(target, 'overloaded');
+    if (overloadedCond && options.damageType === 'lightning') amount += overloadedCond.stacks || 1;
+    // ALT redesign: Smoke Screen — ranged attacks through smoke deal -2.
+    if (options.attacker && state?.concentrationZones && options.attacker !== target) {
+      const dist = Hex.hexDistance(options.attacker, target);
+      if (dist > 1) {
+        const line = Hex.hexLine(options.attacker, target);
+        const throughSmoke = state.concentrationZones.some(z => z.type === 'smoke_screen' && line.some(h => z.hexKeys.has(Hex.hexKey(h.q, h.r))));
+        if (throughSmoke) amount = Math.max(0, amount - 2);
+      }
+    }
     if (target.damageReduction > 0) {
       amount = Math.max(0, amount - target.damageReduction);
     }
+    // ALT redesign: Bulwark Stance — DR 2 while active.
+    const bulwarkCond = getCondition(target, 'bulwark_stance');
+    if (bulwarkCond) amount = Math.max(0, amount - (bulwarkCond.potency || 2));
     // v3 generic damage_reduction passive (Warrior Veteran Conditioning:
     // DR 1 vs physical melee/ranged damage).
     for (const eff of passiveEffectsOfType(target, 'damage_reduction')) {
@@ -1345,6 +1597,22 @@
     // Defensive Reactions on Taking Damage (Dodge ↺ -50% / Parry ↺ -1d8-CON)!
     if (amount > 1 && !options.isReactionDmg && options.attacker) {
       const defReact = findReactionToFire(target, 'on_damaged', state, { expectedDamage: amount, attacker: options.attacker });
+      // ALT redesign: ally-protection reactions (Interceptor Drone) — an
+      // ally within range can halve damage dealt to a teammate.
+      if ((!defReact || !defReact.halveDamage) && state?.units) {
+        const protector = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
+          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.halveDamage && Hex.hexDistance(u, target) <= (r.protectRange || 3) && isReactionUsableNow(u, r, state)));
+        if (protector) {
+          const pr = protector.reactions.find(r => r.trigger === 'on_ally_damaged' && r.halveDamage && Hex.hexDistance(protector, target) <= (r.protectRange || 3) && isReactionUsableNow(protector, r, state));
+          const fired = findReactionToFire(protector, 'on_ally_damaged', state, { expectedDamage: amount, attacker: options.attacker, ally: target });
+          if (fired === pr) {
+            spendReactionCost(protector, pr);
+            amount = Math.max(1, Math.floor(amount * 0.5));
+            if (state) state.logs.push(`🟣 ${pr.name}! ${protector.name} intercepted the blow on ${target.name} and halved the damage (${amount})!`);
+            if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: '↺ INTERCEPTED -50%!', color: '#38bdf8' });
+          }
+        }
+      }
       if (defReact && (defReact.halveDamage || defReact.reduceDamageFormula)) {
         spendReactionCost(target, defReact);
         if (defReact.halveDamage) {
@@ -1407,11 +1675,19 @@
     target.hp = Math.max(0, target.hp - remaining);
     if (!Number.isFinite(target.hp)) target.hp = 0; // NaN guard: hp must stay finite
 
-    // --- v3 hooks on taking damage (only when damage actually landed) ---
+    // --- hooks on taking damage (only when damage actually landed) ---
     if (remaining > 0 && !target.knockedOut) {
-      // Mechanic "adapt_resist": swap resistance to the damage type just taken.
-      if (options.damageType) dispatchMechanic(state, 'adapt_resist', { unit: target, damageType: options.damageType, vfxEvents });
-      // v3 real mechanics on taking damage (orckin adaptation, fleshweaver).
+      // ALT redesign: Asleep — wakes up if damaged (but NOT by its own
+      // turn-start DoT ticks: a Sleeping Gas target is always Poisoned
+      // first, and the poison tick must not wake it before it skips a turn).
+      if (getCondition(target, 'asleep') && !options.isDot) {
+        target.conditions = target.conditions.filter(c => c.id !== 'asleep');
+        if (state) state.logs.push(`😴 ${target.name} woke up!`);
+      }
+      // ALT redesign: Intercept — remember enemies that attacked an ally.
+      if (options.attacker && options.attacker.team === 'enemies' && target.team === 'heroes') {
+        options.attacker._attackedAllyThisRound = true;
+      }
       dispatchMechanic(state, 'on_damaged', { unit: target, damageType: options.damageType, vfxEvents });
     }
 
@@ -1434,7 +1710,7 @@
       const meleeHit = Hex.hexDistance(target, options.attacker) <= 1;
       const meleeReact = meleeHit ? findReactionToFire(target, 'on_damaged_melee', state, { expectedDamage: amount, attacker: options.attacker }) : null;
       const anyDmgReact = !meleeReact ? findReactionToFire(target, 'on_damaged', state, { expectedDamage: amount, attacker: options.attacker }) : null;
-      const retReact = meleeReact || (anyDmgReact?.damageDice || anyDmgReact?.fixedDamage ? anyDmgReact : null);
+      const retReact = meleeReact || (anyDmgReact && (anyDmgReact.damageDice || anyDmgReact.fixedDamage !== undefined || anyDmgReact.applyConditionToAttacker) ? anyDmgReact : null);
 
       if (retReact) {
         spendReactionCost(target, retReact);
@@ -1444,11 +1720,40 @@
           const rRes = applyDamageToUnit(state, options.attacker, cSpec.total, { attacker: target, damageType: target.damageType || 'piercing', isReactionDmg: true, vfxEvents });
           if (state) state.logs.push(`🟣💢 ${retReact.name}! ${target.name} counter-struck ${options.attacker.name} for ${rRes.dealt} damage!`);
           if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `↺ REVIDE -${rRes.dealt}!`, color: '#fb923c' });
-        } else if (retReact.damageDice || retReact.fixedDamage) {
+        } else if (retReact.damageDice || retReact.fixedDamage !== undefined) {
           const rebDmg = retReact.fixedDamage !== undefined ? retReact.fixedDamage : fixedDiceAvg(retReact.damageDice);
-          const rRes = applyDamageToUnit(state, options.attacker, rebDmg, { damageType: retReact.damageType || 'shadow', isReactionDmg: true, vfxEvents });
+          const rRes = applyDamageToUnit(state, options.attacker, rebDmg, { attacker: target, damageType: retReact.damageType || 'shadow', isReactionDmg: true, vfxEvents });
           if (state) state.logs.push(`🟣🔮 ${retReact.name}! ${target.name} retaliated against ${options.attacker.name} for ${rRes.dealt} damage!`);
           if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `↺ REAÇÃO -${rRes.dealt}!`, color: '#c084fc' });
+          // ALT redesign: Arc Rebuke — +1 Overload stack on the attacker.
+          if (retReact.overloadStacksToAttacker) {
+            applyOverloadStack(state, options.attacker, retReact.overloadStacksToAttacker, target, vfxEvents);
+          }
+        }
+        // ALT redesign: condition-only retaliation (Volatile Flask — Corroded;
+        // Retaliatory Plating — Bleeding on top of its damage).
+        if (retReact.applyConditionToAttacker && !retReact.counterWeaponStrike) {
+          const applied = addOrRefreshCondition(options.attacker, retReact.applyConditionToAttacker);
+          if (applied && state) state.logs.push(`🟣🧪 ${retReact.name}! ${target.name} splashed ${options.attacker.name} — ${applied}!`);
+        }
+      }
+      // ALT redesign: Riposte Guard — when an adjacent enemy damages an ALLY,
+      // the Guardian counter-strikes for 6 and Taunts the attacker.
+      if (state?.units) {
+        const riposter = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
+          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.fixedDamage !== undefined && Hex.hexDistance(u, options.attacker) <= 1 && isReactionUsableNow(u, r, state)));
+        if (riposter) {
+          const rr = riposter.reactions.find(r => r.trigger === 'on_ally_damaged' && r.fixedDamage !== undefined && Hex.hexDistance(riposter, options.attacker) <= 1 && isReactionUsableNow(riposter, r, state));
+          const fired = findReactionToFire(riposter, 'on_ally_damaged', state, { expectedDamage: amount, attacker: options.attacker, ally: target });
+          if (fired === rr) {
+            spendReactionCost(riposter, rr);
+            const rRes = applyDamageToUnit(state, options.attacker, rr.fixedDamage, { attacker: riposter, damageType: riposter.damageType || 'slashing', isReactionDmg: true, vfxEvents });
+            if (rr.applyConditionToAttacker) {
+              addOrRefreshCondition(options.attacker, { ...rr.applyConditionToAttacker, taunterUid: riposter.uid });
+            }
+            if (state) state.logs.push(`🟣⚔️ ${rr.name}! ${riposter.name} riposted against ${options.attacker.name} for ${rRes.dealt} damage and Taunted it!`);
+            if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `↺ RIPOSTE -${rRes.dealt}!`, color: '#facc15' });
+          }
         }
       }
     }
@@ -1618,8 +1923,16 @@
         return { valid: false, hexes: [] };
       }
       if (ability.requiresTargetDebuffed) {
-        const hasDebuff = u.conditions?.some(c => ['prone', 'sundered', 'bleeding', 'paralyzed', 'hamstrung', 'frightened'].includes(c.id));
+        const hasDebuff = u.conditions?.some(c => ['prone', 'sundered', 'bleeding', 'paralyzed', 'hamstrung', 'frightened', 'burning', 'corroded', 'taunted', 'demolished', 'asleep', 'overloaded', 'ensnared', 'blinded', 'poisoned', 'weakened'].includes(c.id));
         if (!hasDebuff) return { valid: false, hexes: [] };
+      }
+      if (ability.requiresTargetCondition) {
+        const okCond = ability.requiresTargetCondition.some(cid => getCondition(u, cid));
+        const overheatedOk = ability.overheatedVariant && getCondition(caster, 'overheated');
+        if (!okCond && !overheatedOk) return { valid: false, hexes: [] };
+      }
+      if (ability.requiresAttackedAlly && !u._attackedAllyThisRound) {
+        return { valid: false, hexes: [] };
       }
       return { valid: true, hexes: [targetHex] };
     }
@@ -1661,6 +1974,23 @@
     if (ability.requiresSelfWounded && caster.hp > Math.ceil(caster.maxHp * ability.requiresSelfWounded)) {
       return { ok: false, reason: `🔒 Conditional: only unlocks when wounded (≤${Math.round(ability.requiresSelfWounded * 100)}% HP)!` };
     }
+    // ALT redesign: skill-bar Overclock Core cannot be used while Overheated
+    // or while already Overclocked.
+    if (ability.id === 'skill_overclock_core') {
+      if (getCondition(caster, 'overheated')) return { ok: false, reason: 'Overheated — the core must cool down first!' };
+      if (getCondition(caster, 'overclocked')) return { ok: false, reason: 'Already Overclocked!' };
+    }
+    // ALT redesign: Executioner Blow needs a Prone or Bleeding target —
+    // unless Overheated (reckless: any enemy, 10 damage).
+    if (state && ability.requiresTargetCondition && !getCondition(caster, 'overheated')) {
+      const anyEligible = state.units.some(u => u.team !== caster.team && !u.dead && !u.knockedOut && isUnitVisibleToHeroes(state, u) && ability.requiresTargetCondition.some(cid => getCondition(u, cid)));
+      if (!anyEligible) return { ok: false, reason: `🔒 Conditional: requires a ${ability.requiresTargetCondition.join(' or ')} enemy!` };
+    }
+    // ALT redesign: Intercept only targets an enemy that attacked an ally.
+    if (state && ability.requiresAttackedAlly) {
+      const anyAttacker = state.units.some(u => u.team !== caster.team && !u.dead && !u.knockedOut && u._attackedAllyThisRound && isUnitVisibleToHeroes(state, u));
+      if (!anyAttacker) return { ok: false, reason: '🔒 Conditional: requires an enemy that attacked an ally!' };
+    }
     if (state && ability.requiresTargetBloodied) {
       const anyEligible = state.units.some(
         u => u.team !== caster.team && !u.dead && !u.knockedOut && isUnitVisibleToHeroes(state, u) && u.hp <= Math.ceil(u.maxHp * ability.requiresTargetBloodied)
@@ -1676,7 +2006,7 @@
           !u.dead &&
           !u.knockedOut &&
           isUnitVisibleToHeroes(state, u) &&
-          u.conditions?.some(c => ['prone', 'sundered', 'bleeding', 'paralyzed', 'hamstrung', 'frightened', 'hex_curse'].includes(c.id))
+          u.conditions?.some(c => ['prone', 'sundered', 'bleeding', 'paralyzed', 'hamstrung', 'frightened', 'hex_curse', 'burning', 'corroded', 'taunted', 'demolished', 'asleep', 'overloaded', 'ensnared', 'blinded', 'poisoned', 'weakened'].includes(c.id))
       );
       if (!anyDebuffed) {
         return { ok: false, reason: '🔒 Conditional: requires a Prone, Bleeding or Sundered enemy!' };
@@ -1699,18 +2029,28 @@
     return { ok: true };
   }
 
-  function applyZonesOnEnterOrStart(state, unit, vfxEvents) {
+  function applyZonesOnEnterOrStart(state, unit, vfxEvents, isEnter = false) {
     if (!state?.concentrationZones || unit.knockedOut || unit.dead) return;
     const key = Hex.hexKey(unit.q, unit.r);
-    for (const z of state.concentrationZones) {
+    for (const z of [...state.concentrationZones]) {
       if (!z.hexKeys.has(key)) continue;
+      // ALT redesign: Static Field only triggers on entering, not on turn start.
+      if (z.onEnterOnly && !isEnter) continue;
+      // ALT redesign: Powder Keg detonates when an enemy enters it.
+      if (z.type === 'powder_keg') {
+        if (unit.team === z.casterTeam) continue;
+        detonatePowderKeg(state, z, vfxEvents);
+        continue;
+      }
       if ((z.damageDice || z.fixedDamage) && (z.type === 'cloud_daggers' || unit.team !== z.casterTeam)) {
         const caster = state.units.find(u => u.uid === z.casterUid);
         const raw = z.fixedDamage !== undefined ? z.fixedDamage : fixedDiceAvg(z.damageDice);
-        const res = applyDamageToUnit(state, unit, raw, { attacker: caster, vfxEvents });
+        const res = applyDamageToUnit(state, unit, raw, { attacker: caster, damageType: z.damageType || undefined, vfxEvents });
         const meta = ZONE_META[z.type] || { icon: '✨', name: 'Zona' };
         state.logs.push(`${meta.icon} ${unit.name} took ${res.dealt} damage from ${meta.name}!`);
         vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${res.dealt} ${meta.name.toUpperCase()}`, color: '#e2e8f0' });
+        if (z.applyCondition && !unit.knockedOut) addOrRefreshCondition(unit, z.applyCondition);
+        if (z.overloadStacks && !unit.knockedOut) applyOverloadStack(state, unit, z.overloadStacks, caster, vfxEvents);
         if (unit.knockedOut) break;
       }
     }
@@ -1745,7 +2085,7 @@
         state.logs.push(`🪨 ${unit.name} kept its balance on the Ice (Unshakable)!`);
       }
     }
-    applyZonesOnEnterOrStart(state, unit, vfxEvents);
+    applyZonesOnEnterOrStart(state, unit, vfxEvents, true);
   }
 
   function pushTargetBackward(state, pusher, target, steps, vfxEvents) {
@@ -1754,6 +2094,11 @@
       target._stoneformRound = state?.round || 1;
       if (state) state.logs.push(`🪨 Stoneform! ${target.name} ignored the forced movement!`);
       if (vfxEvents) vfxEvents.push({ type: 'miss', q: target.q, r: target.r, text: 'STONEFORM!', color: '#fde047' });
+      return;
+    }
+    if (getCondition(target, 'bulwark_stance')) {
+      if (state) state.logs.push(`🛡️ Bulwark Stance! ${target.name} cannot be moved!`);
+      if (vfxEvents) vfxEvents.push({ type: 'miss', q: target.q, r: target.r, text: 'BULWARK!', color: '#fde047' });
       return;
     }
     if (target.knockbackImmune || hasMechanic(target, 'ignore_push')) {
@@ -1840,6 +2185,8 @@
         vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: `-${res.dealt}`, color: '#f87171' });
         impacts.push({ uid: target.uid, q: target.q, r: target.r, isHit: true, isCrit: false });
         if (res.dealt > 0 && !caster.knockedOut) {
+          // ALT redesign: Momentum is spent on the first attack after moving 3+ hexes.
+          if (!caster._momentumUsed && (caster.walkedThisTurn || 0) >= 3 && passiveEffectsOfType(caster, 'momentum').length) caster._momentumUsed = true;
           for (const eff of passiveEffectsOfType(caster, 'shield_on_hit_vs_condition')) {
             if ((eff.conditions || []).some(c => passiveConditionMet(state, caster, target, c))) {
               caster.shield = Math.max(caster.shield || 0, eff.shieldFlat || 0);
@@ -1891,19 +2238,63 @@
           vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `🚩 +${ability.partyWardOnHit}🛡️ GRUPO!`, color: '#fde047' });
         }
         if (!target.knockedOut) {
+          // ALT redesign: Sleeping Gas — Asleep only if the target was
+          // ALREADY Poisoned before this hit.
+          const prePoisoned = ability.alsoApplyIfCondition ? !!getCondition(target, ability.alsoApplyIfCondition.ifId) : false;
           if (ability.onHitCondition) addOrRefreshCondition(target, ability.onHitCondition);
           if (ability.secondaryOnHitCondition) addOrRefreshCondition(target, ability.secondaryOnHitCondition);
           // ALT: damaging abilities with applyCondition apply it on hit, always (no save).
           if (ability.applyCondition) addOrRefreshCondition(target, ability.applyCondition);
+          if (ability.alsoApplyIfCondition && prePoisoned) addOrRefreshCondition(target, ability.alsoApplyIfCondition.apply);
+          // ALT redesign: Warrior Overclocked payoff conditions.
+          if (ability.overclockedApplyCondition && getCondition(caster, 'overclocked')) addOrRefreshCondition(target, ability.overclockedApplyCondition);
+          // ALT redesign: Overload stacks (Chain Lightning, Storm Burst).
+          if (ability.overloadStacks) applyOverloadStack(state, target, ability.overloadStacks, caster, vfxEvents);
+          // ALT redesign: Lightning attunement — lightning abilities apply
+          // +1 extra Overload stack.
+          if (caster._attunement === 'lightning' && spec.damageType === 'lightning') applyOverloadStack(state, target, 1, caster, vfxEvents);
+          // ALT redesign: Overload (finisher) discharges all stacks.
+          if (ability.dischargeOverload) {
+            target.conditions = target.conditions.filter(c => c.id !== 'overloaded');
+          }
+          // ALT redesign: Siphon — gain Temp Shield equal to damage dealt.
+          if (ability.shieldOnDamageDealt && res.dealt > 0) {
+            caster.shield = (caster.shield || 0) + res.dealt;
+            vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${res.dealt} SIPHON`, color: '#c084fc' });
+          }
+          // ALT redesign: Core Vent while Overheated clears Overheated.
+          if (ability.overheatedBonus?.clearOverheated && getCondition(caster, 'overheated')) {
+            caster.conditions = caster.conditions.filter(c => c.id !== 'overheated');
+            state.logs.push(`💨 ${caster.name} vented the heat — Overheated cleared!`);
+          }
+          // ALT redesign: Whirlwind while Overheated — heat radiates for 2
+          // damage to all adjacent enemies.
+          if (ability.overheatedBonus?.splashDamage && getCondition(caster, 'overheated') && ti === 0 && b === 0) {
+            for (const adj of state.units) {
+              if (adj.team !== caster.team && !adj.dead && !adj.knockedOut && Hex.hexDistance(caster, adj) <= 1) {
+                const sRes = applyDamageToUnit(state, adj, ability.overheatedBonus.splashDamage, { attacker: caster, damageType: spec.damageType, isReactionDmg: true, vfxEvents });
+                if (state) state.logs.push(`🔥 Overheated Whirlwind! ${adj.name} took ${sRes.dealt} heat damage!`);
+              }
+            }
+          }
           if (ability.pushHexes) pushTargetBackward(state, caster, target, ability.pushHexes, vfxEvents);
           if (ability.pushTarget && !target.knockedOut) pushTargetBackward(state, caster, target, ability.pushTarget, vfxEvents);
           if (ability.pullTarget && !target.knockedOut) pullTargetToward(state, caster, target, ability.pullTarget, vfxEvents);
           if (ability.chainTarget && !target.knockedOut) {
-            const chain = state.units.filter(u => u.team !== caster.team && !u.dead && !u.knockedOut && u.uid !== target.uid && Hex.hexDistance(u, target) <= 3).sort((a, b) => Hex.hexDistance(target, a) - Hex.hexDistance(target, b))[0];
-            if (chain) {
-              const cRes = applyDamageToUnit(state, chain, Math.max(1, Math.floor(res.dealt * 0.5)), { attacker: caster, damageType: spec.damageType, isReactionDmg: true, vfxEvents });
+            // ALT redesign: Chain Lightning chains to up to chainCount
+            // enemies (5 damage each by default), each gaining Overload stacks.
+            let from = target;
+            const chained = new Set([target.uid]);
+            for (let ci = 0; ci < (ability.chainCount || 1); ci++) {
+              const chain = state.units.filter(u => u.team !== caster.team && !u.dead && !u.knockedOut && !chained.has(u.uid) && Hex.hexDistance(u, from) <= 3).sort((a, b) => Hex.hexDistance(from, a) - Hex.hexDistance(from, b))[0];
+              if (!chain) break;
+              chained.add(chain.uid);
+              const chainDmg = ability.chainDamage !== undefined ? ability.chainDamage : Math.max(1, Math.floor(res.dealt * 0.5));
+              const cRes = applyDamageToUnit(state, chain, chainDmg, { attacker: caster, damageType: spec.damageType, isReactionDmg: true, vfxEvents });
               state.logs.push(`⛓️ Chain! ${chain.name} took -${cRes.dealt} HP from the chained strike!`);
               vfxEvents.push({ type: 'hit', q: chain.q, r: chain.r, text: `-${cRes.dealt} CHAIN!`, color: '#f87171' });
+              if (ability.overloadStacks && !chain.knockedOut) applyOverloadStack(state, chain, ability.overloadStacks, caster, vfxEvents);
+              from = chain;
             }
           }
           if (ability.poisonAdjacent && !target.knockedOut) {
@@ -2056,6 +2447,10 @@
         casterTeam: caster.team,
         damageDice: null,
         fixedDamage: ability.createZone.fixedDamage || (ability.createZone.damageDice ? fixedDiceAvg(ability.createZone.damageDice) : null),
+        damageType: ability.createZone.damageType || ability.damageType || null,
+        applyCondition: ability.createZone.applyCondition || null,
+        overloadStacks: ability.createZone.overloadStacks || 0,
+        onEnterOnly: !!ability.createZone.onEnterOnly,
         turnsLeft: ability.createZone.duration || 3,
         hexes: preview.hexes,
         hexKeys
@@ -2129,6 +2524,11 @@
       if (ability.effect?.type === 'grant_shield' && ability.effect.shieldFlat) {
         target.shield = Math.max(target.shield || 0, ability.effect.shieldFlat);
         state.logs.push(`🛡️ ${caster.name} shielded ${target.name} (+${ability.effect.shieldFlat} Temp Shield)!`);
+      }
+      // ALT redesign: Bulwark Stance while Overheated also grants +4 Shield.
+      if (ability.overheatedBonus?.bonusShield && getCondition(caster, 'overheated')) {
+        caster.shield = (caster.shield || 0) + ability.overheatedBonus.bonusShield;
+        state.logs.push(`🛡️ ${caster.name} hunkers down while Overheated (+${ability.overheatedBonus.bonusShield} Temp Shield)!`);
       }
       if (ability.applyBuff.id === 'hasted' && target.uid === caster.uid) {
         caster.actionsLeft += 1;
@@ -2347,11 +2747,12 @@
         const spec = getAbilityRollSummarySpec(caster, ability);
         for (const ally of state.units) {
           if (ally.team === caster.team && !ally.dead) {
+            if (eff.radius && Hex.hexDistance(caster, ally) > eff.radius) continue;
             const healed = healUnit(state, ally, spec.healFlat || 0, caster);
             if (healed > 0) vfxEvents.push({ type: 'heal', q: ally.q, r: ally.r, text: `+${healed} HP`, color: '#22c55e' });
           }
         }
-        state.logs.push(`🌟 ${caster.name} healed the whole party with ${ability.name}!`);
+        state.logs.push(`🌟 ${caster.name} healed the party with ${ability.name}!`);
       } else if (eff.type === 'commander_strike') {
         const ally = getUnitAt(state, targetHex.q, targetHex.r, false);
         if (ally && ally.team === caster.team) {
@@ -2477,12 +2878,94 @@
         target.shield = Math.max(target.shield || 0, eff.shieldFlat || 0);
         state.logs.push(`🛡️ ${caster.name} shielded ${target.name} with ${ability.name} (+${eff.shieldFlat || 0} Temp Shield)!`);
         vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: `+${eff.shieldFlat || 0}🛡️`, color: '#38bdf8' });
-      } else if (eff.type === 'adaptive_hide') {
-        caster.shield = Math.max(caster.shield || 0, eff.shieldFlat || 6);
-        caster._adaptiveHideArmed = true;
-        caster._adaptiveHideRound = state.round || 1;
-        state.logs.push(`🦎 ${caster.name} blended into the terrain with ${ability.name}: +${eff.shieldFlat || 6} Shield and resistance to the next damage type this round!`);
-        vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: 'ADAPTIVE HIDE!', color: '#4ade80' });
+      } else if (eff.type === 'overclock_core') {
+        // ALT redesign: Overclock Core (skill bar) — Overclocked until end of
+        // turn (+1 Bonus Action, +4 damage); Overheated follows (endUnitTurn).
+        addOrRefreshCondition(caster, { id: 'overclocked', duration: 1 });
+        caster.bonusActionsLeft = (caster.bonusActionsLeft || 0) + 1;
+        state.logs.push(`⚡ Overclock Core! ${caster.name} is Overclocked (+1 Bonus Action, +4 damage until end of turn)!`);
+        vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: 'OVERCLOCKED!', color: '#fb923c' });
+      } else if (eff.type === 'siege_mode_toggle') {
+        // ALT redesign: Siege Mode toggle — immobile, +2 damage, +1 range.
+        caster._siegeMode = !caster._siegeMode;
+        if (caster._siegeMode) {
+          caster.movLeft = 0;
+          state.logs.push(`🏰 Siege Mode ON! ${caster.name} plants itself: cannot move, +2 damage, +1 range!`);
+          vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: 'SIEGE MODE!', color: '#c084fc' });
+        } else {
+          state.logs.push(`🏰 Siege Mode OFF! ${caster.name} is mobile again.`);
+          vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: 'MOBILE!', color: '#c084fc' });
+        }
+      } else if (eff.type === 'master_brewer') {
+        // ALT redesign: Master Brewer — choose one tonic for the whole party.
+        pushPendingChoice(state, {
+          choiceId: 'master_brewer',
+          unitUid: caster.uid, unitName: caster.name,
+          title: 'Master Brewer',
+          description: 'Choose a tonic for your whole party (1 charge per arena).',
+          options: [
+            { id: 'vitality', name: 'Vitality Tonic', description: '+6 HP to all allies.' },
+            { id: 'swiftness', name: 'Swiftness Tonic', description: '+2 movement to all allies until end of arena.' },
+            { id: 'iron', name: 'Iron Tonic', description: '+4 Temp Shield to all allies.' },
+          ],
+        });
+        state.logs.push(`⚗️ ${caster.name} brews a tonic for the party...`);
+      } else if (eff.type === 'iron_challenge') {
+        // ALT redesign: Iron Challenge — pull 1 hex (2 while Overclocked);
+        // if the enemy ends adjacent, it Bleeds.
+        const pullHexes = (ability.pullTarget || 1) + (getCondition(caster, 'overclocked') ? 1 : 0);
+        const ironTarget = getUnitAt(state, targetHex.q, targetHex.r);
+        if (ironTarget && ironTarget.team !== caster.team) {
+          const moved = pullTargetToward(state, caster, ironTarget, pullHexes, vfxEvents);
+          if (Hex.hexDistance(caster, ironTarget) <= 1) {
+            addOrRefreshCondition(ironTarget, { id: 'bleeding', duration: 2 });
+            state.logs.push(`⛓️ ${caster.name} dragged ${ironTarget.name} adjacent with Iron Challenge — it Bleeds!`);
+          } else {
+            state.logs.push(`⛓️ ${caster.name} pulled ${ironTarget.name} ${moved} hex(es) with Iron Challenge!`);
+          }
+          vfxEvents.push({ type: 'hit', q: ironTarget.q, r: ironTarget.r, text: 'PULLED!', color: '#38bdf8' });
+        }
+      } else if (eff.type === 'intercept_strike') {
+        // ALT redesign: Intercept — move adjacent to the enemy, then strike.
+        const intTarget = getUnitAt(state, targetHex.q, targetHex.r);
+        if (intTarget && intTarget.team !== caster.team) {
+          let dest = null;
+          for (const n of Hex.hexNeighbors(intTarget)) {
+            const t = state.board.tiles.get(Hex.hexKey(n.q, n.r));
+            if (t && !t.blocked && !getUnitAt(state, n.q, n.r, true)) {
+              if (!dest || Hex.hexDistance(caster, n) < Hex.hexDistance(caster, dest)) dest = n;
+            }
+          }
+          if (dest) {
+            caster.q = dest.q; caster.r = dest.r;
+            recomputeFogOfWar(state);
+          }
+          const spec = getAbilityRollSummarySpec(caster, ability, intTarget, state);
+          const rHit = applyDamageToUnit(state, intTarget, spec.total, { attacker: caster, damageType: spec.damageType, vfxEvents });
+          state.logs.push(`🛡️ ${caster.name} intercepted ${intTarget.name} with ${ability.name} (-${rHit.dealt} HP)!`);
+          vfxEvents.push({ type: 'hit', q: intTarget.q, r: intTarget.r, text: `-${rHit.dealt} INTERCEPT!`, color: '#facc15' });
+          impacts.push({ uid: intTarget.uid, q: intTarget.q, r: intTarget.r, isHit: true, isCrit: false });
+          checkArenaEnd(state);
+        }
+      } else if (eff.type === 'cleanse_allies') {
+        // ALT redesign: Mending Mist — cleanse all conditions from allies
+        // within radius (caster included).
+        const radius = eff.radius || 3;
+        let n = 0;
+        for (const ally of state.units) {
+          if (ally.team !== caster.team || ally.dead || ally.knockedOut) continue;
+          if (Hex.hexDistance(caster, ally) > radius) continue;
+          const before = ally.conditions.length;
+          ally.conditions = ally.conditions.filter(c => !DEBUFF_CONDITIONS.includes(c.id));
+          if (ally.conditions.length < before) {
+            n++;
+            if (eff.healFlat) healUnit(state, ally, eff.healFlat, caster);
+            vfxEvents.push({ type: 'heal', q: ally.q, r: ally.r, text: 'CLEANSED!', color: '#4ade80' });
+          } else if (eff.healFlat) {
+            healUnit(state, ally, eff.healFlat, caster);
+          }
+        }
+        state.logs.push(`🌿 ${caster.name} cleansed ${n} ${n === 1 ? 'ally' : 'allies'} with ${ability.name}!`);
       } else if (eff.type === 'temporal_echo') {
         const gain = eff.bonusMovement || 3;
         caster.movLeft = (caster.movLeft || 0) + gain;
@@ -2536,8 +3019,15 @@
     if (ability.applyCondition && !ability.fixedDamage) {
       const target = getUnitAt(state, targetHex.q, targetHex.r);
       if (target) {
-        const cName = addOrRefreshCondition(target, ability.applyCondition);
-        const secName = ability.secondaryApplyCondition ? addOrRefreshCondition(target, ability.secondaryApplyCondition) : null;
+        // ALT redesign: Taunted remembers WHO taunted (the Guardian).
+        const condSpec = ability.applyCondition.id === 'taunted'
+          ? { ...ability.applyCondition, taunterUid: caster.uid }
+          : ability.applyCondition;
+        const cName = addOrRefreshCondition(target, condSpec);
+        const secSpec = ability.secondaryApplyCondition && ability.secondaryApplyCondition.id === 'taunted'
+          ? { ...ability.secondaryApplyCondition, taunterUid: caster.uid }
+          : ability.secondaryApplyCondition;
+        const secName = secSpec ? addOrRefreshCondition(target, secSpec) : null;
         const appliedNames = [cName, secName].filter(Boolean);
         if (ability.isConcentration && appliedNames.length > 0) {
           startConcentration(state, caster, ability.name, { targetUids: [target.uid], condId: ability.applyCondition.id });
@@ -2560,6 +3050,11 @@
     }
     if (ability.maxTargets && hitUnits.length > ability.maxTargets) {
       hitUnits = hitUnits.slice(0, ability.maxTargets);
+    }
+    // ALT redesign: Overclock Strike while Overclocked hits all adjacent enemies.
+    if (ability.overclockedAoe && getCondition(caster, 'overclocked')) {
+      const extra = state.units.filter(u => u.team !== caster.team && !u.dead && !u.knockedOut && !hitUnits.includes(u) && Hex.hexDistance(caster, u) <= 1);
+      hitUnits = hitUnits.concat(extra);
     }
     // v3 cleaveTargets (Sweeping Steel Arc: up to N adjacent enemies).
     if (ability.cleaveTargets && hitUnits.length > 0) {
@@ -2747,14 +3242,20 @@
       const tile = state.board.tiles.get(Hex.hexKey(originHex.q, originHex.r));
       if (tile && !tile.blocked && tile.surface !== 'blight') { tile.surface = 'blight'; tile.surfaceTurns = 2; }
     }
-    // ALT: Sparkbearer Magnetic Polarity (Repel) (Repel): an enemy that ends its
-    // movement adjacent to a sparkbearer with Repel polarity is pushed 1
-    // hex away from that sparkbearer.
+    // ALT redesign: Booby Trap — an enemy ending its movement adjacent to
+    // the Demolisher triggers the trap (if the player armed/approved it).
     if (unit.team === 'enemies' && !unit.knockedOut) {
-      const repeller = state.units.find(u => u.team === 'heroes' && !u.dead && !u.knockedOut && hasMechanic(u, 'sparkbearer_magnetic_polarity') && u._polarity === 'repel' && Hex.hexDistance(u, unit) <= 1);
-      if (repeller) {
-        const pushed = pushTargetBackward(state, repeller, unit, 1, vfxEvents);
-        if (pushed > 0) state.logs.push(`🧲 Repel! ${repeller.name}'s polarity pushed ${unit.name} 1 hex away!`);
+      for (const hero of state.units) {
+        if (hero.team !== 'heroes' || hero.knockedOut || hero.dead) continue;
+        if (Hex.hexDistance(hero, unit) > 1) continue;
+        const trap = findReactionToFire(hero, 'on_enemy_move_adjacent', state, { attacker: unit, mover: unit });
+        if (!trap) continue;
+        spendReactionCost(hero, trap);
+        const tRes = applyDamageToUnit(state, unit, trap.fixedDamage || 5, { attacker: hero, damageType: 'fire', isReactionDmg: true, vfxEvents });
+        if (trap.applyConditionOnTrigger) addOrRefreshCondition(unit, trap.applyConditionOnTrigger);
+        state.logs.push(`🟣💥 ${trap.name}! ${hero.name}'s trap caught ${unit.name} (-${tRes.dealt} HP, Burning)!`);
+        vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${tRes.dealt} TRAP!`, color: '#f97316' });
+        break;
       }
     }
 
@@ -2868,12 +3369,7 @@
     unit.reactionUsedThisRound = false;
     unit._slipstreamUsedThisTurn = false;
     unit._sylvanSwapUsedThisTurn = false;
-    // v3 condition "overloaded": cannot use an Action next turn.
-    if (getCondition(unit, 'overloaded')) {
-      unit._overloadedLock = true;
-      if (state) state.logs.push(`⚡ ${unit.name} is OVERLOADED and cannot use an Action this turn!`);
-      unit.conditions = unit.conditions.filter(c => c.id !== 'overloaded');
-    }
+    unit._momentumUsed = false;
     unit.usedSneakThisTurn = false;
     unit.walkedThisTurn = 0;
     unit.execRingUsedThisTurn = false;
@@ -2885,12 +3381,28 @@
 
 
     if (getCondition(unit, 'bleeding')) {
-      const res = applyDamageToUnit(state, unit, 3, { damageType: 'bleeding', vfxEvents });
+      const res = applyDamageToUnit(state, unit, 3, { damageType: 'bleeding', isDot: true, vfxEvents });
       vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${res.dealt} BLEEDING`, color: '#ef4444' });
     }
     if (!unit.knockedOut && getCondition(unit, 'poisoned')) {
-      const resP = applyDamageToUnit(state, unit, 2, { damageType: 'poison', vfxEvents });
+      const resP = applyDamageToUnit(state, unit, 2, { damageType: 'poison', isDot: true, vfxEvents });
       vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${resP.dealt} POISON`, color: '#22c55e' });
+    }
+    // ALT redesign: Burning — 3 damage at the start of the turn.
+    if (!unit.knockedOut && getCondition(unit, 'burning')) {
+      const resB = applyDamageToUnit(state, unit, 3, { damageType: 'fire', isDot: true, vfxEvents });
+      vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${resB.dealt} BURNING`, color: '#f97316' });
+    }
+    // ALT redesign: Demolished stacks clear at the start of the target's next turn.
+    if (getCondition(unit, 'demolished')) {
+      unit.conditions = unit.conditions.filter(c => c.id !== 'demolished');
+    }
+    // ALT redesign: Overheated — Slowed during the first turn of Overheated.
+    const overheatedCond = getCondition(unit, 'overheated');
+    if (overheatedCond && overheatedCond.firstTurn) {
+      overheatedCond.firstTurn = false;
+      addOrRefreshCondition(unit, { id: 'slowed', duration: 1 });
+      if (state) state.logs.push(`🌡️ ${unit.name} is Overheated and Slowed while the core cools!`);
     }
     const curTile = state.board.tiles.get(Hex.hexKey(unit.q, unit.r));
     if (!unit.knockedOut && curTile?.surface === 'fire') {
@@ -2917,6 +3429,15 @@
       return vfxEvents;
     }
 
+    // ALT redesign: Asleep — skips its next turn (wakes early if damaged).
+    if (getCondition(unit, 'asleep')) {
+      unit.actionsLeft = 0;
+      unit.bonusActionsLeft = 0;
+      unit.movLeft = 0;
+      state.logs.push(`😴 ${unit.name} is Asleep and skips its turn!`);
+      return vfxEvents;
+    }
+
     const baseSpd = getEffectiveSpeed(unit);
     const r1Bonus = state.round === 1 ? (unit.round1BonusMov || 0) : 0;
     let mov = baseSpd + r1Bonus;
@@ -2934,7 +3455,6 @@
       }
     }
     unit.actionsLeft = getCondition(unit, 'hasted') ? 2 : 1;
-    if (unit._overloadedLock) { unit.actionsLeft = 0; unit._overloadedLock = false; }
     if (unit._cannotMoveNextTurn) {
       unit._cannotMoveNextTurn = false;
       mov = 0;
@@ -2943,11 +3463,37 @@
     unit.bonusActionsLeft = 1;
     unit.movLeft = mov;
     unit.maxMovThisTurn = mov;
+    // ALT redesign: powder kegs placed by this unit detonate at the start of
+    // its next turn.
+    if (state.concentrationZones) {
+      for (const z of [...state.concentrationZones]) {
+        if (z.type === 'powder_keg' && z.casterUid === unit.uid) {
+          detonatePowderKeg(state, z, vfxEvents);
+        }
+      }
+    }
+    // ALT redesign: Elemental Cycle — attune Fire/Lightning, alternating
+    // each turn (Fire first).
+    for (const eff of passiveEffectsOfType(unit, 'elemental_cycle')) {
+      unit._attunement = unit._attunement === 'fire' ? 'lightning' : 'fire';
+      if (state) state.logs.push(unit._attunement === 'fire'
+        ? `🔥 Elemental Cycle! ${unit.name} attunes to Fire (+2 damage on fire abilities this turn)!`
+        : `⚡ Elemental Cycle! ${unit.name} attunes to Lightning (+1 extra Overload stack on lightning abilities this turn)!`);
+    }
+    // ALT redesign: Field Repairs — the Artificer's turret regains 3 HP.
+    for (const eff of passiveEffectsOfType(unit, 'field_repairs')) {
+      for (const sum of state.units) {
+        if (sum.isSummon && sum.ownerUid === unit.uid && !sum.dead && !sum.knockedOut && sum.hp < sum.maxHp) {
+          const hg = healUnit(state, sum, eff.healFlat || 3);
+          if (hg > 0 && state) state.logs.push(`🔧 Field Repairs! ${unit.name}'s turret regains +${hg} HP!`);
+        }
+      }
+    }
     // v3 mechanics on turn start — AFTER actions/movement are set, so
-    // Forged Overclock's +1 bonus action and Beastkin Swift's +2 movement
-    // are not overwritten (ordering bug fixed 2026-12-05).
+    // turn-start shields are not overwritten (ordering bug fixed 2026-12-05).
     dispatchMechanic(state, 'on_turn_start', { unit, vfxEvents });
-    // v3 choice mechanics at turn start (forged overclock, beastkin, sparkbearer).
+    // ALT: no turn-start choice mechanics remain (Overclock Core, Master
+    // Brewer and Siege Mode are skill-bar abilities the player presses).
     dispatchMechanic(state, 'on_turn_start_choice', { unit, vfxEvents });
     recomputeFogOfWar(state);
     return vfxEvents;
@@ -2996,10 +3542,19 @@
   function endUnitTurn(state) {
     const unit = state.turnOrder[state.turnIndex];
     if (unit && !unit.knockedOut && !unit.dead) {
+      const hadOverclocked = !!getCondition(unit, 'overclocked');
       for (const c of unit.conditions) {
         if (c.id !== 'concentrating' && c.id !== 'downed') c.duration -= 1;
       }
       unit.conditions = unit.conditions.filter(c => c.duration > 0);
+      // ALT redesign: when Overclocked ends, the Warrior gains Overheated
+      // for 2 turns (Slowed during the first turn of Overheated).
+      if (hadOverclocked && !getCondition(unit, 'overclocked')) {
+        addOrRefreshCondition(unit, { id: 'overheated', duration: 2 });
+        const oh = getCondition(unit, 'overheated');
+        if (oh) oh.firstTurn = true;
+        if (state) state.logs.push(`🌡️ ${unit.name}'s core overheats — Overheated for 2 turns!`);
+      }
       if (unit.cooldowns) {
         for (const k of Object.keys(unit.cooldowns)) {
           if (unit.cooldowns[k] > 0) unit.cooldowns[k] -= 1;
@@ -3028,6 +3583,7 @@
       if (candidateIdx === 0) {
         state.round += 1;
         state._reactionDeclined = {}; // v3: declined reaction prompts can be asked again next round
+        for (const u of state.units) delete u._attackedAllyThisRound; // ALT: Intercept tracking resets each round
         for (const t of state.board.tiles.values()) {
           if (t.surfaceTurns) {
             t.surfaceTurns -= 1;
@@ -3156,6 +3712,9 @@
   //     draw fire), +6 if another enemy is already adjacent to the hero
   //     (Pack Hunt synergy: the pack focuses a flanked target).
   function scoreHeroTargetForAI(state, enemy, hero, isRangedEnemy) {
+    // ALT redesign: Taunted — must attack the Guardian if able.
+    const taunt = getCondition(enemy, 'taunted');
+    if (taunt) return hero.uid === taunt.taunterUid ? 1000 : -1000;
     let sc = 0;
     const estKillThreshold = 8 + (enemy.level || 1) * 2;
     if (hero.hp <= estKillThreshold) sc += 18;
@@ -3183,6 +3742,11 @@
     const sortedTargets = heroes.slice().sort(
       (a, b) => scoreHeroTargetForAI(state, enemy, b, isRangedEnemy) - scoreHeroTargetForAI(state, enemy, a, isRangedEnemy)
     );
+    // ALT redesign: Taunted — the enemy may only attack its taunter. The
+    // taunter is sorted first (score 1000), but range filters below must
+    // not fall through to a non-taunter who happens to be in range.
+    const tauntCond = getCondition(enemy, 'taunted');
+    const tauntHero = tauntCond ? heroes.find(h => h.uid === tauntCond.taunterUid) : null;
 
     // v3 REACTION PROMPT GATE: before an enemy attacks (or walks out of a
     // hero's melee reach), a hero with a usable reaction is asked via the UI
@@ -3264,6 +3828,7 @@
       );
       for (const bo of bonusOff) {
         for (const h of sortedTargets) {
+          if (tauntHero && h.uid !== tauntHero.uid) continue; // Taunted: only the taunter
           if (bo.applyCondition && getCondition(h, bo.applyCondition.id)) continue;
           if (getAbilityAreaPreview(state, enemy, bo, { q: h.q, r: h.r }).valid) {
             const res = executeAbility(state, enemy, bo, { q: h.q, r: h.r });
@@ -3330,7 +3895,7 @@
         }
       } else {
         const candTargets = sortedTargets
-          .filter(h => getAbilityAreaPreview(state, enemy, sp, { q: h.q, r: h.r }).valid)
+          .filter(h => (!tauntHero || h.uid === tauntHero.uid) && getAbilityAreaPreview(state, enemy, sp, { q: h.q, r: h.r }).valid)
           .sort((a, b) => {
             if (sp.aoeType === 'burst') {
               const ca = heroes.filter(x => Hex.hexDistance(a, x) <= (sp.aoeRadius || 1)).length;
@@ -3349,7 +3914,7 @@
     // 4. Tries a Basic Attack (● + Extra Attack) picking the most vulnerable/priority target!
     const basic = enemy.abilities.find(a => a.isBasicAttack);
     if (basic && canUseAbility(enemy, basic, state).ok) {
-      const inRange = sortedTargets.filter(h => getAbilityAreaPreview(state, enemy, basic, { q: h.q, r: h.r }).valid);
+      const inRange = sortedTargets.filter(h => (!tauntHero || h.uid === tauntHero.uid) && getAbilityAreaPreview(state, enemy, basic, { q: h.q, r: h.r }).valid);
       if (inRange.length > 0) {
         const res = executeAbility(state, enemy, basic, { q: inRange[0].q, r: inRange[0].r });
         if (res.ok) return { done: false, vfxEvents: res.vfxEvents, anim: res.anim };
@@ -3359,6 +3924,9 @@
     // 5. Tactical Movement (Pack Flanking & Stealth, Avoiding Known Hazards, Healers behind!)
     const focusHero = sortedTargets[0] || heroes[0];
     const nearest = heroes.slice().sort((a, b) => Hex.hexDistance(enemy, a) - Hex.hexDistance(enemy, b))[0];
+    // ALT redesign: a Taunted enemy moves toward its taunter, even if
+    // another hero is adjacent (it may not attack that hero instead).
+    const moveAnchor = tauntHero || nearest;
     const frontAllies = state.units.filter(
       u => u.team === 'enemies' && u.uid !== enemy.uid && !u.dead && !u.knockedOut && (u.role === 'frontline' || u.role === 'brute' || u.isMiniBoss || u.isBoss)
     );
@@ -3394,7 +3962,7 @@
             if (mv.ok) return { done: false, vfxEvents: mv.vfxEvents, anim: mv.anim };
           }
         }
-      } else if (Hex.hexDistance(enemy, nearest) > enemy.weaponRange || !Hex.hasLineOfSight(state.board, enemy, nearest)) {
+      } else if (Hex.hexDistance(enemy, moveAnchor) > enemy.weaponRange || !Hex.hasLineOfSight(state.board, enemy, moveAnchor)) {
         if (reachable.size > 0) {
           let bestHex = null;
           const goalHero = Hex.hexDistance(enemy, focusHero) <= enemy.movLeft + 2 ? focusHero : nearest;
@@ -3404,7 +3972,7 @@
             let bestMeleeScore = -Infinity;
             for (const [k] of reachable.entries()) {
               const h = Hex.parseHexKey(k);
-              const adjTarget = sortedTargets.find(hr => Hex.hexDistance(h, hr) <= enemy.weaponRange);
+              const adjTarget = sortedTargets.find(hr => (!tauntHero || hr.uid === tauntHero.uid) && Hex.hexDistance(h, hr) <= enemy.weaponRange);
               if (!adjTarget) continue;
               const t = state.board.tiles.get(k);
               const firePen = t?.terrain === 'hazard' || t?.surface === 'fire' ? -14 : 0;
@@ -4240,7 +4808,7 @@
   // computePassiveBonus returns extra FIXED damage for an attack; it is
   // wired into getAbilityRollSummarySpec (display + fixed attacks) and the
   // auto-hit branch of executeAbility.
-  const DEBUFF_CONDITIONS = ['sundered', 'slowed', 'bleeding', 'exposed', 'illuminated', 'hexed', 'hex_curse', 'poisoned', 'paralyzed', 'ensnared', 'hamstrung', 'prone', 'blinded']; // ALT: no 'frightened' — it maps to Weakened on application
+  const DEBUFF_CONDITIONS = ['sundered', 'slowed', 'bleeding', 'exposed', 'illuminated', 'hexed', 'hex_curse', 'poisoned', 'paralyzed', 'ensnared', 'hamstrung', 'prone', 'blinded', 'weakened', 'burning', 'taunted', 'corroded', 'demolished', 'asleep', 'overloaded', 'overheated', 'reaction_denied']; // ALT: no 'frightened' — it maps to Weakened on application
   function isDebuffed(unit) {
     return !!unit?.conditions?.some(c => DEBUFF_CONDITIONS.includes(c.id));
   }
@@ -4257,7 +4825,11 @@
     return state.units.some(u => u.isSummon && u.summonType === 'clockwork_turret' && u.ownerUid === unit.uid && !u.dead && !u.knockedOut && Hex.hexDistance(u, unit) <= 4);
   }
   function weakenedPenalty(caster) {
-    return getCondition(caster, 'weakened') ? 2 : 0;
+    // ALT redesign: Weakened, Poisoned, Blinded and Prone all reduce the
+    // damage the unit deals by 2 while active.
+    if (getCondition(caster, 'weakened') || getCondition(caster, 'poisoned') ||
+        getCondition(caster, 'blinded') || getCondition(caster, 'prone')) return 2;
+    return 0;
   }
   function getWeaponDamageType(caster, ability) {
     if (ability?.damageType) return ability.damageType;
@@ -4279,6 +4851,14 @@
     if (!caster || !target) return { fixed: 0 };
     let fixed = 0;
     const lvl = caster.level || 1;
+    // ALT redesign: ability-level payoff bonuses (data-driven).
+    if (ability?.bonusDamageVsCondition && getCondition(target, ability.bonusDamageVsCondition.id)) {
+      fixed += ability.bonusDamageVsCondition.value || 0;
+    }
+    if (ability?.dischargeOverload) {
+      const ov = getCondition(target, 'overloaded');
+      if (ov) fixed += (ability.dischargePerStack || 2) * (ov.stacks || 1);
+    }
     for (const eff of passiveEffectsOfType(caster, 'bonus_damage_vs_condition')) {
       const conds = eff.conditions || [];
       if (conds.length && !conds.some(c => passiveConditionMet(state, caster, target, c))) continue;
@@ -4317,6 +4897,24 @@
       if (eff.appliesTo && eff.appliesTo.length && !eff.appliesTo.some(kind => kind === 'weapon' ? (ability?.isBasicAttack || ability?.fixedDamage !== undefined) : true)) continue;
       flat += eff.value || 0;
     }
+    // ALT redesign: Overclocked (+4 damage on all attacks).
+    if (getCondition(caster, 'overclocked')) flat += 4;
+    // ALT redesign: Siege Mode (+2 damage on attacks while sieged).
+    if (caster._siegeMode && (ability?.fixedDamage !== undefined || ability?.isBasicAttack)) flat += 2;
+    // ALT redesign: Adrenal Surge (+2 damage from the condition).
+    const adrenal = getCondition(caster, 'adrenal');
+    if (adrenal) flat += adrenal.damageBonus || 2;
+    // ALT redesign: Elemental Cycle, Fire attunement (+2 fire damage).
+    if (caster._attunement === 'fire' && ability?.damageType === 'fire') flat += 2;
+    // ALT redesign: Last Stand — +4 damage while below half HP (or 3/4 at tier 2).
+    if (ability?.bonusDamageWhenWounded) {
+      const ratio = (caster.hp || 0) / Math.max(1, caster.maxHp || 1);
+      if (ratio <= (ability.bonusDamageWhenWounded.threshold || 0.5)) flat += ability.bonusDamageWhenWounded.value || 0;
+    }
+    // ALT redesign: Momentum — +2 on the next attack after moving 3+ hexes.
+    for (const eff of passiveEffectsOfType(caster, 'momentum')) {
+      if ((caster.walkedThisTurn || 0) >= 3 && !caster._momentumUsed) flat += eff.value || 2;
+    }
     flat += auraDamageBonus(state, caster);
     flat -= auraDamagePenaltyOn(state, caster);
     return flat;
@@ -4327,6 +4925,11 @@
   // cannot-move tree rules when the puller is a Sparkbearer.
   function pullTargetToward(state, puller, target, hexes, vfxEvents) {
     if (!state || !target || target.knockedOut || target.dead || !hexes) return 0;
+    // ALT redesign: Bulwark Stance — cannot be moved.
+    if (getCondition(target, 'bulwark_stance')) {
+      if (state) state.logs.push(`🛡️ Bulwark Stance! ${target.name} cannot be moved!`);
+      return 0;
+    }
     // v3 Dwarf Stoneform: ignore the first forced movement (push or pull)
     // each round (tracked per round; the dwarf's knockback immunity covers
     // later ones).
@@ -4467,8 +5070,9 @@
   // works. Unknown mechanic ids log a warning once — they never crash.
   const _warnedMechanicIds = new Set();
   // ALT mechanic handlers. Only mechanics that exist in ALT data survive:
-  // the 6 hero mechanics (tech_shield, forged_overclock, dwarf_stoneform,
-  // human_second_wind_protocol, adapt_resist, sparkbearer_magnetic_polarity),
+  // the 6 hero mechanics (tech_shield, overclock_core (skill bar),
+  // demolish, human_second_wind_protocol, master_brewer (skill bar),
+  // siege_mode (skill bar)),
   // the 6 enemy-faction mechanics (Pack Hunt, Purifying Light, Meteor
   // Corruption, Deathless Hunger, Feral Adaptation, Salvage Discipline),
   // plus two generic stubs (revive_once, ignore_push). Deleted v3 handlers:
@@ -4491,11 +5095,12 @@
       return true;
     },
     ignore_push() { return true; }, // consulted via hasMechanic in pushTargetBackward
-    adapt_resist(state, ctx) {
-      const u = ctx.unit;
-      if (!ctx.damageType) return false;
-      addOrRefreshCondition(u, { id: 'adapted', duration: 2, resistType: ctx.damageType });
-      if (state) state.logs.push(`🧬 ${u.name} adapted — now resists ${ctx.damageType} (-50%)!`);
+    // ALT redesign: Demolish — each damaging attack applies 1 stack of
+    // Demolished (max 3) to the target.
+    demolish(state, ctx) {
+      const t = ctx.target;
+      if (!t || t.dead || t.knockedOut) return false;
+      addOrRefreshCondition(t, { id: 'demolished', duration: 1, stacks: 1 });
       return true;
     },
     tech_shield(state, ctx) {
@@ -4551,46 +5156,9 @@
       if (state) state.logs.push(`🐺 Feral Adaptation! ${u.name} grows hungrier (+1 damage${hg > 0 ? `, +${hg} HP` : ''})!`);
       return true;
     },
-    // Forged Overclock Core (choice): once per arena at turn start, the
-    // PLAYER is asked "Overclock now?" — Yes: +1 Bonus Action and +4 fixed
-    // damage until end of turn, then Slowed (consumes the once-per-arena
-    // use only on Yes). No: the use is kept and the prompt returns next turn.
-    // ALT: was +1d6 damage; now +4 fixed.
-    forged_overclock(state, ctx) {
-      const u = ctx.unit;
-      if (u.mechanicUsedOnce?.forged_overclock) return false;
-      const m = ctx.mechanic || {};
-      pushPendingChoice(state, {
-        choiceId: 'forged_overclock',
-        unitUid: u.uid, unitName: u.name,
-        title: 'Overclock Core',
-        description: `${m.description || 'Overclock now?'} (once per arena — answering No keeps the use for a later turn).`,
-        options: [
-          { id: 'yes', name: 'Yes — Overclock!', description: '+1 Bonus Action and +4 damage until end of turn, then Slowed for 1 turn.' },
-          { id: 'no', name: 'No — hold it', description: 'Keep the once-per-arena Overclock for a later turn.' },
-        ],
-      });
-      return true;
-    },
-    // Sparkbearer <redacted> Polarity (choice): at the start of each turn the
-    // PLAYER chooses Attract or Repel. Attract pulls enemies within 3 hexes
-    // 1 hex toward the sparkbearer; Repel pushes enemies that end their
-    // movement adjacent to the sparkbearer <redacted> hex away (see executeMove).
-    sparkbearer_magnetic_polarity(state, ctx) {
-      const u = ctx.unit;
-      const m = ctx.mechanic || {};
-      pushPendingChoice(state, {
-        choiceId: 'sparkbearer_magnetic_polarity',
-        unitUid: u.uid, unitName: u.name,
-        title: 'Magnetic Polarity',
-        description: m.description || 'Choose a polarity for this turn.',
-        options: [
-          { id: 'attract', name: 'Attract', description: 'Enemies within 3 hexes are pulled 1 hex toward you.' },
-          { id: 'repel', name: 'Repel', description: 'Enemies that end their movement adjacent to you are pushed 1 hex away.' },
-        ],
-      });
-      return true;
-    },
+    // ALT redesign: Overclock Core, Master Brewer and Siege Mode are
+    // skill-bar abilities now (effect types overclock_core, master_brewer,
+    // siege_mode_toggle in executeAbility) — no turn-start choice prompts.
     // Order Bandits Salvage Discipline: when an ally is slain, the survivor
     // immediately moves up to 3 hexes for free.
     order_bandits_salvage_discipline(state, ctx) {
@@ -4784,6 +5352,43 @@
         return { unitUid: hero.uid, unitName: hero.name, reactionId: r.id, reactionName: r.name, description: r.description || '', trigger: trig, attackerUid: enemy.uid, attackerName: enemy.name, key };
       }
     }
+    // ALT redesign: ally-protection reactions (Interceptor Drone, Riposte
+    // Guard) — ask before the enemy damages ANY hero, and Booby Trap when
+    // the enemy could move adjacent to the Demolisher.
+    for (const hero of sortedTargets || []) {
+      if (hero.knockedOut || hero.dead) continue;
+      const basic = enemy.abilities.find(a => a.isBasicAttack);
+      const canBasic = basic && getAbilityAreaPreview(state, enemy, basic, { q: hero.q, r: hero.r }).valid;
+      const canSpecial = !canBasic && enemy.abilities.some(a => !a.isBasicAttack && !a.isCommonAction && (a.costType || 'action') === 'action' && canUseAbility(enemy, a, state).ok && getAbilityAreaPreview(state, enemy, a, { q: hero.q, r: hero.r }).valid);
+      if (!canBasic && !canSpecial) continue;
+      for (const protector of state.units) {
+        if (protector.team !== 'heroes' || protector.knockedOut || protector.dead || protector.uid === hero.uid) continue;
+        const r = (protector.reactions || []).find(x => x.trigger === 'on_ally_damaged' && isReactionUsableNow(protector, x, state));
+        if (!r) continue;
+        // Interceptor Drone only reaches allies within 3; Riposte Guard
+        // only answers when the attacker is adjacent to the Guardian.
+        if (r.halveDamage && Hex.hexDistance(protector, hero) > (r.protectRange || 3)) continue;
+        if (r.fixedDamage !== undefined && Hex.hexDistance(protector, enemy) > 1) continue;
+        const key = keyFor(protector, r);
+        if (declined[key] || protector._reactionApprovedId === r.id) continue;
+        return { unitUid: protector.uid, unitName: protector.name, reactionId: r.id, reactionName: r.name, description: r.description || '', trigger: 'on_ally_damaged', attackerUid: enemy.uid, attackerName: enemy.name, key };
+      }
+    }
+    // Booby Trap: the enemy has movement left, cannot attack anyone yet,
+    // and could end its move adjacent to the Demolisher.
+    if ((enemy.movLeft || 0) > 0) {
+      const trapper = state.units.find(u => u.team === 'heroes' && !u.knockedOut && !u.dead &&
+        (u.reactions || []).some(x => x.trigger === 'on_enemy_move_adjacent' && isReactionUsableNow(u, x, state)));
+      if (trapper) {
+        const r = trapper.reactions.find(x => x.trigger === 'on_enemy_move_adjacent' && isReactionUsableNow(trapper, x, state));
+        if (Hex.hexDistance(enemy, trapper) <= (enemy.movLeft || 0) + 1) {
+          const key = keyFor(trapper, r);
+          if (!declined[key] && trapper._reactionApprovedId !== r.id) {
+            return { unitUid: trapper.uid, unitName: trapper.name, reactionId: r.id, reactionName: r.name, description: r.description || '', trigger: 'on_enemy_move_adjacent', attackerUid: enemy.uid, attackerName: enemy.name, key };
+          }
+        }
+      }
+    }
     // Opportunity pre-scan: enemy cannot attack anyone in range, has movement,
     // and is standing in a hero's melee reach.
     const basic = enemy.abilities.find(a => a.isBasicAttack);
@@ -4856,37 +5461,21 @@
     const vfxEvents = [];
     const log = (msg) => { if (state) state.logs.push(msg); };
     switch (choice.choiceId) {
-      case 'sparkbearer_magnetic_polarity': {
+      case 'master_brewer': {
+        // ALT redesign: one tonic for the whole party.
         if (!unit) return { ok: false, reason: 'Unit not found.' };
-        if (selectionId === 'attract' || selectionId === 'repel') {
-          unit._polarity = selectionId;
-          if (selectionId === 'attract') {
-            let n = 0;
-            for (const foe of state.units) {
-              if (foe.team === unit.team || foe.dead || foe.knockedOut) continue;
-              if (Hex.hexDistance(unit, foe) <= 3 && Hex.hexDistance(unit, foe) > 1) {
-                n += pullTargetToward(state, unit, foe, 1, vfxEvents);
-              }
-            }
-            if (n > 0) log(`🧲 Magnetic Polarity! ${unit.name} pulls ${n} ${n === 1 ? 'enemy' : 'enemies'} 1 hex closer!`);
-            else log(`🧲 Magnetic Polarity! ${unit.name} sets Attract (no enemy in range to pull).`);
-          } else {
-            log(`🧲 Magnetic Polarity! ${unit.name} sets Repel (enemies ending movement adjacent are pushed 1 hex away).`);
-          }
-        }
-        return { ok: true, vfxEvents };
-      }
-      case 'forged_overclock': {
-        if (!unit) return { ok: false, reason: 'Unit not found.' };
-        if (selectionId === 'yes') {
-          unit.mechanicUsedOnce = unit.mechanicUsedOnce || {};
-          unit.mechanicUsedOnce.forged_overclock = true;
-          unit.bonusActionsLeft = (unit.bonusActionsLeft || 0) + 1;
-          unit._overclockDamageFlat = 4; // ALT fixed: was +1d6
-          addOrRefreshCondition(unit, { id: 'slowed', duration: 1 });
-          log(`⚡ Overclock Core! ${unit.name} gains +1 Bonus Action and +4 damage (then overheats: Slowed)!`);
+        const allies = state.units.filter(u => u.team === unit.team && !u.dead && !u.knockedOut);
+        if (selectionId === 'vitality') {
+          for (const al of allies) healUnit(state, al, 6, unit);
+          log(`⚗️ Master Brewer! ${unit.name} serves Vitality — the whole party heals +6 HP!`);
+        } else if (selectionId === 'swiftness') {
+          for (const al of allies) addOrRefreshCondition(al, { id: 'swiftness', duration: 99, moveBonus: 2 });
+          log(`⚗️ Master Brewer! ${unit.name} serves Swiftness — the whole party gains +2 movement until end of arena!`);
+        } else if (selectionId === 'iron') {
+          for (const al of allies) { al.shield = (al.shield || 0) + 4; }
+          log(`⚗️ Master Brewer! ${unit.name} serves Iron — the whole party gains +4 Temp Shield!`);
         } else {
-          log(`⚡ ${unit.name} holds the Overclock for later this arena.`);
+          return { ok: false, reason: `unknown tonic "${selectionId}"` };
         }
         return { ok: true, vfxEvents };
       }

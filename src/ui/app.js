@@ -739,12 +739,16 @@
     const Combat = getEngine();
     const meta = Combat.CONDITION_META[cond.id] || { icon: '•', name: cond.id, describe: () => '' };
     const desc = meta.describe ? meta.describe(cond) : '';
-    const stackPrefix = (cond.potency || 1) > 1 ? `${cond.potency}× ` : '';
+    // ALT redesign: stacking conditions show their stack count, and every
+    // condition shows its owner hero (e.g. "Burning — Demolisher").
+    const stacks = cond.stacks || 0;
+    const stackPrefix = stacks > 1 ? `${stacks}× ` : (cond.potency || 1) > 1 ? `${cond.potency}× ` : '';
+    const ownerTag = meta.owner ? ` — ${meta.owner}` : '';
     return `
       <span class="cond-badge"
-        data-tip-title="${meta.icon} ${stackPrefix}${meta.name}"
+        data-tip-title="${meta.icon} ${stackPrefix}${meta.name}${ownerTag}"
         data-tip-body="${escapeAttr(desc)}">
-        ${meta.icon} ${stackPrefix}${meta.name} ${cond.duration < 50 ? `(${cond.duration}t)` : ''}
+        ${meta.icon} ${stackPrefix}${meta.name}${ownerTag} ${cond.duration < 50 ? `(${cond.duration}t)` : ''}
       </span>
     `;
   }
@@ -763,6 +767,15 @@
     if (unit.heroId === 'artificer') {
       const compAlive = st?.units?.some(x => x.isSummon && x.ownerUid === unit.uid && !x.dead && !x.knockedOut);
       parts.push(`⚙️ <strong>Clockwork Turret:</strong> ${compAlive ? 'Deployed in the field' : 'Deploy Clockwork Turret (▲) to call one'}`);
+    }
+    if (unit.heroId === 'sparkbearer') {
+      parts.push(`🏰 <strong>Siege Mode:</strong> ${unit._siegeMode ? 'ON — cannot move, +2 damage, +1 range' : 'OFF — toggle it on the skill bar to plant yourself'}`);
+    }
+    if (unit.heroId === 'warrior') {
+      const oc = unit.conditions?.find(c => c.id === 'overclocked');
+      const oh = unit.conditions?.find(c => c.id === 'overheated');
+      if (oc) parts.push(`⚡ <strong>Overclocked:</strong> +1 Bonus Action, +4 damage until end of turn — then Overheated!`);
+      else if (oh) parts.push(`🌡️ <strong>Overheated:</strong> cannot use Overclock for ${oh.duration} more turn(s).`);
     }
     if (unit.regenPerTurn > 0) {
       parts.push(`🌿 <strong>Regeneration:</strong> +${unit.regenPerTurn} HP at the start of each turn!`);
@@ -1417,6 +1430,21 @@
         costDesc = `${'◆'.repeat(ab.actionCost)} (${ab.actionCost} Action)`;
       }
 
+      // ALT redesign: tooltips show the condition owner tag
+      // (e.g. "Burning — Demolisher") for every condition the ability applies.
+      const condOwnerIds = [];
+      if (ab.onHitCondition) condOwnerIds.push(ab.onHitCondition.id);
+      if (ab.applyCondition) condOwnerIds.push(ab.applyCondition.id);
+      if (ab.secondaryOnHitCondition) condOwnerIds.push(ab.secondaryOnHitCondition.id);
+      if (ab.secondaryApplyCondition) condOwnerIds.push(ab.secondaryApplyCondition.id);
+      if (ab.overclockedApplyCondition) condOwnerIds.push(ab.overclockedApplyCondition.id);
+      if (ab.overloadStacks) condOwnerIds.push('overloaded');
+      const condOwnerLine = [...new Set(condOwnerIds)].map(id => {
+        const m = Combat.CONDITION_META?.[id];
+        return m ? `${m.icon} ${m.name}${m.owner ? ` — ${m.owner}` : ''}` : id;
+      }).join(' • ');
+      const skillBarTag = ab.isSkillBar ? ' • ⚙️ Mechanic Skill' : '';
+
       // ALT: fixed damage, always hits — no roll, no save, no crit line.
       let rollLine = 'Tactical Skill';
       if (isGW2()) {
@@ -1447,8 +1475,9 @@
             </div>
           </div>
         </div>
-        <div style="font-size:0.78rem;color:#38bdf8;margin-bottom:4px">${rollLine}</div>
+        <div style="font-size:0.78rem;color:#38bdf8;margin-bottom:4px">${rollLine}${skillBarTag}</div>
         <div style="font-size:0.76rem;color:#e2e8f0">${ab.description}</div>
+        ${condOwnerLine ? `<div style="margin-top:4px;font-size:0.74rem;color:#fde047">Conditions: ${condOwnerLine}</div>` : ''}
         ${cd > 0 ? `<div style="margin-top:5px;font-size:0.74rem;color:${isPrep ? '#fde047' : '#f87171'};font-weight:700">
           ${isPrep ? `⏳ In initial Preparation (${cd} turn left)` : `⏳ On Cooldown (${cd} turn left)`}
         </div>` : !check.ok ? `<div style="margin-top:5px;font-size:0.74rem;color:#f87171;font-weight:700">⚠️ ${check.reason}</div>` : ''}
@@ -1568,8 +1597,8 @@
       setTimeout(() => handleArenaOutcome(), 550);
       return;
     }
-    // ALT choice UI: the next unit's turn-start choices (Sparkbearer
-    // Polarity, Forged Overclock) prompt before that unit acts.
+    // ALT choice UI: any pending choice (e.g. Master Brewer tonic) prompts
+    // before the next unit acts.
     await drainPendingChoices();
     refreshCombatUI();
     checkIfEnemyTurnNeedsToRun();
