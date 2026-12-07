@@ -134,10 +134,12 @@
   }
 
   // ==================== FACTION SELECTION (ALT) ====================
-  // ALT: the Order is the only faction for now (Impure/Ascended come
-  // later). Mercenaries are REMOVED entirely in ALT — a random party
-  // contradicts the hero-picker experiment (the point is choosing 3 of 6
-  // deliberately), and the faction screen is trivial: one card, the Order.
+  // ALT: Order and Impure are playable; Ascended heroes do not exist
+  // yet, and Mercenaries (a random cross-faction party) arrive only
+  // with the Ascended (IMPURE_DESIGN.md §9) — both stay HIDDEN so no
+  // random party can be picked yet. Each faction plays separately:
+  // pick 3 of its 6 heroes, no mixing.
+  const PLAYABLE_FACTIONS = ['order', 'impure'];
   function getHeroDef(heroId) {
     const db = App.db || App.dbBg3;
     return (db && db.heroes || []).find(h => h.id === heroId) || (db && db.heroes || [])[0] || null;
@@ -159,39 +161,44 @@
   }
 
   function buildFactionDrafts(factionId) {
-    // Only 'order' exists in ALT; any other id falls back to the Order.
-    const heroes = (App.db.heroes || []).slice(0, 3);
-    App.partyDraftBg3 = heroes.map(h => makeHeroDraft(h.id)).filter(Boolean);
+    // Drafts are the first 3 heroes of the chosen faction; the party
+    // screen lets the player swap any slot for another hero of the SAME
+    // faction (no mixing — IMPURE_DESIGN.md §9).
+    const heroes = (App.db.heroes || []).filter(h => h.factionId === factionId);
+    App.partyDraftBg3 = heroes.slice(0, 3).map(h => makeHeroDraft(h.id)).filter(Boolean);
     App.partyDraft = App.partyDraftBg3;
   }
 
   function renderFactionScreen() {
     const container = document.getElementById('faction-grid');
     const heroes = App.db.heroes || [];
-    const fac = (App.db.factions || []).find(f => f.id === 'order');
-    container.innerHTML = `
-      <button class="faction-card ornate-window ornate-corners" data-faction-id="order" style="--faction-color:${(fac && fac.color) || '#38bdf8'}">
+    const facs = (App.db.factions || []).filter(f => PLAYABLE_FACTIONS.includes(f.id));
+    container.innerHTML = facs.map(fac => {
+      const facHeroes = heroes.filter(h => h.factionId === fac.id);
+      return `
+      <button class="faction-card ornate-window ornate-corners" data-faction-id="${fac.id}" style="--faction-color:${fac.color || '#38bdf8'}">
         <div class="faction-card-head">
-          ${Icons.getClassIcon('warrior', 40)}
+          ${Icons.getClassIcon(fac.emblemClass || 'warrior', 40)}
           <div>
-            <strong>${fac ? fac.name : 'The Order'}</strong>
-            <span>${fac ? fac.tagline : 'Discipline, Blackpowder Industry & Unyielding Law'}</span>
+            <strong>${fac.name}</strong>
+            <span>${fac.tagline || ''}</span>
           </div>
         </div>
-        <p>${fac ? fac.description : 'The only faction in this test version.'}</p>
+        <p>${fac.description || ''}</p>
         <div class="faction-races">
-          ${heroes.map(h => `<span class="faction-race-chip">${h.name}</span>`).join('')}
+          ${facHeroes.map(h => `<span class="faction-race-chip">${h.name}</span>`).join('')}
         </div>
-        <div class="faction-card-cta">Choose the Order →</div>
-      </button>
-    `;
+        <div class="faction-card-cta">Choose the ${fac.name} →</div>
+      </button>`;
+    }).join('');
     const sub = document.getElementById('faction-subtitle');
-    if (sub) sub.textContent = 'v3.5 — The Order only (Impure and Ascended come later) • 6 ready-made heroes • Pick 3 • Attacks always hit for fixed damage';
+    if (sub) sub.textContent = 'v3.5 — Order & Impure • 6 ready-made heroes each • Pick 3 within one faction • Attacks always hit for fixed damage';
   }
 
   function chooseFaction(factionId) {
-    App.selectedFactionId = 'order';
-    buildFactionDrafts('order');
+    const id = PLAYABLE_FACTIONS.includes(factionId) ? factionId : 'order';
+    App.selectedFactionId = id;
+    buildFactionDrafts(id);
     renderPartyScreen();
     showScreen('party-screen');
   }
@@ -265,11 +272,11 @@
   }
 
   // Every non-basic ability ALWAYS has a cost in ALT: cooldown, charges
-  // per arena, own-HP cost, or a use condition. The basic attack is the
-  // only cost-free ability.
+  // per arena, own-HP cost, or a use condition. The basic attack is
+  // cost-free EXCEPT the Fleshweaver's Blood Lash (2 HP — Blood Magic).
   function abilityCostLine(ab) {
     if (!ab) return '';
-    if (ab.isBasicAttack) return 'No cost';
+    if (ab.isBasicAttack) return ab.hpCost ? `Costs ${ab.hpCost} HP` : 'No cost';
     const parts = [];
     if (ab.cooldown) parts.push(`Cooldown ${ab.cooldown} turn${ab.cooldown > 1 ? 's' : ''}`);
     if (ab.chargesPerArena) parts.push(`${ab.chargesPerArena} charge${ab.chargesPerArena > 1 ? 's' : ''} per arena`);
@@ -414,9 +421,11 @@
     const fHint = document.getElementById('party-footer-hint');
     const startBtn = document.getElementById('btn-start-run');
 
+    const fac = (App.db.factions || []).find(f => f.id === (App.selectedFactionId || 'order'));
+    const facName = fac ? fac.name : 'The Order';
     if (hTitle) hTitle.textContent = 'Chronicles of the Arena — ALT Test Version';
-    if (hSub) hSub.textContent = 'The Order • 6 ready-made heroes • Pick 3 • Always hits, fixed damage';
-    if (fHint) fHint.innerHTML = '⚔️ <strong>ALT — fixed damage, no dice:</strong> every attack always hits for fixed damage. Pick <strong>3 of the 6 Order heroes</strong> — each hero has a fixed weapon, a mechanic, and learns a new ability or an upgrade after every won arena.';
+    if (hSub) hSub.textContent = `${facName} • 6 ready-made heroes • Pick 3 • Always hits, fixed damage`;
+    if (fHint) fHint.innerHTML = `⚔️ <strong>ALT — fixed damage, no dice:</strong> every attack always hits for fixed damage. Pick <strong>3 of the 6 ${facName} heroes</strong> — each hero has a fixed weapon, a mechanic, and learns a new ability or an upgrade after every won arena.`;
     if (startBtn) startBtn.textContent = 'Begin Expedition (Battle 1) ⚔️';
     renderPartyScreenBG3();
   }
@@ -429,6 +438,12 @@
   function renderPartyScreenBG3() {
     const container = document.getElementById('party-grid');
     const heroes = App.db.heroes || [];
+    // No mixing (IMPURE_DESIGN.md §9): the picker only offers heroes of
+    // the faction chosen on the faction screen.
+    const factionId = App.selectedFactionId || 'order';
+    const fac = (App.db.factions || []).find(f => f.id === factionId);
+    const facName = fac ? fac.name : 'The Order';
+    const factionHeroes = heroes.filter(h => h.factionId === factionId);
     const pickedIds = App.partyDraft.map(h => h.heroId);
 
     container.innerHTML = App.partyDraft.map((hero, idx) => {
@@ -470,7 +485,7 @@
             <div class="builder-identity">
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <label style="font-size:0.7rem;color:var(--gold-bright);font-weight:800">HERO ${idx + 1}</label>
-                <span style="font-size:0.7rem;color:var(--cyan);font-weight:700">${def.raceLabel || ''} • The Order</span>
+                <span style="font-size:0.7rem;color:var(--cyan);font-weight:700">${def.raceLabel || ''} • ${facName}</span>
               </div>
               <input type="text" maxlength="18" value="${hero.name}" data-action="hero-name" data-idx="${idx}">
             </div>
@@ -478,9 +493,9 @@
 
           <div class="icon-select-row">
             <div class="field-group" style="flex:1">
-              <label>Hero (pick 3 of the 6 Order heroes — no duplicates)</label>
+              <label>Hero (pick 3 of the 6 ${facName} heroes — no duplicates)</label>
               <select data-action="hero-pick" data-idx="${idx}">
-                ${heroes.map(h => {
+                ${factionHeroes.map(h => {
                   const taken = pickedIds.includes(h.id) && h.id !== def.id;
                   return `<option value="${h.id}" ${h.id === def.id ? 'selected' : ''} ${taken ? 'disabled' : ''}>${h.name} — ${h.raceLabel} (HP ${h.baseHp})</option>`;
                 }).join('')}
@@ -493,7 +508,7 @@
           <div class="derived-strip">
             <div class="derived-pill" style="cursor:help" data-tip-title="Max HP" data-tip-body="${heroHpTip(def, hero.level || 1)}"><span>HP</span><strong>${derived.maxHp} HP</strong></div>
             <div class="derived-pill" style="cursor:help" data-tip-title="Free Movement" data-tip-body="${heroSpeedTip(def)}"><span>FREE MOV</span><strong>${derived.baseSpeed} hex</strong></div>
-            <div class="derived-pill" style="cursor:help" data-tip-title="Basic Attack (fixed weapon — no cost, always hits)" data-tip-body="${escapeAttr(basic ? (basic.description || basicLine) : '')}"><span>BASIC</span><strong>${basic ? BG3Combat.formatFixedDamage(basic.fixedDamage, 0, basic.damageType || '') : '-'}</strong></div>
+            <div class="derived-pill" style="cursor:help" data-tip-title="Basic Attack (fixed weapon — ${basic.hpCost ? `costs ${basic.hpCost} HP, ` : 'no cost, '}always hits)" data-tip-body="${escapeAttr(basic ? (basic.description || basicLine) : '')}"><span>BASIC</span><strong>${basic ? BG3Combat.formatFixedDamage(basic.fixedDamage, 0, basic.damageType || '') : '-'}</strong></div>
             ${derived.damageReduction ? `<div class="derived-pill" style="cursor:help" data-tip-title="Damage Reduction" data-tip-body="Subtracts ${derived.damageReduction} from every hit taken (minimum 1 damage)."><span>DR</span><strong>${derived.damageReduction}</strong></div>` : ''}
           </div>
 
@@ -520,8 +535,8 @@
             ` : ''}
             ${basic ? `
               <div class="mini-skill-chip"
-                data-tip-title="${escapeAttr(basic.name)} (🟢 ●)"
-                data-tip-body="${escapeAttr(basic.description || basicLine)}">
+                data-tip-title="${escapeAttr(basic.name)} (🟢 ●${basic.hpCost ? ` 🩸${basic.hpCost}` : ''})"
+                data-tip-body="${escapeAttr(basic.description || basicLine)}${basic.hpCost ? ` — Costs ${basic.hpCost} HP (blood)` : ''}">
                 ${Icons.getAbilityIcon(basic, 24)}
                 <span>${basic.name}</span>
               </div>
@@ -533,7 +548,7 @@
     }).join('');
 
     document.getElementById('meta-progress-label').textContent =
-      `Best Run: Battle ${App.meta.bestArenaBg3 || 0}/10 • The Order: 6 heroes • Fixed damage, always hits`;
+      `Best Run: Battle ${App.meta.bestArenaBg3 || 0}/10 • ${facName}: 6 heroes • Fixed damage, always hits`;
   }
 
   // ==================== ARENA & COMBAT LOOP ====================
@@ -777,6 +792,27 @@
       const oh = unit.conditions?.find(c => c.id === 'overheated');
       if (oc) parts.push(`⚡ <strong>Overclocked:</strong> +1 Bonus Action, +4 damage until end of turn — then Overheated!`);
       else if (oh) parts.push(`🌡️ <strong>Overheated:</strong> cannot use Overclock for ${oh.duration} more turn(s).`);
+    }
+    if (unit.heroId === 'ghoulkin_stalker') {
+      // v3.5 Impure: Lone Wolf state, like Siege Mode / Overclocked
+      // above. The engine exports isLoneWolfActive; the manual count
+      // is the fallback if the export ever goes missing.
+      const Combat = getEngine();
+      let lw = false;
+      if (Combat.isLoneWolfActive) {
+        lw = Combat.isLoneWolfActive(st, unit);
+      } else if (st?.units) {
+        let enemiesNear = 0, alliesNear = 0;
+        for (const u of st.units) {
+          if (u.uid === unit.uid || u.dead || u.knockedOut) continue;
+          const dq = u.q - unit.q, dr = u.r - unit.r;
+          if (Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)) > 3) continue;
+          if (u.team !== unit.team) enemiesNear++;
+          else if (!u.isSummon) alliesNear++;
+        }
+        lw = enemiesNear === 1 && alliesNear === 0;
+      }
+      parts.push(`🐺 <strong>Lone Wolf:</strong> ${lw ? 'ACTIVE — +3 damage, −2 damage taken (alone with exactly 1 enemy within 3)' : 'inactive — needs exactly 1 enemy within 3 hexes and no allies within 3'}`);
     }
     if (unit.regenPerTurn > 0) {
       parts.push(`🌿 <strong>Regeneration:</strong> +${unit.regenPerTurn} HP at the start of each turn!`);
@@ -1516,6 +1552,12 @@
           if (!anim) anim = settled.anim;
         }
         await playAndSettlePlayerAction(anim);
+      } else if (res.reason) {
+        // v3.5 Impure: surface engine refusals the pre-check cannot see
+        // (e.g. Blood Tithe's 1-HP floor — canUseAbility has no target
+        // hex, so the button looks usable until the click is refused).
+        st.logs.push(`⚠️ ${res.reason}`);
+        refreshCombatUI();
       }
       return;
     }

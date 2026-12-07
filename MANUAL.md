@@ -2,7 +2,9 @@
 
 > **v3.5** — the new version, branched from v3 (2026-12-06), on the way to v4. **v3 is untouched.** This manual describes the v3.5 system only. If something here contradicts the v3 manual, this one is right for this build.
 >
-> **Redesign (2026-12-06):** the six heroes were rebuilt around a **condition table** — each hero owns distinct conditions, each ability has a distinct job, and three mechanics live on the **skill bar**. Elemental damage resistance is gone, no ability costs your own HP, and ability text shows only the damage number (no damage-type words).
+> **Redesign (2026-12-06):** the six heroes were rebuilt around a **condition table** — each hero owns distinct conditions, each ability has a distinct job, and three mechanics live on the **skill bar**. Elemental damage resistance is gone, and ability text shows only the damage number (no damage-type words).
+>
+> **Impure faction (2026-12-07):** six more heroes — Orckin Warlord, Orckin Anomaly, Beastkin Barbarian, Beastkin Beastmaster, Ghoulkin Fleshweaver, Ghoulkin Stalker — with their own conditions, mechanics, pets, and **blood costs** (own-HP costs return, but only for the Anomaly and the Fleshweaver, where they are the identity — see §6). Each faction plays separately: pick 3 of 6 within one faction, no mixing. Mercenaries arrive only with the Ascended.
 
 ## 1. The fixed-damage core — no d20, ever
 
@@ -12,7 +14,7 @@
 - Combat is turn-based on a **15×13 hex grid**, 3-hero party, 10 arenas, fog of war, waves and objectives (eliminate / survive / capture / boss).
 - **There is no loot system** (same as v3 — runes and equipment loot were removed). Progression is the level-up choice only (see §5).
 
-## 2. The condition table — 16 conditions, one owner each
+## 2. The condition table — 23 conditions, one owner each (2 shared)
 
 Every condition belongs to one hero. Tooltips and condition badges show the owner (e.g. "Burning — Demolisher"). Durations tick down at the end of the affected unit's own turn unless noted.
 
@@ -34,10 +36,21 @@ Every condition belongs to one hero. Tooltips and condition badges show the owne
 | **Asleep** | Alchemist | Skips its next turn. Wakes up if damaged by an attack or ability (not by its own poison/burn/bleed ticks). |
 | **Overloaded** | Sparkbearer | Stacks (max 3): +1 damage taken from lightning per stack. At 3 stacks it discharges for 6 damage and all stacks clear. |
 | **Blinded** | Sparkbearer | Deals −2 damage and cannot use reactions. |
+| **Terrified** | Orckin Warlord | −2 damage on attacks, 2 turns. |
+| **Irradiated** | Orckin Anomaly | Takes 2 damage at the start of its turn, 2 turns. |
+| **Staggered** | Beastkin Barbarian | Cannot make opportunity attacks; loses its Bonus Action on its next turn. |
+| **Marked** | Beastkin Beastmaster | The Beastmaster's Beast deals +3 damage to this target. |
+| **Diseased** | Ghoulkin Fleshweaver | Takes 2 damage at the start of its turn, 2 turns. |
+| **Withered** | Ghoulkin Fleshweaver | −2 damage on attacks, 2 turns. |
+| **Hunted** | Ghoulkin Stalker | Takes +2 damage from the Stalker's attacks, 2 turns. |
+
+**Shared conditions:** **Prone** (−2 damage, 1 turn) is used by the Warrior, the Warlord, the Anomaly and the Barbarian; **Bleeding** (3 damage at the start of its turn, 2 turns) is shared by the Warrior and the Barbarian. What matters is that each hero's *collection* feels distinct, not that every condition is exclusive.
 
 ## 3. The heroes — ready-made, pick 3 of 6
 
-There are no races and no classes in ALT. Each hero is a complete, fixed identity: a mechanic, two passives, one reaction (the Guardian has two — see below), a fixed starting weapon (the basic attack), a starter ability, and a pool of 7 more abilities to unlock. The party is **3 heroes chosen from the 6 Order heroes** — no duplicates. The Order is the only faction for now (Impure and Ascended heroes come later); **Mercenaries are removed entirely**.
+There are no races and no classes in ALT. Each hero is a complete, fixed identity: a mechanic, two passives, one reaction (the Guardian has two — see below), a fixed starting weapon (the basic attack), a starter ability, and a pool of 7 more abilities to unlock. The party is **3 heroes chosen from the 6 heroes of ONE faction** — Order or Impure — no duplicates, **no mixing** between factions. The Ascended are not built yet; **Mercenaries** (a random cross-faction trio) arrive only when the Ascended do, as a 4th faction.
+
+### The Order heroes
 
 | Hero | HP / +Lv | Move | Basic attack (fixed weapon) | Mechanic |
 |---|---|---|---|---|
@@ -68,6 +81,46 @@ Every hero starts with the basic attack + **1 starter ability** (fixed). The oth
 - **Alchemist** (starter: **Healing Draught** — Bonus, heal 8 to an ally within 5, revives a downed ally, CD 2) · **Poison Bomb** (8, burst 1, range 5, CD 3, Poisoned 2) · **Acid Spray** (7, range 4, CD 2, Corroded 2) · **Stoneskin Tonic** (Bonus, +8 Temp Shield to yourself or an ally within 4, CD 3) · **Adrenal Draught** (Bonus, an ally within 4 gains +2 movement and +2 damage until your next turn, CD 3) · **Sleeping Gas** (5, range 4, 2 charges/arena, Poisoned 2 — if the target is ALREADY Poisoned it also falls Asleep 1) · **Volatile Concoction** (11, range 5, 1 charge/arena, +4 vs Corroded) · **Mending Mist** (Bonus, cleanse all conditions from allies within 3, CD 3).
 - **Sparkbearer** (starter: **Chain Lightning** — 8, range 6, CD 2, chains to a second enemy within 3 for 5, 1 Overload stack to both) · **Fire Lance** (8, range 7, CD 2) · **Gravitic Crush** (9, range 5, CD 3, Blinded 1) · **Static Field** (Bonus, 1-hex field within 5 for 2 turns: enemies entering take 5 and gain 1 Overload stack, CD 3) · **Overload** (12, range 6, 1 charge/arena, discharges all Overload stacks on the target for +2 per stack) · **Storm Burst** (6, burst 1, range 6, CD 3, 1 Overload stack to each) · **Siphon** (6, range 5, CD 2, you gain Temp Shield equal to the damage dealt) · **Blinding Flash** (4, burst 1, range 5, CD 2, Blinded 1).
 
+### The Impure heroes (2026-12-07)
+
+Survivors of an ancient meteor strike that twisted land and flesh alike. Grey-skinned Orckin, feral Beastkin, and flesh-consuming Ghoulkin win through **ADAPTATION**: their bodies learn from every wound, every kill, every battlefield — mutation is their technology. They face the same 10 arenas and the same enemies as the Order.
+
+| Hero | HP / +Lv | Move | Basic attack (fixed weapon) | Mechanic |
+|---|---|---|---|---|
+| **Orckin Warlord** | 21 / +4 | 5 | Commander's Blade — 5, range 1 | **Goblin Squire** — starts each arena with his Goblin Squire pet (10 HP +2/level, Rusty Dagger 3, range 1, speed 5, +1 damage per 3 levels; acts right after the Warlord). |
+| **Orckin Anomaly** | 24 / +4 | 4 | Mutant Slam — 6, range 2 (spear reach; OA threat is still adjacent-only) | **Unstable Mutation** — **Thorns 3** (+3 every 3 levels: Lv1 3, Lv4 6, Lv7 9, Lv10 12; melee attackers take it back) and enemies adjacent to him become **Irradiated** at the start of their turn. |
+| **Beastkin Barbarian** | 22 / +4 | 6 | Greataxe — 6, range 1 | **Unstoppable** — never provokes opportunity attacks, including with ranged attacks while adjacent; ignores difficult terrain. |
+| **Beastkin Beastmaster** | 19 / +4 | 5 | Hunting Bow — 4, range 6 | **Beast Bond** — starts each arena with his Beast pet (16 HP +3/level, Savage Bite 6, range 1, speed 6, +1 damage per 3 levels, regenerates 2 HP at the start of its own turn; acts right after the Beastmaster). |
+| **Ghoulkin Fleshweaver** | 18 / +4 | 5 | Blood Lash — 4, range 4, **costs 2 HP** | **Blood Magic** — ALL his abilities cost blood (own HP), including his basic attack; when anyone dies (ally or enemy) he heals 4 HP (6 with Malleable Flesh). |
+| **Ghoulkin Stalker** | 17 / +4 | 6 | Twin Daggers — 5, range 1 | **Lone Wolf** — alone with exactly 1 enemy within 3 hexes and no allies within 3: **+3 damage, −2 damage taken**. Pets do not count as allies. The mechanic box shows whether Lone Wolf is ACTIVE or inactive. |
+
+Passives and reactions per Impure hero (all verified working):
+
+- **Warlord** — Passives: **Battle Command** (allies within 3 hexes deal +1 damage); **Intimidating Presence** (enemies within 2 hexes deal −1 damage). Reaction: **Covering Blow** (when an ally within 3 hexes is attacked, strike the attacker for 5; CD 2).
+- **Anomaly** — Passives: **Massive Frame** (immune to push/pull); **Mutant Resistance** (immune to debuffs/conditions). Reaction: **Acidic Spew** (when an ally within 3 hexes is attacked, spray acid at the attacker for 5; CD 2).
+- **Barbarian** — Passives: **Greater Beastkin Regeneration** (heal 2 HP at the start of your turn); **Primal Fury** (+2 damage while below half HP). Reaction: **Brutal Counter** (when hit in melee, counter-attack for 5; CD 2).
+- **Beastmaster** — Passives: **Hunter's Mark** (your attacks apply **Marked** for 2 turns — the Beast deals +3 damage to Marked targets); **Beast Care** (the Beast regenerates 2 HP at the start of your turn, and you regenerate 1 HP). Reaction: **Protective Snarl** (when the Beast is attacked, shoot the attacker for 4; CD 2).
+- **Fleshweaver** — Passives: **Malleable Flesh** (healing you do is increased by 2 — applies to Mend Flesh, Leech, Blood Tithe, Death Feast and Reconstruct); **Thick Blood** (DR 1 — takes 1 less damage from attacks). Reaction: **Blood Shield** (when an ally within 3 hexes is attacked, spend 2 HP to grant that ally +4 Temp Shield; CD 2).
+- **Stalker** — Passives: **Death Feast** (heal 3 HP when anyone dies, ally or enemy); **Assassin's Focus** (+2 damage against enemies below half HP). Reaction: **Shadow Step** (when an enemy moves adjacent to you, move up to 2 hexes away; CD 2; off-turn movement never provokes OAs).
+
+### Impure hero abilities (starter + pool of 7 more)
+
+- **Warlord** (starter: **Rallying Cry** — Bonus, CD 2: allies within 4 gain +4 Temp Shield) · **Terrifying Roar** (3 to all enemies within 3 + Terrified 2, CD 3) · **Commanding Strike** (6, range 1, CD 2; one ally within 3 makes a **free basic attack** against the same target — the ally must be in range with its own basic attack; if the ally is the Fleshweaver, the free attack costs 2 HP, and if paying would drop him below 1 HP the free attack does not happen) · **Flanking Orders** (Bonus, CD 2: one ally within 4 moves up to 3 hexes — off-turn movement never provokes OAs) · **Execution Order** (9, range 1, CD 2; +3 vs Terrified) · **War Banner** (1 charge/arena, CD 3: plant a banner on a hex within 2; allies within 3 of it deal +2 damage for 3 turns) · **Crushing Command** (7, range 1, CD 2, Prone 1) · **Goblin Gambit** (Bonus, CD 2: the Goblin Squire moves up to 4 hexes and attacks a target within 6 for 4).
+- **Anomaly** (starter: **Acid Vomit** — 6, burst 1, range 3, CD 2, **costs 2 HP**, Irradiated 2) · **Sweeping Slam** (7 to ALL enemies within 2 hexes — his full spear reach, CD 2) · **Radioactive Roar** (enemies within 2 become Irradiated 2, CD 3) · **Mutant Charge** (charge, CD 2: move up to 3 hexes toward an enemy within 4, then 8 + Prone 1) · **Flesh Knit** (Bonus, CD 3: heal self 6) · **Unstable Eruption** (8 to enemies within 1 + Irradiated, CD 3, **costs 3 HP**) · **Spiked Growth** (Bonus, CD 2: +4 Temp Shield and +3 Thorns until your next turn) · **Devour** (8, range 2, CD 3; if the target dies, heal 6).
+- **Barbarian** (starter: **Javelin Throw** — Bonus, CD 2: 3 at range 5 + Bleeding 2; his ranged attacks never provoke OAs) · **Piercing Javelin** (5, range 5, CD 2, Bleeding 2; the javelin pierces through, dealing 3 to an enemy adjacent to the target) · **Bull Rush** (charge, CD 2: move up to 3 hexes toward an enemy within 4, then 7 + push 2 + Prone 1) · **Whirlwind** (6 to ALL adjacent enemies, CD 3) · **Gore** (8, range 1, CD 2, **Staggered 2** — the target cannot make OAs and loses its Bonus Action on its next turn) · **Second Wind** (Bonus, CD 3: heal self 6) · **Skirmish Throw** (Bonus, CD 2: 3 at range 5 + Bleeding 2, then move up to 2 hexes) · **Executioner's Javelin** (7, range 5, CD 3, Bleeding 2; +3 vs below-half HP). His kit splits cleanly: melee is high upfront damage (greataxe 6, Gore 8, Whirlwind 6, Bull Rush 7), ranged is lower upfront damage + Bleeding.
+- **Beastmaster** (starter: **Snare Shot** — 4, range 6, CD 2, Marked 2) · **Piercing Arrow** (6, range 6, CD 2) · **Beast Mend** (Bonus, CD 2: heal the Beast for 8) · **Beast Hide** (Bonus, CD 3: the Beast gains +6 Temp Shield and DR 1 until your next turn) · **Volley** (4, burst 1, range 5, CD 3, Marked) · **Call the Beast** (1 charge/arena, CD 3: summon or revive the Beast at full HP adjacent to you; if it is alive, heal it to full) · **Tracking Shot** (5, range 6, CD 2; if the target is Marked, the Beast immediately attacks it for free — the Beast must be adjacent to the target) · **Killing Blow** (9, range 6, CD 3; +4 vs Marked). His attacks are weak but mark the prey; the Beast does the heavy killing — and the Beast is fragile on purpose, kept alive only by Beast Mend / Beast Hide.
+- **Fleshweaver** (starter: **Mend Flesh** — Bonus, CD 2, **costs 2 HP**: heal an ally within 4 for 8 — 10 with Malleable Flesh) · **Blood Boil** (6, range 4, CD 2, **costs 2 HP**, Diseased 2) · **Withering Touch** (5, range 1, CD 2, **costs 2 HP**, Withered 2) · **Flesh Wall** (Bonus, CD 3, **costs 3 HP**: an ally within 4 gains +8 Temp Shield) · **Bone Splinters** (7, burst 1, range 4, CD 3, **costs 3 HP**, Diseased) · **Leech** (6, range 4, CD 2, **costs 2 HP**; you heal 4 — 6 with Malleable Flesh) · **Reconstruct** (1 charge/arena, CD 3, **costs 4 HP**: revive a fallen ally within 4 at half HP + 2 from Malleable Flesh) · **Blood Plague** (all enemies within 2 become Diseased 2, CD 3, **costs 3 HP**).
+- **Stalker** (starter: **Off-Hand Slash** — Bonus, CD 1: 4, range 1 — the second dagger, so the two-dagger identity is there from level 1) · **Twin Strike** (7, range 1, CD 2) · **Lure** (Bonus, CD 2: pull an enemy within 4 hexes 2 hexes toward you — sets up the duel) · **Throat Cut** (8, range 1, CD 2, Hunted 2) · **Blood Bite** (7, range 1, CD 3; you heal 4) · **Shadowstep** (Bonus, CD 2: move up to 4 hexes) · **Death Mark** (Bonus, CD 3: an enemy within 4 becomes Hunted 2) · **Assassin's Blow** (11, range 1, CD 3; +4 if the target is Hunted or below half HP).
+
+### Pets — Goblin Squire & Beastmaster's Beast
+
+Both pets scale with their owner's level (like the Artificer's turret) and act right after their owner. Neither counts against the hero's 8-ability pool.
+
+| Pet | Owner | HP | Basic | Speed | Notes |
+|---|---|---|---|---|---|
+| Goblin Squire | Orckin Warlord | 10 + 2/level | Rusty Dagger — 3, range 1 | 5 | Damage +1 per 3 levels. |
+| Beastmaster's Beast | Beastkin Beastmaster | 16 + 3/level | Savage Bite — 6, range 1 | 6 | Damage +1 per 3 levels. Regenerates 2 HP at the start of its own turn. Fragile on purpose — it needs Beast Mend / Beast Hide. |
+
 ## 4. Skill-bar mechanics
 
 Three mechanics live on the skill bar as abilities (they are not in the level-up pool and cannot be unlearned):
@@ -75,11 +128,15 @@ Three mechanics live on the skill bar as abilities (they are not in the level-up
 - **Warrior — Overclock Core** (Bonus Action). Gain **Overclocked** until end of turn (+1 Bonus Action, +4 damage on all attacks). When Overclocked ends, you gain **Overheated** for 2 turns (cannot use Overclock Core; Slowed during the first turn). The Warrior is a **rotation** character: every Warrior ability reacts to Overclocked or Overheated (see §3).
 - **Alchemist — Master Brewer** (Bonus Action, 1 charge per arena). Press it to choose a tonic for your **whole party**: **Vitality** (+6 HP to all allies), **Swiftness** (+2 movement to all allies until end of arena), or **Iron** (+4 Temp Shield to all allies). The choice appears as a prompt when you press the skill.
 - **Sparkbearer — Siege Mode** (Bonus Action toggle). While sieged you **cannot move**, but your attacks deal **+2 damage** and gain **+1 range**. Toggle it off to move again. The mechanic box shows whether Siege Mode is ON or OFF.
+- **Warlord — War Doctrine** (Bonus Action, 1 charge per arena). Choose one doctrine for the **whole party until end of arena**: **Assault** (+1 damage to all allies), **Fortify** (all allies gain +2 Temp Shield at the start of their turn), or **Swift** (+1 movement to all allies). The choice appears as a prompt when you press the skill.
+- **Anomaly — Unstable Surge** (Bonus Action, 1 charge per arena). Until end of turn, your attacks deal **+3 damage** and apply **Irradiated**.
+- **Beastmaster — Sic 'Em** (Bonus Action, CD 2). The Beast moves up to 4 hexes and attacks a target within 5 hexes for its basic damage.
+- **Fleshweaver — Blood Tithe** (Bonus Action, CD 2). Drain **4 HP from an ally within 4 hexes**; you recover 4 HP (6 with Malleable Flesh). **No blood cost.** The drain cannot drop the ally below 1 HP, and it ignores Temp Shield (direct HP loss, not an attack).
 
 ## 5. Turn structure
 
 - Each hero's turn: **1 Action + 1 Bonus Action + free movement** (4–5 hexes, see the table in §3). There is no Dash — movement is just movement.
-- **Basic attack is free of cost** (it uses your Action, like any Action ability, but has no cooldown, charges, or HP cost). Every other ability always has a cost (see §6).
+- **Basic attack is free of cost** (it uses your Action, like any Action ability, but has no cooldown, charges, or HP cost) — **except the Fleshweaver's Blood Lash, which costs 2 HP** (see §6). Every other ability always has a cost (see §6).
 - **Initiative is fixed, not rolled:** Warrior 1, Artificer/Guardian/Demolisher 2, Alchemist/Sparkbearer 3; enemies act at 1, the arena-5 mini-boss at 2, the arena-10 boss at 3. Ties break heroes-first.
 - **Fog of war:** you can only target enemies you can see. Moving reveals the board.
 - **Opportunity attacks (automatic):** see §10. Threat is always adjacent hexes only; leaving adjacency or making a ranged attack while adjacent provokes one. Automatic — no prompt. Max 1 per round per unit.
@@ -88,7 +145,7 @@ Three mechanics live on the skill bar as abilities (they are not in the level-up
 
 ## 6. Ability costs — every non-basic ability costs something
 
-Each non-basic ability has **exactly one** cost:
+Each non-basic ability has **exactly one** cost — except blood costs, which stack on top of a cooldown or charge (a blood ability has both):
 
 | Cost | Meaning |
 |---|---|
@@ -96,8 +153,14 @@ Each non-basic ability has **exactly one** cost:
 | Charges per arena | A fixed number of uses per arena; they do not refresh until the next arena. |
 | Condition gate | Only usable while a condition holds (e.g. only vs a Prone/Bleeding enemy, only while below half HP, only after an enemy attacked an ally). |
 | Bonus Action | Uses your Bonus Action for the turn instead of your Action. |
+| **Blood cost (own HP)** | Pay the listed HP when you use the ability. **Only the Anomaly and the Fleshweaver have blood costs** — it is their identity, not a general rule (the Alchemist's old HP cost was removed because it made no sense for him). |
 
-There are **no own-HP costs** anywhere in the redesign. The old HP-cost abilities (Overcharge Shot, Sniper Shot, Overload, Volatile Concoction) now cost 1 charge per arena.
+**Blood-cost rules (Impure only):**
+- **The 1-HP floor:** a blood cost can never kill you — an ability cannot be used if paying would drop you below 1 HP. The same floor applies to a **free** basic attack (e.g. via the Warlord's Commanding Strike): if the Fleshweaver cannot pay the 2 HP without dropping below 1 HP, the free attack simply does not happen.
+- **The Fleshweaver pays blood on EVERYTHING**, including his basic attack (Blood Lash, 2 HP). His pool costs: Mend Flesh 2, Blood Boil 2, Withering Touch 2, Flesh Wall 3, Bone Splinters 3, Leech 2, Reconstruct 4, Blood Plague 3.
+- **The Anomaly pays blood only on his two most violent abilities:** Acid Vomit 2 HP, Unstable Eruption 3 HP. His basic attack is free.
+- Blood costs show on ability cards and on the skill bar as a 🩸 badge (e.g. 🩸2), and in tooltips as "Cost N HP".
+- Blood Tithe (Fleshweaver's skill-bar ability) has **no** blood cost — it is a pure HP transfer (see §4).
 
 ## 7. Level-up — 3 choices, no tree, no loadout
 
@@ -124,7 +187,7 @@ There are **no own-HP costs** anywhere in the redesign. The old HP-cost abilitie
 ## 9. What was removed vs the old ALT build
 
 - **Elemental damage resistance** — gone from heroes, enemies, and the Alchemical Adaptation handler (deleted).
-- **Own-HP ability costs** — gone; replaced by 1 charge per arena.
+- **Own-HP ability costs** — gone from the Order redesign (the old HP-cost abilities — Overcharge Shot, Sniper Shot, Overload, Volatile Concoction — now cost 1 charge per arena). They **returned in 2026-12-07 for the Impure only** (Anomaly + Fleshweaver), where they are the identity — see §6.
 - **Damage-type words in ability text** — abilities show only the damage number.
 - **Stoneform** (Demolisher mechanic) — replaced by **Demolish**.
 - **Magnetic Polarity** (Sparkbearer mechanic + turn-start prompt) — replaced by **Siege Mode** (skill-bar toggle).
@@ -149,6 +212,8 @@ Added after the first human playtest, where ranged heroes were "absurdamente mai
 
 - **Seismic Slam** (Forged Warrior starter): **Action, CD 2, target within 4 hexes.** The Warrior moves up to **3 hexes** toward the target, stopping adjacent, then slams for **8 damage** and knocks the target **Prone** for 1 turn. If already adjacent, it just slams. **While Overclocked:** also applies **Bleeding** for 2 turns. (The charge can detour around terrain, so a 3+ hex path also triggers the Warrior's **Momentum** passive, +2 damage — and marks Momentum as spent, like any other attack.)
 - **Shield Bash** (Human Guardian): **Action, CD 2, target within 4 hexes.** The Guardian moves up to **3 hexes** toward the target, stopping adjacent, then bashes for **7 damage** and **Taunts** the target for 1 turn (it must attack the Guardian if able). This is a new ability in the Guardian's pool — the redesign had replaced the old Shield Bash with Guardian's Challenge as his starter, so the pool briefly had 9 abilities (the only hero with 9). After §11 (Intercept moved out of the pool into reactions) the Guardian's pool is back to 8. If the target cannot be reached within 3 hexes of movement, the bash fails with a log line and no damage.
+- **Mutant Charge** (Orckin Anomaly): **Action, CD 2, target within 4 hexes.** The Anomaly moves up to **3 hexes** toward the target, stopping adjacent, then slams for **8 damage** and knocks the target **Prone** for 1 turn. Same shape as Seismic Slam, different hero: the difference is the effect and the role (the Anomaly is a radioactive brute, not a wall).
+- **Bull Rush** (Beastkin Barbarian): **Action, CD 2, target within 4 hexes.** The Barbarian moves up to **3 hexes** toward the target, stopping adjacent, then gores for **7 damage**, pushes the target **2 hexes**, and knocks it **Prone** for 1 turn. The push is the difference — Bull Rush repositions, the other two charges do not.
 - The AI uses charges too: an enemy (or a hero driven by the game's own logic) uses a charge when the target is out of basic range but within charge range.
 
 ## 11. Intercept as a reaction, Last Stand rework & the OA off-turn ruling (2026-12-06)

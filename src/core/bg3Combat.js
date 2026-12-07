@@ -131,6 +131,22 @@
           fixedDamage: 8, onHitCondition: { id: 'prone', duration: 1 }, vfxStyle: 'slash_bleed',
           description: 'Hound Lunge (● • Cooldown 2t): Bites for 8 piercing damage — always hits — and knocks the target Prone!' }
       ]
+    },
+    // v3.5 Impure (2026-12-07): the Warlord's Goblin Squire and the
+    // Beastmaster's Beast. Both scale with the owner's level like the
+    // turret (damage +1 per 3 levels via damagePer3Levels); the Beast
+    // also regenerates 2 HP at the start of its own turn (tpl.regenPerTurn).
+    goblin_squire: {
+      name: 'Goblin Squire', icon: '👺', portrait: 'assets/portraits/hero_goblin_squire.jpg',
+      standee: 'assets/standees/hero_goblin_squire.png', color: '#65a30d',
+      baseHp: 10, hpPerLevel: 2, speed: 5, sightRange: 10, range: 1,
+      fixedDamage: 3, damagePer3Levels: 1, vfxStyle: 'slash', reactions: []
+    },
+    beastmaster_beast: {
+      name: "Beastmaster's Beast", icon: '🐺', portrait: 'assets/portraits/hero_beastmaster_beast.jpg',
+      standee: 'assets/standees/hero_beastmaster_beast.png', color: '#22c55e',
+      baseHp: 16, hpPerLevel: 3, speed: 6, sightRange: 10, range: 1,
+      fixedDamage: 6, damagePer3Levels: 1, regenPerTurn: 2, vfxStyle: 'slash', reactions: []
     }
   };
 
@@ -464,6 +480,79 @@
       owner: 'Warrior',
       describe: () => `Bulwark Stance: DR 2 and cannot be moved until your next turn!`
     },
+    // --- v3.5 Impure conditions (2026-12-07, IMPURE_DESIGN.md §1) ---
+    terrified: {
+      name: 'Terrified (-2 Damage)',
+      icon: '😱',
+      isDebuff: true,
+      color: '#c084fc',
+      owner: 'Orckin Warlord',
+      describe: c => `Terrified (${c.duration} turn${c.duration === 1 ? '' : 's'}): deals -2 damage!`
+    },
+    irradiated: {
+      name: 'Irradiated',
+      icon: '☢️',
+      isDebuff: true,
+      color: '#84cc16',
+      owner: 'Orckin Anomaly',
+      describe: c => `Irradiated (${c.duration} turn${c.duration === 1 ? '' : 's'}): loses 2 HP at the start of their turn!`
+    },
+    staggered: {
+      name: 'Staggered',
+      icon: '💫',
+      isDebuff: true,
+      color: '#f97316',
+      owner: 'Beastkin Barbarian',
+      describe: c => `Staggered (${c.duration} turn${c.duration === 1 ? '' : 's'}): cannot make Opportunity Attacks and loses its Bonus Action on its next turn!`
+    },
+    beast_marked: {
+      name: 'Marked',
+      icon: '🎯',
+      isDebuff: true,
+      color: '#22c55e',
+      owner: 'Beastmaster',
+      describe: c => `Marked (${c.duration} turn${c.duration === 1 ? '' : 's'}): the Beastmaster's Beast deals +3 damage to this target!`
+    },
+    diseased: {
+      name: 'Diseased',
+      icon: '🤢',
+      isDebuff: true,
+      color: '#65a30d',
+      owner: 'Ghoulkin Fleshweaver',
+      describe: c => `Diseased (${c.duration} turn${c.duration === 1 ? '' : 's'}): loses 2 HP at the start of their turn!`
+    },
+    withered: {
+      name: 'Withered (-2 Damage)',
+      icon: '🥀',
+      isDebuff: true,
+      color: '#a78bfa',
+      owner: 'Ghoulkin Fleshweaver',
+      describe: c => `Withered (${c.duration} turn${c.duration === 1 ? '' : 's'}): deals -2 damage!`
+    },
+    hunted: {
+      name: 'Hunted',
+      icon: '🎯',
+      isDebuff: true,
+      color: '#ef4444',
+      owner: 'Ghoulkin Stalker',
+      describe: c => `Hunted (${c.duration} turn${c.duration === 1 ? '' : 's'}): takes +2 damage from the Stalker's attacks!`
+    },
+    spiked_growth: {
+      name: 'Spiked Growth (+3 Thorns)',
+      icon: '🌵',
+      isDebuff: false,
+      color: '#84cc16',
+      owner: 'Orckin Anomaly',
+      describe: c => `Spiked Growth (${c.duration} turn${c.duration === 1 ? '' : 's'}): +3 Thorns until your next turn!`
+    },
+    beast_hide: {
+      name: 'Beast Hide (DR 1)',
+      icon: '🛡️',
+      isDebuff: false,
+      color: '#94a3b8',
+      owner: 'Beastmaster',
+      describe: c => `Beast Hide (${c.duration} turn${c.duration === 1 ? '' : 's'}): reduces damage taken by 1!`
+    },
     adapted: {
       name: 'Adapted (resistance swapped)',
       icon: '🧬',
@@ -616,6 +705,12 @@
         case 'chargesPerArena': copy.chargesPerArena = (copy.chargesPerArena || 0) + (up.delta || 0); break;
         case 'pullTarget': copy.pullTarget = (copy.pullTarget || 0) + (up.delta || 0); break;
         case 'pushTarget': copy.pushTarget = (copy.pushTarget || 0) + (up.delta || 0); break;
+        case 'moveHexes':
+          // v3.5 Impure: Stalker Shadow Step T2 (+1 move hexes). Applies to
+          // the ability's own moveHexes and to an effect's moveHexes.
+          copy.moveHexes = (copy.moveHexes || 0) + (up.delta || 0);
+          if (copy.effect?.moveHexes !== undefined) copy.effect = { ...copy.effect, moveHexes: copy.effect.moveHexes + (up.delta || 0) };
+          break;
         case 'dischargePerStack': copy.dischargePerStack = (copy.dischargePerStack || 2) + (up.delta || 0); break;
         case 'grantSelfTempHp': copy.grantSelfTempHp = (copy.grantSelfTempHp || 0) + (up.delta || 0); break;
         case 'conditionDuration':
@@ -710,6 +805,7 @@
       targetType: 'enemy',
       aoeType: 'single',
       fixedDamage: ba.fixedDamage,
+      hpCost: ba.hpCost || 0,
       damageType: ba.damageType,
       vfxStyle: ba.vfxStyle || (isRanged ? 'projectile' : 'slash'),
       description: ba.description || `Action: ${ba.name} — always hits for ${ba.fixedDamage} damage. No cost.`
@@ -729,6 +825,23 @@
     const reactions = [
       ...(hero.reactions || []).map(r => applyAbilityTier({ ...r, isReaction: true }, tiers[r.id] || 0))
     ];
+    const passives = (hero.passives || []).map(p => ({ ...p }));
+    // v3.5 Impure: the Anomaly's mechanic carries Thorns (it is not a
+    // passive in the data). Inject it as a passive so the thorns dispatch
+    // in applyDamageToUnit can read it via passiveEffectsOfType(unit,
+    // 'thorns'). Scales 3 + 3 every 3 levels (Lv1: 3, Lv4: 6, Lv7: 9, Lv10: 12).
+    if (hero.mechanic?.id === 'unstable_mutation') {
+      passives.push({ name: 'Unstable Mutation (Thorns)', description: 'Melee attackers take thorns damage when they hit you.', effect: { type: 'thorns', value: 3, scalePer3Levels: 3 } });
+    }
+    // v3.5 Impure: regenPerTurn — from a {type:'stat_modifiers',
+    // regenPerTurn:N} passive if present, else the hero's own field.
+    let regenPerTurn = hero.regenPerTurn || 0;
+    for (const p of passives) {
+      const effs = p?.effect?.type === 'compound' && Array.isArray(p.effect.effects) ? p.effect.effects : [p?.effect];
+      for (const e of effs) {
+        if (e?.type === 'stat_modifiers' && e.regenPerTurn !== undefined) regenPerTurn = e.regenPerTurn;
+      }
+    }
     return {
       isBG3: true,
       heroId: hero.id,
@@ -759,10 +872,10 @@
       learnedAbilities: learnedIds.slice(),
       abilityTiers: { ...tiers },
       reactions,
-      passives: (hero.passives || []).map(p => ({ ...p })),
+      passives,
       condImmunities: [...(hero.condImmunities || [])],
       resistTypes: [...(hero.resistTypes || [])],
-      regenPerTurn: 0,
+      regenPerTurn,
       startShield: hero.startShield || 0,
       startConditions: hero.startConditions || []
     };
@@ -922,8 +1035,15 @@
       condImmunities: derived.condImmunities || [],
       resistTypes: derived.resistTypes || [],
       regenPerTurn: derived.regenPerTurn || 0,
-      knockbackImmune: false,
-      ignoreDifficultTerrain: false,
+      // v3.5 Impure: Massive Frame is a {type:'stat_modifiers',
+      // knockbackImmune:true} passive — wire it onto the unit so
+      // pushTargetBackward / pullTargetToward / addOrRefreshCondition
+      // (Prone) can consult unit.knockbackImmune.
+      knockbackImmune: (derived.passives || []).some(p => {
+        const effs = p?.effect?.type === 'compound' && Array.isArray(p.effect.effects) ? p.effect.effects : [p?.effect];
+        return effs.some(e => e?.type === 'stat_modifiers' && e.knockbackImmune);
+      }),
+      ignoreDifficultTerrain: !!hero.ignoreDifficultTerrain,
       walkedThisTurn: 0,
       concentration: null,
       charges,
@@ -946,10 +1066,15 @@
     // ALT redesign: the Clockwork Turret scales with the Artificer's level
     // (damage +1 per 3 levels, the same step enemies use) and with the
     // Deploy Turret upgrades (+2 damage at tier 1, +1 range at tier 2).
+    // v3.5 Impure: generalized — any template with damagePer3Levels
+    // (Goblin Squire, Beastmaster's Beast) gains +damagePer3Levels per 3
+    // levels. The turret's behavior is unchanged (it has no
+    // damagePer3Levels field, so its bonus still comes from the block below).
     let turretDamageBonus = 0;
     let turretRangeBonus = 0;
+    if (tpl.damagePer3Levels) turretDamageBonus += Math.floor((lvl - 1) / 3) * tpl.damagePer3Levels;
     if (summonId === 'clockwork_turret') {
-      turretDamageBonus = Math.floor((lvl - 1) / 3);
+      turretDamageBonus += Math.floor((lvl - 1) / 3);
       const deployTier = (caster.abilityTiers || {})['art_deploy_turret'] || 0;
       if (deployTier >= 1) turretDamageBonus += 2;
       if (deployTier >= 2) turretRangeBonus += 1;
@@ -1007,6 +1132,7 @@
       knockedOut: false,
       dead: false,
       damageReduction: 0,
+      regenPerTurn: tpl.regenPerTurn || 0,
       ignoreDifficultTerrain: !!tpl.ignoreDifficultTerrain,
       baseSpeed: tpl.speed,
       sightRange: tpl.sightRange || 7,
@@ -1257,8 +1383,63 @@
   function threatensAdjacentHexes(state, unit) {
     if (!unit || unit.knockedOut || unit.dead) return false;
     if (getCondition(unit, 'paralyzed') || getCondition(unit, 'blinded') || getCondition(unit, 'reaction_denied')) return false;
+    // v3.5 Impure: a Staggered unit cannot make Opportunity Attacks.
+    if (getCondition(unit, 'staggered')) return false;
     if ((unit.weaponRange || 1) > 2) return false; // ranged weapons do not threaten
     if (state && doesZoneBlindHex(state, unit.q, unit.r) && (unit.sightRange || 10) < 12) return false;
+    return true;
+  }
+  // v3.5 Impure — Lone Wolf (Ghoulkin Stalker mechanic 'lone_wolf'):
+  // active when exactly 1 living enemy is within 3 hexes and NO living
+  // allies are within 3 hexes. Allies = same-team non-summon hero units
+  // only: pets/summons do NOT break Lone Wolf (the Stalker has no pet, and
+  // Impure parties are faction-locked, so counting the Warlord's Squire or
+  // the Beastmaster's Beast as allies would make the mechanic nearly
+  // unusable in parties with them).
+  function isLoneWolfActive(state, unit) {
+    if (!unit || !hasMechanic(unit, 'lone_wolf') || unit.knockedOut || unit.dead) return false;
+    if (!state?.units) return false;
+    let enemiesNear = 0;
+    let alliesNear = 0;
+    for (const u of state.units) {
+      if (u.uid === unit.uid || u.dead || u.knockedOut) continue;
+      if (Hex.hexDistance(unit, u) > 3) continue;
+      if (u.team !== unit.team) enemiesNear++;
+      else if (!u.isSummon) alliesNear++;
+    }
+    return enemiesNear === 1 && alliesNear === 0;
+  }
+  // v3.5 Impure — Shadow Step: move `unit` up to `maxSteps` hexes AWAY
+  // from `enemy` (BFS over free hexes, preferring the farthest reachable
+  // hex). Off-turn movement never provokes OAs. Returns true if moved.
+  function moveAwayFromEnemy(state, unit, enemy, maxSteps, vfxEvents) {
+    if (!state || !unit || !enemy || unit.knockedOut || unit.dead || !maxSteps) return false;
+    const occ = getOccupiedMap(state);
+    const startKey = Hex.hexKey(unit.q, unit.r);
+    const queue = [{ q: unit.q, r: unit.r, path: [] }];
+    const seen = new Set([startKey]);
+    let best = null;
+    let bestDist = Hex.hexDistance(unit, enemy);
+    while (queue.length) {
+      const cur = queue.shift();
+      if (cur.path.length >= maxSteps) continue;
+      for (const n of Hex.hexNeighbors(cur)) {
+        const k = Hex.hexKey(n.q, n.r);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        const tile = state.board.tiles.get(k);
+        if (!tile || tile.blocked) continue;
+        if (occ.has(k)) continue;
+        const path = [...cur.path, n];
+        const d = Hex.hexDistance(n, enemy);
+        if (d > bestDist) { bestDist = d; best = n; }
+        queue.push({ q: n.q, r: n.r, path });
+      }
+    }
+    if (!best) return false;
+    unit.q = best.q; unit.r = best.r;
+    unit.walkedThisTurn = (unit.walkedThisTurn || 0) + 1;
+    recomputeFogOfWar(state);
     return true;
   }
   function canMakeOpportunityAttack(state, unit) {
@@ -1301,6 +1482,8 @@
   // makes an OA (if it still can).
   function checkLeaveAdjacencyOAs(state, mover, fromHex, toHex, vfxEvents) {
     if (!state || !mover || mover.knockedOut || mover.dead) return;
+    // v3.5 Impure: Unstoppable (Beastkin Barbarian) never provokes OAs.
+    if (hasMechanic(mover, 'unstoppable')) return;
     if (getCondition(mover, 'disengaged')) return; // disengaged: no OAs
     for (const enemy of state.units) {
       if (enemy.team === mover.team || enemy.knockedOut || enemy.dead) continue;
@@ -1314,6 +1497,9 @@
   // enemy makes an OA against the attacker.
   function checkRangedAttackOAs(state, attacker, vfxEvents) {
     if (!state || !attacker || attacker.knockedOut || attacker.dead) return;
+    // v3.5 Impure: Unstoppable never provokes OAs — including when making
+    // ranged attacks while adjacent (the Barbarian's javelin never provokes).
+    if (hasMechanic(attacker, 'unstoppable')) return;
     for (const enemy of state.units) {
       if (enemy.team === attacker.team || enemy.knockedOut || enemy.dead) continue;
       if (Hex.hexDistance(enemy, attacker) > 1) continue;
@@ -1382,12 +1568,70 @@
     return Hex.hexDistance(unit, target) <= 1;
   }
 
+  // v3.5 Impure: move `unit` up to `maxSteps` hexes toward `target`,
+  // moving as far as the BFS path allows even when adjacency is NOT
+  // reachable (Flanking Orders is a reposition, not a charge — the ally
+  // should move partway, not stand still). Returns true if the unit moved.
+  function moveTowardPartial(state, unit, target, maxSteps, vfxEvents, opts) {
+    if (!state || !unit || !target || unit.knockedOut || unit.dead) return false;
+    if (Hex.hexDistance(unit, target) <= 1) return false;
+    const occ = getOccupiedMap(state);
+    const startKey = Hex.hexKey(unit.q, unit.r);
+    const queue = [{ q: unit.q, r: unit.r, path: [] }];
+    const seen = new Set([startKey]);
+    let best = null;
+    while (queue.length) {
+      const cur = queue.shift();
+      if (cur.path.length >= maxSteps) continue;
+      for (const n of Hex.hexNeighbors(cur)) {
+        const k = Hex.hexKey(n.q, n.r);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        const tile = state.board.tiles.get(k);
+        if (!tile || tile.blocked) continue;
+        if (occ.has(k)) continue;
+        const path = [...cur.path, n];
+        const d = Hex.hexDistance(n, target);
+        if (!best || d < best.dist || (d === best.dist && path.length > best.path.length)) best = { path, dist: d };
+        queue.push({ q: n.q, r: n.r, path });
+      }
+    }
+    if (!best) return false;
+    for (const stepHex of best.path) {
+      const prevStep = { q: unit.q, r: unit.r };
+      if (!opts || !opts.noOA) checkLeaveAdjacencyOAs(state, unit, prevStep, stepHex, vfxEvents);
+      if (unit.knockedOut || unit.dead) return false;
+      unit.q = stepHex.q; unit.r = stepHex.r;
+      unit.walkedThisTurn = (unit.walkedThisTurn || 0) + 1;
+      applySurfaceOrHazardOnEnter(state, unit, state.board.tiles.get(Hex.hexKey(stepHex.q, stepHex.r)), vfxEvents);
+      recomputeFogOfWar(state);
+      if (unit.knockedOut) return false;
+    }
+    return true;
+  }
+
   function toggleReactionEnabled(unit, reactionId) {
     if (!unit) return;
     if (!unit.disabledReactions) unit.disabledReactions = [];
     const idx = unit.disabledReactions.indexOf(reactionId);
     if (idx >= 0) unit.disabledReactions.splice(idx, 1);
     else unit.disabledReactions.push(reactionId);
+  }
+
+  // v3.5 Impure reaction-effect readers. Data writes the effect either as
+  // a top-level field on the reaction (bloodShield / shadowStep) or as
+  // effect:{type:'blood_shield'|'shadow_step', ...} — both are accepted.
+  function getBloodShieldEffect(r) {
+    if (!r) return null;
+    if (r.bloodShield) return r.bloodShield;
+    if (r.effect?.type === 'blood_shield') return r.effect;
+    return null;
+  }
+  function getShadowStepEffect(r) {
+    if (!r) return null;
+    if (r.shadowStep) return r.shadowStep;
+    if (r.effect?.type === 'shadow_step') return r.effect;
+    return null;
   }
 
   function isReactionUsableNow(unit, r, state) {
@@ -1398,6 +1642,10 @@
     if (r.disabledByRangedWeapon) return false;
     if ((unit.cooldowns?.[r.id] || 0) > 0) return false;
     if (r.chargesPerArena && (unit.charges?.[r.id] ?? 0) <= 0) return false;
+    // v3.5 Impure: Blood Shield costs HP — it cannot be offered (or fired)
+    // if paying would drop the caster to 0 (1-HP floor: hp must stay > cost).
+    const bs = getBloodShieldEffect(r);
+    if (bs && (unit.hp || 0) <= (bs.hpCost || 0)) return false;
     // v3: 1 reaction use per ROUND per hero.
     if ((unit.reactionChargesThisRound ?? 1) <= 0) return false;
     return true;
@@ -1434,6 +1682,9 @@
     if (condSpec.id === 'illuminated') unit.conditions = unit.conditions.filter(c => c.id !== 'stealth');
     if (condSpec.id === 'prone' && unit.knockbackImmune) return null;
     if (unit.condImmunities && unit.condImmunities.includes(condSpec.id)) return null;
+    // v3.5 Impure: Mutant Resistance — immune to debuffs (any condition in
+    // DEBUFF_CONDITIONS). Buffs and non-debuff conditions still apply.
+    if (passiveEffectsOfType(unit, 'debuff_immune').length && DEBUFF_CONDITIONS.includes(condSpec.id)) return null;
     const duration = condSpec.duration || 1;
     const potency = condSpec.potency || 1;
     const existing = getCondition(unit, condSpec.id);
@@ -1462,6 +1713,20 @@
   // applies a condition from an ability routes Taunted through here.
   function withTaunter(caster, condSpec) {
     return condSpec && condSpec.id === 'taunted' ? { ...condSpec, taunterUid: caster.uid } : condSpec;
+  }
+
+  // v3.5 Impure — passive on-hit effects shared by every attack path
+  // (standard loop, charge strike, auto-hit branch): Hunter's Mark
+  // (apply_condition_on_hit passives) and Unstable Surge (irradiated).
+  function applyOnHitPassives(state, caster, target, vfxEvents) {
+    if (!caster || !target || target.knockedOut || target.dead) return;
+    for (const eff of passiveEffectsOfType(caster, 'apply_condition_on_hit')) {
+      if (!eff.conditionId) continue;
+      addOrRefreshCondition(target, { id: eff.conditionId, duration: eff.duration || 2 });
+    }
+    if (caster._unstableSurge) {
+      addOrRefreshCondition(target, { id: 'irradiated', duration: 2 });
+    }
   }
 
   // ALT redesign: Overloaded stacks (Sparkbearer). Each stack: +1 damage
@@ -1633,6 +1898,15 @@
       ability.effect?.type === 'overclock_core' ||
       ability.effect?.type === 'siege_mode_toggle' ||
       ability.effect?.type === 'master_brewer' ||
+      ability.effect?.type === 'war_doctrine' ||
+      ability.effect?.type === 'unstable_surge' ||
+      ability.effect?.type === 'mass_shield' ||
+      ability.effect?.type === 'blood_tithe' ||
+      ability.effect?.type === 'flanking_orders' ||
+      ability.effect?.type === 'war_banner' ||
+      ability.effect?.type === 'call_beast' ||
+      ability.effect?.type === 'revive_ally' ||
+      ability.effect?.type === 'pull_enemy' ||
       ability.effect?.type === 'iron_challenge' ||
       ability.effect?.type === 'cleanse_allies' ||
       ability.effect?.type === 'second_wind' ||
@@ -1730,6 +2004,14 @@
     // ALT redesign: Bulwark Stance — DR 2 while active.
     const bulwarkCond = getCondition(target, 'bulwark_stance');
     if (bulwarkCond) amount = Math.max(0, amount - (bulwarkCond.potency || 2));
+    // v3.5 Impure: Beast Hide — DR 1 while active (Beastmaster's Beast).
+    if (getCondition(target, 'beast_hide')) amount = Math.max(0, amount - 1);
+    // v3.5 Impure: Lone Wolf — the Stalker takes -2 damage while alone
+    // with exactly 1 enemy nearby. Attack damage only (not DoT ticks,
+    // which carry no attacker).
+    if (options.attacker && isLoneWolfActive(state, target)) {
+      amount = Math.max(0, amount - 2);
+    }
     // v3 generic damage_reduction passive (Warrior Veteran Conditioning:
     // DR 1 vs physical melee/ranged damage).
     for (const eff of passiveEffectsOfType(target, 'damage_reduction')) {
@@ -1747,9 +2029,9 @@
       // ally within range can halve damage dealt to a teammate.
       if ((!defReact || !defReact.halveDamage) && state?.units) {
         const protector = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
-          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.halveDamage && Hex.hexDistance(u, target) <= (r.protectRange || 3) && isReactionUsableNow(u, r, state)));
+          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.halveDamage && (!r.protectPetOnly || (target.isSummon && target.ownerUid === u.uid)) && Hex.hexDistance(u, target) <= (r.protectRange || 3) && isReactionUsableNow(u, r, state)));
         if (protector) {
-          const pr = protector.reactions.find(r => r.trigger === 'on_ally_damaged' && r.halveDamage && Hex.hexDistance(protector, target) <= (r.protectRange || 3) && isReactionUsableNow(protector, r, state));
+          const pr = protector.reactions.find(r => r.trigger === 'on_ally_damaged' && r.halveDamage && (!r.protectPetOnly || (target.isSummon && target.ownerUid === protector.uid)) && Hex.hexDistance(protector, target) <= (r.protectRange || 3) && isReactionUsableNow(protector, r, state));
           const fired = findReactionToFire(protector, 'on_ally_damaged', state, { expectedDamage: amount, attacker: options.attacker, ally: target });
           if (fired === pr) {
             spendReactionCost(protector, pr);
@@ -1770,6 +2052,29 @@
           amount = Math.max(0, amount - red);
           if (state) state.logs.push(`🟣 ${defReact.name}! ${target.name} parried -${red} damage with its Reaction (↺)!`);
           if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: `↺ APAROU -${red}!`, color: '#c084fc' });
+        }
+      }
+      // v3.5 Impure: Blood Shield — when an ally within protectRange is
+      // attacked, the Fleshweaver spends HP to grant that ally Temp Shield
+      // BEFORE the damage lands (so the shield absorbs it). It never
+      // damages the attacker. The 1-HP floor is enforced in
+      // isReactionUsableNow (not offered when hp <= hpCost).
+      if (state?.units) {
+        const bsProtector = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
+          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && getBloodShieldEffect(r) && Hex.hexDistance(u, target) <= (r.protectRange || 3) && isReactionUsableNow(u, r, state)));
+        if (bsProtector) {
+          const br = bsProtector.reactions.find(r => r.trigger === 'on_ally_damaged' && getBloodShieldEffect(r) && Hex.hexDistance(bsProtector, target) <= (r.protectRange || 3) && isReactionUsableNow(bsProtector, r, state));
+          const fired = findSpecificReactionToFire(bsProtector, br.id, state, { expectedDamage: amount, attacker: options.attacker, ally: target });
+          if (fired) {
+            const bsEff = getBloodShieldEffect(br);
+            const hpCost = bsEff.hpCost || 0;
+            const shieldFlat = bsEff.shieldFlat || 0;
+            spendReactionCost(bsProtector, br);
+            if (hpCost > 0) bsProtector.hp = Math.max(1, bsProtector.hp - hpCost);
+            target.shield = (target.shield || 0) + shieldFlat;
+            if (state) state.logs.push(`🩸 ${br.name}! ${bsProtector.name} spent ${hpCost} HP to grant ${target.name} +${shieldFlat} Temp Shield!`);
+            if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: `↺ BLOOD SHIELD +${shieldFlat}🛡️!`, color: '#ef4444' });
+          }
         }
       }
     }
@@ -1852,7 +2157,11 @@
     // thorns die with the beast).
     if (remaining > 0 && target.hp > 0 && options.attacker && !options.isReactionDmg && Hex.hexDistance(target, options.attacker) <= 1) {
       for (const eff of passiveEffectsOfType(target, 'thorns')) {
-        const thornDmg = eff.value || 0;
+        // v3.5 Impure: thorns scale +scalePer3Levels every 3 levels
+        // (Anomaly: 3 + 3 per 3 levels), and Spiked Growth adds +3.
+        let thornDmg = eff.value || 0;
+        if (eff.scalePer3Levels) thornDmg += eff.scalePer3Levels * Math.floor(((target.level || 1) - 1) / 3);
+        if (getCondition(target, 'spiked_growth')) thornDmg += 3;
         if (thornDmg <= 0) continue;
         const cRes = applyDamageToUnit(state, options.attacker, thornDmg, { damageType: 'piercing', isReactionDmg: true, vfxEvents });
         if (state) state.logs.push(`🌵 Thorns! ${options.attacker.name} took -${cRes.dealt} HP striking ${target.name}!`);
@@ -1903,11 +2212,24 @@
       // ALT (2026-12-06): scoped to the Riposte reaction only — the Guardian
       // also carries Intercept on the same trigger (resolved below), and a
       // Riposte block must never fire Intercept's damage without its move.
+      // v3.5 Impure: fixed-damage on_ally_damaged reactions use the
+      // protector's protectRange when the data sets it (Covering Blow /
+      // Acidic Spew: the protected ally must be within protectRange of the
+      // protector, instead of the protector being adjacent to the attacker);
+      // without protectRange the old Riposte rule stands (protector adjacent
+      // to the attacker). protectPetOnly restricts the protected ally to
+      // the protector's own pet (Protective Snarl).
       if (state?.units) {
         const riposter = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
-          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.fixedDamage !== undefined && !r.interceptStrike && Hex.hexDistance(u, options.attacker) <= 1 && isReactionUsableNow(u, r, state)));
+          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.fixedDamage !== undefined && !r.interceptStrike && !getBloodShieldEffect(r) &&
+            (!r.protectPetOnly || (target.isSummon && target.ownerUid === u.uid)) &&
+            (r.protectRange !== undefined ? Hex.hexDistance(u, target) <= r.protectRange : Hex.hexDistance(u, options.attacker) <= 1) &&
+            isReactionUsableNow(u, r, state)));
         if (riposter) {
-          const rr = riposter.reactions.find(r => r.trigger === 'on_ally_damaged' && r.fixedDamage !== undefined && !r.interceptStrike && Hex.hexDistance(riposter, options.attacker) <= 1 && isReactionUsableNow(riposter, r, state));
+          const rr = riposter.reactions.find(r => r.trigger === 'on_ally_damaged' && r.fixedDamage !== undefined && !r.interceptStrike && !getBloodShieldEffect(r) &&
+            (!r.protectPetOnly || (target.isSummon && target.ownerUid === riposter.uid)) &&
+            (r.protectRange !== undefined ? Hex.hexDistance(riposter, target) <= r.protectRange : Hex.hexDistance(riposter, options.attacker) <= 1) &&
+            isReactionUsableNow(riposter, r, state));
           const fired = findSpecificReactionToFire(riposter, rr.id, state, { expectedDamage: amount, attacker: options.attacker, ally: target });
           if (fired) {
             spendReactionCost(riposter, rr);
@@ -1915,7 +2237,7 @@
             if (rr.applyConditionToAttacker) {
               addOrRefreshCondition(options.attacker, { ...rr.applyConditionToAttacker, taunterUid: riposter.uid });
             }
-            if (state) state.logs.push(`🟣⚔️ ${rr.name}! ${riposter.name} riposted against ${options.attacker.name} for ${rRes.dealt} damage and Taunted it!`);
+            if (state) state.logs.push(`🟣⚔️ ${rr.name}! ${riposter.name} riposted against ${options.attacker.name} for ${rRes.dealt} damage${rr.applyConditionToAttacker ? ' and Taunted it' : ''}!`);
             if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `↺ RIPOSTE -${rRes.dealt}!`, color: '#facc15' });
           }
         }
@@ -1952,6 +2274,7 @@
 
       if (target.isSummon) {
         target.dead = true;
+        handleDeathFeast(state, target);
         if (state) state.logs.push(`💨 ${target.name} foi dispensado!`);
       } else if (target.team === 'heroes') {
         target.conditions = [{ id: 'downed', potency: 1, duration: 99 }];
@@ -1970,6 +2293,8 @@
         // Harvest heal anymore (the old block was removed).
         const hadHexOnDeath = !!getCondition(target, 'hex_curse') || !!getCondition(target, 'hexed');
         target.dead = true;
+        // v3.5 Impure: Death Feast — the Ghoulkin feed on any death.
+        handleDeathFeast(state, target);
         // v3.5 enemy expansion (2026-12-06): the dying unit's OWN death
         // mechanics fire here (hook 'on_death' — e.g. Corpse-Bloom Horror's
         // Death Burst). The death path previously only dispatched 'on_kill'
@@ -2016,7 +2341,14 @@
   function healUnit(state, target, rawAmount, healer = null) {
     if (target.dead) return 0;
     const wasDowned = target.knockedOut;
-    const safeAmount = Number.isFinite(rawAmount) ? rawAmount : 0;
+    let safeAmount = Number.isFinite(rawAmount) ? rawAmount : 0;
+    // v3.5 Impure: Malleable Flesh — healing the healer does is increased
+    // by the value of its {type:'healing_bonus'} passive (Fleshweaver +2).
+    // Callers pass the healer for heals the Fleshweaver performs (incl.
+    // self-heals like Death Feast); heals with no healer get no bonus.
+    if (healer) {
+      for (const eff of passiveEffectsOfType(healer, 'healing_bonus')) safeAmount += eff.value || 0;
+    }
     const amount = Math.max(1, Math.round(safeAmount));
     const before = Number.isFinite(target.hp) ? target.hp : 0;
     target.hp = Math.min(target.maxHp, before + amount);
@@ -2028,6 +2360,28 @@
       recomputeFogOfWar(state);
     }
     return target.hp - before;
+  }
+
+  // v3.5 Impure — Death Feast (shared by both Ghoulkin heroes): when ANY
+  // unit dies (ally or enemy, pet or hero — but NOT a downed hero, which
+  // is not dead), every living hero unit with mechanic 'blood_magic'
+  // (Fleshweaver) heals 4, and every living hero unit with a
+  // {type:'heal_on_any_death'} passive (Stalker) heals its value. The
+  // dying unit itself never heals. The healer is the healed unit itself,
+  // so Malleable Flesh (+2 healing done) applies to the Fleshweaver's 4.
+  function handleDeathFeast(state, deadUnit) {
+    if (!state?.units || !deadUnit) return;
+    for (const u of state.units) {
+      if (u.uid === deadUnit.uid || u.dead || u.knockedOut || u.team !== 'heroes' || u.isSummon) continue;
+      if (hasMechanic(u, 'blood_magic')) {
+        const hg = healUnit(state, u, 4, u);
+        if (hg > 0 && state) state.logs.push(`🩸 Death Feast! ${u.name} feeds on the death and recovers +${hg} HP!`);
+      }
+      for (const eff of passiveEffectsOfType(u, 'heal_on_any_death')) {
+        const hg = healUnit(state, u, eff.value || eff.healFlat || 0, u);
+        if (hg > 0 && state) state.logs.push(`🩸 Death Feast! ${u.name} feeds on the death and recovers +${hg} HP!`);
+      }
+    }
   }
 
   function getOccupiedMap(state) {
@@ -2108,6 +2462,14 @@
       return { valid: true, hexes: [targetHex] };
     }
 
+    if (ability.targetType === 'pet_only') {
+      // v3.5 Impure: only a living allied summon (same team as the caster)
+      // — Beast Mend / Beast Hide target the Beastmaster's Beast.
+      const u = getUnitAt(state, targetHex.q, targetHex.r, false);
+      if (!u || u.team !== caster.team || !u.isSummon) return { valid: false, hexes: [] };
+      return { valid: true, hexes: [targetHex] };
+    }
+
     if (ability.targetType === 'enemy') {
       const u = getUnitAt(state, targetHex.q, targetHex.r);
       if (!u || u.team === caster.team) return { valid: false, hexes: [] };
@@ -2116,7 +2478,7 @@
         return { valid: false, hexes: [] };
       }
       if (ability.requiresTargetDebuffed) {
-        const hasDebuff = u.conditions?.some(c => ['prone', 'sundered', 'bleeding', 'paralyzed', 'hamstrung', 'frightened', 'burning', 'corroded', 'taunted', 'demolished', 'asleep', 'overloaded', 'ensnared', 'blinded', 'poisoned', 'weakened'].includes(c.id));
+        const hasDebuff = u.conditions?.some(c => ['prone', 'sundered', 'bleeding', 'paralyzed', 'hamstrung', 'frightened', 'burning', 'corroded', 'taunted', 'demolished', 'asleep', 'overloaded', 'ensnared', 'blinded', 'poisoned', 'weakened', 'terrified', 'irradiated', 'staggered', 'beast_marked', 'diseased', 'withered', 'hunted'].includes(c.id));
         if (!hasDebuff) return { valid: false, hexes: [] };
       }
       if (ability.requiresTargetCondition) {
@@ -2191,7 +2553,7 @@
           !u.dead &&
           !u.knockedOut &&
           isUnitVisibleToHeroes(state, u) &&
-          u.conditions?.some(c => ['prone', 'sundered', 'bleeding', 'paralyzed', 'hamstrung', 'frightened', 'hex_curse', 'burning', 'corroded', 'taunted', 'demolished', 'asleep', 'overloaded', 'ensnared', 'blinded', 'poisoned', 'weakened'].includes(c.id))
+          u.conditions?.some(c => ['prone', 'sundered', 'bleeding', 'paralyzed', 'hamstrung', 'frightened', 'hex_curse', 'burning', 'corroded', 'taunted', 'demolished', 'asleep', 'overloaded', 'ensnared', 'blinded', 'poisoned', 'weakened', 'terrified', 'irradiated', 'staggered', 'beast_marked', 'diseased', 'withered', 'hunted'].includes(c.id))
       );
       if (!anyDebuffed) {
         return { ok: false, reason: '🔒 Conditional: requires a Prone, Bleeding or Sundered enemy!' };
@@ -2350,6 +2712,12 @@
       for (let b = 0; b < beams; b++) {
         if (target.knockedOut || target.dead) break;
         let raw = spec.total;
+        // v3.5 Impure: splashDamage — non-primary targets in the burst
+        // take splashDamage instead of the primary damage (Piercing
+        // Javelin: 5 primary / 3 others). Primary = the unit on the
+        // targeted hex (burst hex order is NOT center-first).
+        const isPrimaryHit = !actx.targetHex || (target.q === actx.targetHex.q && target.r === actx.targetHex.r);
+        if (!isPrimaryHit && ability.splashDamage !== undefined) raw = ability.splashDamage;
         const bonusNotes = [];
         if ((caster._feralDamage || 0) > 0) { raw += caster._feralDamage; bonusNotes.push(`🐺 Feral +${caster._feralDamage}`); }
         if ((caster._overclockDamageFlat || 0) > 0) { raw += caster._overclockDamageFlat; bonusNotes.push(`⚡ Overclock +${caster._overclockDamageFlat}`); }
@@ -2364,6 +2732,15 @@
         caster.attacksMade = (caster.attacksMade || 0) + 1;
         const targetWasAlive = !target.dead && !target.knockedOut;
         const res = applyDamageToUnit(state, target, raw, { attacker: caster, damageType: spec.damageType, vfxEvents });
+        // v3.5 Impure: healOnKill — after the ability's damage kills the
+        // target, heal the caster (Devour: heal 6 on a kill).
+        if ((target.dead || target.knockedOut) && ability.healOnKill && !caster.knockedOut) {
+          const kh = healUnit(state, caster, ability.healOnKill, caster);
+          if (kh > 0) {
+            state.logs.push(`🩸 ${caster.name} feasts on the kill (+${kh} HP)!`);
+            vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${kh} FEAST`, color: '#22c55e' });
+          }
+        }
         firstBanner = `⚔️ Always hits — ${spec.formula}`;
         const bonusTagStr = bonusNotes.length ? ` [${bonusNotes.join(' • ')}!]` : '';
         state.logs.push(`⚔️ ${caster.name} → ${ability.name} on ${target.name} (always hits, ${spec.formula}): ${res.dealt} damage!${bonusTagStr}`);
@@ -2426,13 +2803,22 @@
           // ALT redesign: Sleeping Gas — Asleep only if the target was
           // ALREADY Poisoned before this hit.
           const prePoisoned = ability.alsoApplyIfCondition ? !!getCondition(target, ability.alsoApplyIfCondition.ifId) : false;
-          if (ability.onHitCondition) addOrRefreshCondition(target, withTaunter(caster, ability.onHitCondition));
-          if (ability.secondaryOnHitCondition) addOrRefreshCondition(target, withTaunter(caster, ability.secondaryOnHitCondition));
-          // ALT: damaging abilities with applyCondition apply it on hit, always (no save).
-          if (ability.applyCondition) addOrRefreshCondition(target, withTaunter(caster, ability.applyCondition));
-          if (ability.alsoApplyIfCondition && prePoisoned) addOrRefreshCondition(target, ability.alsoApplyIfCondition.apply);
-          // ALT redesign: Warrior Overclocked payoff conditions.
-          if (ability.overclockedApplyCondition && getCondition(caster, 'overclocked')) addOrRefreshCondition(target, ability.overclockedApplyCondition);
+          // v3.5 Impure: splash hits (non-primary targets of a splashDamage
+          // ability) take the splash damage only — the ability's on-hit
+          // conditions belong to the primary hit (Piercing Javelin's
+          // Bleeding is on the 5-damage target, not the pierced one).
+          const isSplashHit = ability.splashDamage !== undefined && !isPrimaryHit;
+          if (!isSplashHit) {
+            if (ability.onHitCondition) addOrRefreshCondition(target, withTaunter(caster, ability.onHitCondition));
+            if (ability.secondaryOnHitCondition) addOrRefreshCondition(target, withTaunter(caster, ability.secondaryOnHitCondition));
+            // ALT: damaging abilities with applyCondition apply it on hit, always (no save).
+            if (ability.applyCondition) addOrRefreshCondition(target, withTaunter(caster, ability.applyCondition));
+            if (ability.alsoApplyIfCondition && prePoisoned) addOrRefreshCondition(target, ability.alsoApplyIfCondition.apply);
+            // ALT redesign: Warrior Overclocked payoff conditions.
+            if (ability.overclockedApplyCondition && getCondition(caster, 'overclocked')) addOrRefreshCondition(target, ability.overclockedApplyCondition);
+          }
+          // v3.5 Impure: passive on-hit effects (Hunter's Mark, Unstable Surge).
+          applyOnHitPassives(state, caster, target, vfxEvents);
           // ALT redesign: Overload stacks (Chain Lightning, Storm Burst).
           if (ability.overloadStacks) applyOverloadStack(state, target, ability.overloadStacks, caster, vfxEvents);
           // ALT redesign: Lightning attunement — lightning abilities apply
@@ -2498,6 +2884,19 @@
     return { paused: false, firstBanner, gainedComboFromAttack: false };
   }
 
+  // v3.5 Impure: splashDamage on a single-target ability (Piercing
+  // Javelin) — enemies adjacent to the primary target are added as splash
+  // targets (they take splashDamage via runAttackTargetLoop, without the
+  // ability's on-hit conditions). Burst abilities already include all
+  // burst enemies in hitUnits, so they need no expansion here.
+  function addSplashTargets(state, caster, ability, hitUnits, primary) {
+    if (ability.splashDamage === undefined || ability.aoeType === 'burst' || !primary) return hitUnits;
+    for (const u of state.units) {
+      if (u.team !== caster.team && !u.dead && !u.knockedOut && !hitUnits.includes(u) && Hex.hexDistance(u, primary) <= 1) hitUnits.push(u);
+    }
+    return hitUnits;
+  }
+
   // Builds the ability animation payload (shared by executeAbility and the
   // Foreseen resume path, which finishes the ability after the prompt).
   function buildAbilityAnim(caster, ability, originHex, targetHex, previewHexes, vfxStyle, firstBanner, impacts, vfxEvents) {
@@ -2524,6 +2923,14 @@
 
     const preview = getAbilityAreaPreview(state, caster, ability, targetHex);
     if (!preview.valid) return { ok: false, reason: 'Invalid target or hidden in the Fog.' };
+
+    // v3.5 Impure: Blood Tithe cannot drop the ally below 1 HP — reject
+    // BEFORE any cost (Action/Bonus, cooldown, charges) is spent.
+    if (ability.effect?.type === 'blood_tithe') {
+      const drainTarget = getUnitAt(state, targetHex.q, targetHex.r, false);
+      const drain = ability.effect.drain || 0;
+      if (drainTarget && drainTarget.hp - drain < 1) return { ok: false, reason: 'Blood Tithe cannot drop the ally below 1 HP.' };
+    }
 
     const originHex = { q: caster.q, r: caster.r };
     const faceDx = (targetHex.q + targetHex.r * 0.5) - (originHex.q + originHex.r * 0.5);
@@ -2812,6 +3219,84 @@
     // 5. Efeitos Puros & Mecânicas Exclusivas de Classe
     if (ability.effect) {
       const eff = ability.effect;
+      // v3.5 Impure: abilities that BOTH deal damage and carry an effect
+      // (Commanding Strike, Leech, Tracking Shot, and Skirmish Throw's
+      // grant_move_self) — the effect chain below returns before the normal
+      // attack loop, so the damage is resolved here first via the standard
+      // loop (conditions, splash, healOnKill, on-hit passives included),
+      // then the side effect runs.
+      if ((eff.type === 'commanding_strike' || eff.type === 'leech' || eff.type === 'tracking_shot' || eff.type === 'grant_move_self') && (ability.fixedDamage || 0) > 0) {
+        const dmgTarget = getUnitAt(state, targetHex.q, targetHex.r);
+        const dmgHitUnits = [];
+        for (const h of preview.hexes) {
+          const u = getUnitAt(state, h.q, h.r);
+          if (u && u.team !== caster.team) dmgHitUnits.push(u);
+        }
+        // v3.5 Impure: single-target splashDamage — add enemies adjacent
+        // to the primary target as splash targets.
+        addSplashTargets(state, caster, ability, dmgHitUnits, dmgTarget);
+        let dmgFirstBanner = '';
+        if (dmgHitUnits.length > 0) {
+          const wasStealthed = !!getCondition(caster, 'stealth');
+          if (wasStealthed) caster.conditions = caster.conditions.filter(c => c.id !== 'stealth');
+          const wasHawkeye = !!getCondition(caster, 'hawkeye');
+          if (wasHawkeye && (caster.weapon?.ranged || caster.weaponRange > 1)) caster.conditions = caster.conditions.filter(c => c.id !== 'hawkeye');
+          const dActx = { caster, ability, hitUnits: dmgHitUnits, vfxEvents, impacts, wasStealthed, wasHawkeye, hadOverload: false, firstBanner: '', originHex, targetHex, previewHexes: preview.hexes, vfxStyle };
+          dmgFirstBanner = runAttackTargetLoop(state, dActx).firstBanner;
+        }
+        if (eff.type === 'leech') {
+          const lh = healUnit(state, caster, eff.healFlat || 0, caster);
+          if (lh > 0) {
+            state.logs.push(`🩸 ${caster.name} leeched +${lh} HP from ${dmgTarget?.name || 'the target'}!`);
+            vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${lh} LEECH`, color: '#22c55e' });
+          }
+        } else if (eff.type === 'tracking_shot') {
+          if (dmgTarget && !dmgTarget.knockedOut && !dmgTarget.dead && getCondition(dmgTarget, 'beast_marked')) {
+            const beast = state.units.find(u => u.isSummon && u.summonType === 'beastmaster_beast' && u.ownerUid === caster.uid && !u.dead && !u.knockedOut);
+            if (beast && Hex.hexDistance(beast, dmgTarget) <= 1) {
+              const bBasic = beast.abilities.find(a => a.isBasicAttack);
+              const bSpec = bBasic ? getAbilityRollSummarySpec(beast, bBasic, dmgTarget, state) : { total: beast.fixedDamage || 6 };
+              const bRes = applyDamageToUnit(state, dmgTarget, bSpec.total, { attacker: beast, damageType: bSpec.damageType || 'piercing', vfxEvents });
+              state.logs.push(`🐺 Tracking Shot! ${beast.name} pounced on the Marked ${dmgTarget.name} for ${bRes.dealt} damage!`);
+              vfxEvents.push({ type: 'hit', q: dmgTarget.q, r: dmgTarget.r, text: `-${bRes.dealt} TRACKED!`, color: '#22c55e' });
+              impacts.push({ uid: dmgTarget.uid, q: dmgTarget.q, r: dmgTarget.r, isHit: true, isCrit: false });
+            }
+          }
+        } else if (eff.type === 'commanding_strike') {
+          if (dmgTarget && !dmgTarget.knockedOut && !dmgTarget.dead) {
+            const allyRange = eff.allyRange || 3;
+            const csOptions = state.units
+              .filter(a => a.team === caster.team && a.uid !== caster.uid && !a.dead && !a.knockedOut && Hex.hexDistance(caster, a) <= allyRange)
+              .filter(a => {
+                const ab = a.abilities?.find(x => x.isBasicAttack);
+                if (!ab) return false;
+                return Hex.hexDistance(a, dmgTarget) <= (a.weaponRange || 1) && Hex.hasLineOfSight(state.board, a, dmgTarget);
+              })
+              .map(a => ({ id: a.uid, name: a.name, description: `${a.name} makes a free basic attack against ${dmgTarget.name}.` }));
+            if (csOptions.length > 0) {
+              pushPendingChoice(state, {
+                choiceId: 'commanding_strike',
+                unitUid: caster.uid, unitName: caster.name,
+                title: 'Commanding Strike',
+                description: `Choose an ally to make a free basic attack against ${dmgTarget.name}.`,
+                options: csOptions,
+                frame: { targetUid: dmgTarget.uid, casterUid: caster.uid },
+              });
+              state.logs.push(`🚩 ${caster.name} orders an ally to strike ${dmgTarget.name}!`);
+            } else {
+              state.logs.push(`🚩 ${caster.name} found no ally in range to answer the Commanding Strike.`);
+            }
+          }
+        } else if (eff.type === 'grant_move_self') {
+          const mv = eff.moveHexes || ability.moveHexes || 0;
+          caster.movLeft = (caster.movLeft || 0) + mv;
+          caster.maxMovThisTurn = (caster.maxMovThisTurn || 0) + mv;
+          state.logs.push(`💨 ${caster.name} slips away after the throw (+${mv} movement)!`);
+          vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${mv} MOV!`, color: '#4ade80' });
+        }
+        checkArenaEnd(state);
+        return { ok: true, vfxEvents, anim: buildAbilityAnim(caster, ability, originHex, targetHex, preview.hexes, vfxStyle, dmgFirstBanner, impacts, vfxEvents) };
+      }
       // ALT: Dash and Disengage (generic actions) were deleted. The
       // cunning_dash_disengage effect survives as a hero/enemy ability:
       // disengage (no Opportunity Attacks) + 2 hexes of movement.
@@ -3114,6 +3599,183 @@
           ],
         });
         state.logs.push(`⚗️ ${caster.name} brews a tonic for the party...`);
+      } else if (eff.type === 'war_doctrine') {
+        // v3.5 Impure: War Doctrine (skill bar, 1 charge/arena) — choose
+        // one doctrine for the whole party until end of arena. Options are
+        // ordered [assault, fortify, swift] so the naive driver (which
+        // drains choices picking options[0]) picks Assault.
+        pushPendingChoice(state, {
+          choiceId: 'war_doctrine',
+          unitUid: caster.uid, unitName: caster.name,
+          title: 'War Doctrine',
+          description: 'Choose one doctrine for the whole party until end of arena.',
+          options: [
+            { id: 'assault', name: 'Assault (+1 damage to all allies)', description: 'All allies deal +1 damage.' },
+            { id: 'fortify', name: 'Fortify (+2 Temp Shield at the start of each ally turn)', description: 'All allies gain +2 Temp Shield at the start of their turn.' },
+            { id: 'swift', name: 'Swift (+1 movement to all allies)', description: 'All allies gain +1 movement.' },
+          ],
+        });
+        state.logs.push(`🚩 ${caster.name} declares a War Doctrine for the party...`);
+      } else if (eff.type === 'unstable_surge') {
+        // v3.5 Impure: Unstable Surge (skill bar, 1 charge/arena) — until
+        // end of turn, attacks deal +3 damage and apply Irradiated
+        // (see computePassiveFlat + applyOnHitPassives; cleared in
+        // endUnitTurn / beginUnitTurn).
+        caster._unstableSurge = true;
+        state.logs.push(`☢️ Unstable Surge! ${caster.name}'s attacks deal +3 damage and apply Irradiated until end of turn!`);
+        vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: '☢️ UNSTABLE SURGE!', color: '#84cc16' });
+      } else if (eff.type === 'mass_shield') {
+        // v3.5 Impure: Rallying Cry — all allies within radius gain
+        // shieldFlat Temp Shield (mirrors mass_heal).
+        const msRadius = eff.radius || 4;
+        const msShield = eff.shieldFlat || 0;
+        let msN = 0;
+        for (const ally of state.units) {
+          if (ally.team !== caster.team || ally.dead || ally.knockedOut) continue;
+          if (Hex.hexDistance(caster, ally) > msRadius) continue;
+          ally.shield = (ally.shield || 0) + msShield;
+          msN++;
+          vfxEvents.push({ type: 'heal', q: ally.q, r: ally.r, text: `+${msShield}🛡️`, color: '#38bdf8' });
+        }
+        state.logs.push(`🛡️ ${caster.name} rallied ${msN} ${msN === 1 ? 'ally' : 'allies'} with ${ability.name} (+${msShield} Temp Shield)!`);
+      } else if (eff.type === 'pet_strike') {
+        // v3.5 Impure: Goblin Gambit / Sic 'Em — the caster's pet moves up
+        // to moveHexes toward the target (off-turn movement never provokes
+        // OA), stopping adjacent, then attacks it. Damage: the effect's
+        // explicit damage field, else the ability's fixedDamage, else the
+        // pet's basic damage.
+        const psTarget = getUnitAt(state, targetHex.q, targetHex.r);
+        const pet = state.units.find(u => u.isSummon && u.ownerUid === caster.uid && u.summonType === (eff.petType || 'goblin_squire') && !u.dead && !u.knockedOut);
+        if (!psTarget || psTarget.team === caster.team) {
+          state.logs.push(`🐾 ${caster.name} had no enemy to send the pet against with ${ability.name}.`);
+        } else if (!pet) {
+          state.logs.push(`🐾 ${caster.name}'s pet is not on the field — ${ability.name} fizzles!`);
+          vfxEvents.push({ type: 'miss', q: caster.q, r: caster.r, text: 'NO PET!', color: '#f87171' });
+        } else {
+          const reached = moveTowardForCharge(state, pet, psTarget, eff.moveHexes || 4, vfxEvents, { noOA: true });
+          if (!pet.knockedOut && !pet.dead && reached) {
+            const pBasic = pet.abilities.find(a => a.isBasicAttack);
+            const pSpec = pBasic ? getAbilityRollSummarySpec(pet, pBasic, psTarget, state) : { total: pet.fixedDamage || 3 };
+            const pDmg = eff.damage !== undefined ? eff.damage : ((ability.fixedDamage || 0) > 0 ? ability.fixedDamage : pSpec.total);
+            const pRes = applyDamageToUnit(state, psTarget, pDmg, { attacker: pet, damageType: pSpec.damageType || 'piercing', vfxEvents });
+            state.logs.push(`🐾 ${pet.name} struck ${psTarget.name} for ${pRes.dealt} damage on ${caster.name}'s orders!`);
+            vfxEvents.push({ type: 'hit', q: psTarget.q, r: psTarget.r, text: `-${pRes.dealt} PET!`, color: '#f87171' });
+            impacts.push({ uid: psTarget.uid, q: psTarget.q, r: psTarget.r, isHit: true, isCrit: false });
+            checkArenaEnd(state);
+          } else if (!pet.knockedOut && !pet.dead) {
+            state.logs.push(`🐾 ${pet.name} could not reach ${psTarget.name} with ${ability.name}!`);
+          }
+        }
+      } else if (eff.type === 'flanking_orders') {
+        // v3.5 Impure: Flanking Orders — one ally within range moves up to
+        // moveHexes toward the nearest living enemy (off-turn movement
+        // never provokes OA). Auto-move: the target ally is chosen by the
+        // ability's target, the destination by the engine. Partial move:
+        // the ally moves as far as it can even when it cannot reach the
+        // enemy within moveHexes (moveTowardPartial, not the charge path).
+        const foAlly = getUnitAt(state, targetHex.q, targetHex.r, false);
+        if (foAlly && foAlly.team === caster.team && foAlly.uid !== caster.uid) {
+          const nearest = state.units.filter(e => e.team !== caster.team && !e.dead && !e.knockedOut).sort((a, b) => Hex.hexDistance(foAlly, a) - Hex.hexDistance(foAlly, b))[0];
+          if (nearest) {
+            const beforeQ = foAlly.q, beforeR = foAlly.r;
+            moveTowardPartial(state, foAlly, nearest, eff.moveHexes || 3, vfxEvents, { noOA: true });
+            const didMove = foAlly.q !== beforeQ || foAlly.r !== beforeR;
+            state.logs.push(`🚩 ${caster.name} ordered ${foAlly.name} to flank ${nearest.name} (${didMove ? 'moved into position' : 'could not move'})!`);
+            vfxEvents.push({ type: 'heal', q: foAlly.q, r: foAlly.r, text: 'FLANK!', color: '#4ade80' });
+          } else {
+            state.logs.push(`🚩 ${caster.name} found no enemy for ${foAlly.name} to flank!`);
+          }
+        }
+      } else if (eff.type === 'war_banner') {
+        // v3.5 Impure: War Banner — plant a banner at the targeted hex;
+        // allies within radius of it deal +2 damage until untilRound
+        // (see computePassiveFlat). Expired banners are ignored lazily.
+        state._warBanners = state._warBanners || [];
+        state._warBanners.push({ q: targetHex.q, r: targetHex.r, team: caster.team, radius: eff.radius || 3, untilRound: state.round + (eff.duration || 3) });
+        state.logs.push(`🚩 ${caster.name} planted a War Banner! Allies within ${eff.radius || 3} hexes deal +2 damage for ${eff.duration || 3} turns!`);
+        vfxEvents.push({ type: 'heal', q: targetHex.q, r: targetHex.r, text: '🚩 WAR BANNER!', color: '#fde047' });
+      } else if (eff.type === 'blood_tithe') {
+        // v3.5 Impure: Blood Tithe — drain HP from an ally (direct HP
+        // loss, NOT an attack: it ignores Temp Shield and never triggers
+        // thorns/reactions — it is blood magic, not a strike), then heal
+        // the caster. The 1-HP floor was already enforced before costs
+        // were spent (see the pre-spend guard above executeAbility).
+        const btAlly = getUnitAt(state, targetHex.q, targetHex.r, false);
+        const btDrain = eff.drain || 0;
+        const btHeal = eff.heal || 0;
+        if (btAlly && btAlly.team === caster.team && btAlly.uid !== caster.uid) {
+          btAlly.hp = Math.max(1, btAlly.hp - btDrain);
+          const btHg = healUnit(state, caster, btHeal, caster);
+          state.logs.push(`🩸 Blood Tithe! ${caster.name} drained ${btDrain} HP from ${btAlly.name} and recovered +${btHg} HP!`);
+          vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${btHg} BLOOD TITHE`, color: '#ef4444' });
+        }
+      } else if (eff.type === 'call_beast') {
+        // v3.5 Impure: Call the Beast — if the Beast is dead/missing,
+        // revive/summon it at full HP on an empty hex adjacent to the
+        // caster (reusing the dead unit when it still exists on the
+        // board); if alive, heal it to full HP.
+        const cbPetType = eff.petType || 'beastmaster_beast';
+        let cbPet = state.units.find(u => u.isSummon && u.ownerUid === caster.uid && u.summonType === cbPetType && !u.dead && !u.knockedOut);
+        if (cbPet) {
+          const cbHg = healUnit(state, cbPet, cbPet.maxHp - cbPet.hp, caster);
+          state.logs.push(`🐺 ${caster.name} called ${cbPet.name} — restored to full HP (+${cbHg})!`);
+          vfxEvents.push({ type: 'heal', q: cbPet.q, r: cbPet.r, text: '🐺 CALLED!', color: '#4ade80' });
+        } else {
+          const cbHex = findEmptyHexNear(state, caster, 2);
+          const deadPet = state.units.find(u => u.isSummon && u.ownerUid === caster.uid && u.summonType === cbPetType && u.dead);
+          if (deadPet && cbHex) {
+            deadPet.dead = false; deadPet.knockedOut = false;
+            deadPet.hp = deadPet.maxHp; deadPet.shield = 0;
+            deadPet.q = cbHex.q; deadPet.r = cbHex.r;
+            deadPet.conditions = [];
+            if (!state.turnOrder.some(u => u.uid === deadPet.uid)) {
+              const ci = state.turnOrder.findIndex(u => u.uid === caster.uid);
+              if (ci >= 0) state.turnOrder.splice(ci + 1, 0, deadPet); else state.turnOrder.push(deadPet);
+            }
+            cbPet = deadPet;
+          } else if (cbHex) {
+            cbPet = instantiateSummonUnit(state, caster, cbPetType, cbHex);
+            state.units.push(cbPet);
+            const ci = state.turnOrder.findIndex(u => u.uid === caster.uid);
+            if (ci >= 0) state.turnOrder.splice(ci + 1, 0, cbPet); else state.turnOrder.push(cbPet);
+          }
+          if (cbPet) {
+            state.logs.push(`🐺 ${caster.name} called ${cbPet.name} back to the fight at full HP!`);
+            vfxEvents.push({ type: 'heal', q: cbPet.q, r: cbPet.r, text: '🐺 CALLED!', color: '#4ade80' });
+          } else {
+            state.logs.push(`🐺 ${caster.name} found no free hex to call the Beast!`);
+          }
+        }
+      } else if (eff.type === 'revive_ally') {
+        // v3.5 Impure: Reconstruct — revive a downed ally at a fraction
+        // of max HP (healUnit clears the downed state when hp > 0).
+        const rvAlly = getUnitAt(state, targetHex.q, targetHex.r, true);
+        if (rvAlly && rvAlly.team === caster.team && rvAlly.knockedOut) {
+          const rvFrac = eff.fraction || 0.5;
+          const rvHg = healUnit(state, rvAlly, Math.floor(rvAlly.maxHp * rvFrac), caster);
+          state.logs.push(`✨ ${caster.name} reconstructed ${rvAlly.name} (+${rvHg} HP)!`);
+          vfxEvents.push({ type: 'heal', q: rvAlly.q, r: rvAlly.r, text: `+${rvHg} HP RECONSTRUCTED!`, color: '#22c55e' });
+        }
+      } else if (eff.type === 'grant_move_self') {
+        // v3.5 Impure: Shadowstep (no-damage case) — the caster gains
+        // moveHexes of movement. (The damaging case, Skirmish Throw, is
+        // handled by the damage+effect block above.)
+        const gm = eff.moveHexes || ability.moveHexes || 0;
+        caster.movLeft = (caster.movLeft || 0) + gm;
+        caster.maxMovThisTurn = (caster.maxMovThisTurn || 0) + gm;
+        state.logs.push(`💨 ${caster.name} gained +${gm} movement with ${ability.name}!`);
+        vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${gm} MOV!`, color: '#4ade80' });
+      } else if (eff.type === 'pull_enemy') {
+        // v3.5 Impure: Lure — pull an enemy toward the caster. (For
+        // damaging abilities the pullTarget field is already applied by
+        // the attack loop; this effect type covers the damage-0 case.)
+        const peTarget = getUnitAt(state, targetHex.q, targetHex.r);
+        if (peTarget && peTarget.team !== caster.team) {
+          const pePull = eff.pullTarget || ability.pullTarget || 2;
+          const peMoved = pullTargetToward(state, caster, peTarget, pePull, vfxEvents);
+          state.logs.push(`🪝 ${caster.name} lured ${peTarget.name} ${peMoved} hex(es) closer with ${ability.name}!`);
+          vfxEvents.push({ type: 'hit', q: peTarget.q, r: peTarget.r, text: 'LURED!', color: '#38bdf8' });
+        }
       } else if (eff.type === 'iron_challenge') {
         // ALT redesign: Iron Challenge — pull 1 hex (2 while Overclocked);
         // if the enemy ends adjacent, it Bleeds.
@@ -3151,6 +3813,13 @@
             }
             if (ability.overclockedApplyCondition && getCondition(caster, 'overclocked')) {
               addOrRefreshCondition(chTarget, ability.overclockedApplyCondition);
+            }
+            // v3.5 Impure: passive on-hit effects (Hunter's Mark, Unstable
+            // Surge) and healOnKill also apply on charge strikes.
+            applyOnHitPassives(state, caster, chTarget, vfxEvents);
+            if ((chTarget.dead || chTarget.knockedOut) && ability.healOnKill && !caster.knockedOut) {
+              const kh = healUnit(state, caster, ability.healOnKill, caster);
+              if (kh > 0) state.logs.push(`🩸 ${caster.name} feasts on the kill (+${kh} HP)!`);
             }
             if (rHit.dealt > 0 && !caster.knockedOut) {
               // ALT redesign parity with the standard attack loop: Momentum
@@ -3239,6 +3908,27 @@
 
     // 7. Mark / Witchcraft / Vow without a save
     if (ability.applyCondition && !ability.fixedDamage) {
+      // v3.5 Impure: AoE condition abilities (Radioactive Roar, Blood
+      // Plague — fixedDamage 0, targetType self, burst) apply the
+      // condition to EVERY enemy in the burst, not just the targeted hex.
+      if (ability.aoeType === 'burst') {
+        let aoeN = 0;
+        for (const h of preview.hexes) {
+          const u = getUnitAt(state, h.q, h.r);
+          if (u && u.team !== caster.team && !u.dead && !u.knockedOut) {
+            if (addOrRefreshCondition(u, withTaunter(caster, ability.applyCondition))) aoeN++;
+            if (ability.secondaryApplyCondition) addOrRefreshCondition(u, withTaunter(caster, ability.secondaryApplyCondition));
+            if (ability.onHitCondition) addOrRefreshCondition(u, withTaunter(caster, ability.onHitCondition));
+          }
+        }
+        if (aoeN > 0) {
+          state.logs.push(`🔮 ${caster.name} applied ${CONDITION_META[ability.applyCondition.id]?.name || ability.applyCondition.id} to ${aoeN} ${aoeN === 1 ? 'enemy' : 'enemies'} with ${ability.name}!`);
+          vfxEvents.push({ type: 'hit', q: targetHex.q, r: targetHex.r, text: (CONDITION_META[ability.applyCondition.id]?.name || ability.applyCondition.id).toUpperCase(), color: '#c084fc' });
+        } else {
+          state.logs.push(`🛡️ No enemy was caught by ${ability.name}!`);
+        }
+        return { ok: true, vfxEvents, anim: { kind: 'ability', vfxStyle, casterUid: caster.uid, fromHex: originHex, targetHex, aoeHexes: preview.hexes, bannerText: `🔮 ${ability.name}`, impacts, vfxEvents } };
+      }
       const target = getUnitAt(state, targetHex.q, targetHex.r);
       if (target) {
         // ALT redesign: Taunted remembers WHO taunted (the Guardian).
@@ -3288,6 +3978,24 @@
       const extra = state.units.filter(u => u.team !== caster.team && !u.dead && !u.knockedOut && !hitUnits.includes(u) && Hex.hexDistance(caster, u) <= (ability.range || caster.weaponRange || 3)).sort((a, b) => Hex.hexDistance(caster, a) - Hex.hexDistance(caster, b)).slice(0, ability.extraTargets);
       hitUnits = hitUnits.concat(extra);
     }
+    // v3.5 Impure: single-target splashDamage (Piercing Javelin) — add
+    // enemies adjacent to the primary target as splash targets.
+    addSplashTargets(state, caster, ability, hitUnits, getUnitAt(state, targetHex.q, targetHex.r));
+
+    // v3.5 Impure: Lure — a damage-0 ability with only a top-level
+    // pullTarget and no effect type. Pull the target toward the caster
+    // WITHOUT dealing damage (the attack loop below would floor 0 damage
+    // to a 1-damage hit).
+    if (!ability.effect && (ability.fixedDamage || 0) === 0 && ability.pullTarget) {
+      const lureTarget = getUnitAt(state, targetHex.q, targetHex.r);
+      if (lureTarget && lureTarget.team !== caster.team) {
+        const lureMoved = pullTargetToward(state, caster, lureTarget, ability.pullTarget, vfxEvents);
+        state.logs.push(`🪝 ${caster.name} lured ${lureTarget.name} ${lureMoved} hex(es) closer with ${ability.name}!`);
+        vfxEvents.push({ type: 'hit', q: lureTarget.q, r: lureTarget.r, text: 'LURED!', color: '#38bdf8' });
+      }
+      checkArenaEnd(state);
+      return { ok: true, vfxEvents, anim: buildAbilityAnim(caster, ability, originHex, targetHex, preview.hexes, vfxStyle, `🪝 ${ability.name}`, impacts, vfxEvents) };
+    }
 
     let firstBanner = '';
     const hadOverload = !!getCondition(caster, 'arcane_overload');
@@ -3297,7 +4005,15 @@
       if (hadOverload) caster.conditions = caster.conditions.filter(c => c.id !== 'arcane_overload');
       for (const target of hitUnits) {
         const aSpec = getAbilityRollSummarySpec(caster, ability, target, state);
-        const res = applyDamageToUnit(state, target, aSpec.total, { attacker: caster, damageType: aSpec.damageType, vfxEvents });
+        // v3.5 Impure: splashDamage — non-primary targets take the splash
+        // value instead of the primary damage (see runAttackTargetLoop).
+        const ahPrimary = target.q === targetHex.q && target.r === targetHex.r;
+        const ahDmg = (!ahPrimary && ability.splashDamage !== undefined) ? ability.splashDamage : aSpec.total;
+        const res = applyDamageToUnit(state, target, ahDmg, { attacker: caster, damageType: aSpec.damageType, vfxEvents });
+        if ((target.dead || target.knockedOut) && ability.healOnKill && !caster.knockedOut) {
+          const kh = healUnit(state, caster, ability.healOnKill, caster);
+          if (kh > 0) state.logs.push(`🩸 ${caster.name} feasts on the kill (+${kh} HP)!`);
+        }
         firstBanner = '✨ Guaranteed Damage!';
         state.logs.push(`🦅 ${caster.name} → ${ability.name} on ${target.name}: ${res.dealt} damage!`);
         vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: `-${res.dealt}`, color: '#38bdf8' });
@@ -3305,6 +4021,8 @@
         if (aSpec.mod > 0 && getCondition(caster, 'arcane_overload') && !target.knockedOut) pushTargetBackward(state, caster, target, 1, vfxEvents);
         if (ability.onHitCondition) addOrRefreshCondition(target, withTaunter(caster, ability.onHitCondition));
         if (ability.applyCondition) addOrRefreshCondition(target, withTaunter(caster, ability.applyCondition));
+        // v3.5 Impure: passive on-hit effects (Hunter's Mark, Unstable Surge).
+        applyOnHitPassives(state, caster, target, vfxEvents);
       }
     } else if (ability.autoHitZone) {
       firstBanner = `🧠 Zona "${ability.name}" ativa!`;
@@ -3428,6 +4146,8 @@
     }
     // ALT redesign: Booby Trap — an enemy ending its movement adjacent to
     // the Demolisher triggers the trap (if the player armed/approved it).
+    // v3.5 Impure: Shadow Step shares the trigger — when an enemy moves
+    // adjacent to the Stalker, the Stalker slips away instead of striking.
     if (unit.team === 'enemies' && !unit.knockedOut) {
       for (const hero of state.units) {
         if (hero.team !== 'heroes' || hero.knockedOut || hero.dead) continue;
@@ -3435,6 +4155,17 @@
         const trap = findReactionToFire(hero, 'on_enemy_move_adjacent', state, { attacker: unit, mover: unit });
         if (!trap) continue;
         spendReactionCost(hero, trap);
+        const ssEff = getShadowStepEffect(trap);
+        if (ssEff) {
+          const slipped = moveAwayFromEnemy(state, hero, unit, ssEff.moveHexes || 2, vfxEvents);
+          if (slipped) {
+            state.logs.push(`🟣🌑 ${trap.name}! ${hero.name} slipped away from ${unit.name}!`);
+            vfxEvents.push({ type: 'heal', q: hero.q, r: hero.r, text: '🌑 SHADOW STEP!', color: '#c084fc' });
+          } else {
+            state.logs.push(`🟣🌑 ${trap.name}! ${hero.name} had nowhere to slip away to!`);
+          }
+          break;
+        }
         const tRes = applyDamageToUnit(state, unit, trap.fixedDamage || 5, { attacker: hero, damageType: 'fire', isReactionDmg: true, vfxEvents });
         if (trap.applyConditionOnTrigger) addOrRefreshCondition(unit, trap.applyConditionOnTrigger);
         state.logs.push(`🟣💥 ${trap.name}! ${hero.name}'s trap caught ${unit.name} (-${tRes.dealt} HP, Burning)!`);
@@ -3580,6 +4311,16 @@
       const resB = applyDamageToUnit(state, unit, 3, { damageType: 'fire', isDot: true, vfxEvents });
       vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${resB.dealt} BURNING`, color: '#f97316' });
     }
+    // v3.5 Impure: Irradiated and Diseased — 2 damage at the start of the
+    // turn (same shape as Bleeding/Burning; isDot so Asleep is not woken).
+    if (!unit.knockedOut && getCondition(unit, 'irradiated')) {
+      const resI = applyDamageToUnit(state, unit, 2, { damageType: 'poison', isDot: true, vfxEvents });
+      vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${resI.dealt} IRRADIATED`, color: '#84cc16' });
+    }
+    if (!unit.knockedOut && getCondition(unit, 'diseased')) {
+      const resD = applyDamageToUnit(state, unit, 2, { damageType: 'poison', isDot: true, vfxEvents });
+      vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${resD.dealt} DISEASED`, color: '#65a30d' });
+    }
     // ALT redesign: Demolished stacks clear at the start of the target's next turn.
     if (getCondition(unit, 'demolished')) {
       unit.conditions = unit.conditions.filter(c => c.id !== 'demolished');
@@ -3625,9 +4366,28 @@
       return vfxEvents;
     }
 
+    // v3.5 Impure: Unstable Mutation — at the start of each ENEMY's turn,
+    // enemies adjacent to the Anomaly become Irradiated.
+    if (unit.team === 'enemies') {
+      for (const hero of state.units) {
+        if (hero.team !== 'heroes' || hero.isSummon || hero.dead || hero.knockedOut) continue;
+        if (!hasMechanic(hero, 'unstable_mutation')) continue;
+        if (Hex.hexDistance(hero, unit) <= 1) {
+          if (addOrRefreshCondition(unit, { id: 'irradiated', duration: 2 })) {
+            state.logs.push(`☢️ ${hero.name}'s unstable mutation irradiates ${unit.name}!`);
+            vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: 'IRRADIATED!', color: '#84cc16' });
+          }
+        }
+      }
+    }
+    // v3.5 Impure: Unstable Surge never survives into a new turn.
+    unit._unstableSurge = false;
+
     const baseSpd = getEffectiveSpeed(unit);
     const r1Bonus = state.round === 1 ? (unit.round1BonusMov || 0) : 0;
     let mov = baseSpd + r1Bonus;
+    // v3.5 Impure: War Doctrine — Swift (+1 movement to all hero-team units).
+    if (state._warDoctrine?.id === 'swift' && unit.team === 'heroes') mov += 1;
     if (getCondition(unit, 'prone')) {
       unit.conditions = unit.conditions.filter(c => c.id !== 'prone');
       mov = Math.max(1, Math.floor(mov * 0.5));
@@ -3648,8 +4408,17 @@
       if (state) state.logs.push(`🧲 Iron Grip! ${unit.name} cannot move this turn!`);
     }
     unit.bonusActionsLeft = 1;
+    // v3.5 Impure: a Staggered unit loses its Bonus Action on its next turn.
+    if (getCondition(unit, 'staggered')) unit.bonusActionsLeft = 0;
     unit.movLeft = mov;
     unit.maxMovThisTurn = mov;
+    // v3.5 Impure: War Doctrine — Fortify (all hero-team units gain +2
+    // Temp Shield at the start of their turn).
+    if (state._warDoctrine?.id === 'fortify' && unit.team === 'heroes') {
+      unit.shield = (unit.shield || 0) + 2;
+      state.logs.push(`🚩 War Doctrine (Fortify)! ${unit.name} gains +2 Temp Shield!`);
+      vfxEvents.push({ type: 'heal', q: unit.q, r: unit.r, text: '+2🛡️ FORTIFY', color: '#38bdf8' });
+    }
     // ALT redesign: powder kegs placed by this unit detonate at the start of
     // its next turn.
     if (state.concentrationZones) {
@@ -3753,6 +4522,8 @@
       unit.freeExtraAttacks = 0;
       unit.movLeft = 0;
       unit._temporalEchoNoOA = false;
+      // v3.5 Impure: Unstable Surge ends with the turn.
+      unit._unstableSurge = false;
       unit._overclockDamageFlat = null;
     }
 
@@ -4777,6 +5548,54 @@
     return pool;
   }
 
+  // v3.5 Impure — find an empty, unblocked hex near `unit`: adjacent hexes
+  // first (in neighbor order), then the nearest empty hex within
+  // `maxDist`. Returns {q, r} or null.
+  function findEmptyHexNear(state, unit, maxDist) {
+    if (!state?.board) return null;
+    const occ = getOccupiedMap(state);
+    const seen = new Set([Hex.hexKey(unit.q, unit.r)]);
+    let frontier = [{ q: unit.q, r: unit.r }];
+    for (let d = 1; d <= (maxDist || 2); d++) {
+      const next = [];
+      for (const cur of frontier) {
+        for (const n of Hex.hexNeighbors(cur)) {
+          const k = Hex.hexKey(n.q, n.r);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          const tile = state.board.tiles.get(k);
+          if (!tile || tile.blocked) continue;
+          if (!occ.has(k)) return { q: n.q, r: n.r };
+          next.push(n);
+        }
+      }
+      frontier = next;
+      if (!frontier.length) break;
+    }
+    return null;
+  }
+  // v3.5 Impure — arena-start pets: a hero with mechanic 'goblin_squire'
+  // starts with a Goblin Squire, 'beast_bond' with a Beastmaster's Beast.
+  // The pet is inserted into the turn order right after its owner (its
+  // initiative is owner.initiative - 0.1, but the splice guarantees it
+  // acts right after the owner even when another hero shares the owner's
+  // initiative).
+  function spawnStartingPet(state, owner, summonId) {
+    if (!state || !owner || owner.dead || owner.knockedOut) return null;
+    const hex = findEmptyHexNear(state, owner, 2);
+    if (!hex) {
+      state.logs.push(`🐾 ${owner.name}'s pet found no free hex to spawn on!`);
+      return null;
+    }
+    const pet = instantiateSummonUnit(state, owner, summonId, hex);
+    state.units.push(pet);
+    const oi = state.turnOrder.findIndex(u => u.uid === owner.uid);
+    if (oi >= 0) state.turnOrder.splice(oi + 1, 0, pet);
+    else state.turnOrder.push(pet);
+    state.logs.push(`🐾 ${owner.name} starts the arena with ${pet.name} at their side!`);
+    return pet;
+  }
+
   function createArenaState(db, partyHeroes, arenaLevel) {
     const baseTheme = ARENA_THEMES.find(t => arenaLevel >= t.min && arenaLevel <= t.max) || ARENA_THEMES[0];
     const layout = pickArenaLayout(arenaLevel);
@@ -4975,6 +5794,14 @@
     }
 
     recomputeFogOfWar(state);
+    // v3.5 Impure: arena-start pets (Goblin Squire / Beastmaster's Beast)
+    // spawn after the state exists (instantiateSummonUnit needs
+    // state.summonCounter) and before the first turn begins.
+    for (const u of [...state.units]) {
+      if (u.team !== 'heroes' || u.isSummon || u.dead || u.knockedOut) continue;
+      if (hasMechanic(u, 'goblin_squire')) spawnStartingPet(state, u, 'goblin_squire');
+      else if (hasMechanic(u, 'beast_bond')) spawnStartingPet(state, u, 'beastmaster_beast');
+    }
     // v3 arena-start mechanic choices (engineer loadout, warlord doctrine).
     for (const u of units) dispatchMechanic(state, 'on_arena_start_choice', { unit: u, vfxEvents: [] });
     beginUnitTurn(state);
@@ -4994,7 +5821,7 @@
   // computePassiveBonus returns extra FIXED damage for an attack; it is
   // wired into getAbilityRollSummarySpec (display + fixed attacks) and the
   // auto-hit branch of executeAbility.
-  const DEBUFF_CONDITIONS = ['sundered', 'slowed', 'bleeding', 'exposed', 'illuminated', 'hexed', 'hex_curse', 'poisoned', 'paralyzed', 'ensnared', 'hamstrung', 'prone', 'blinded', 'weakened', 'burning', 'taunted', 'corroded', 'demolished', 'asleep', 'overloaded', 'overheated', 'reaction_denied']; // ALT: no 'frightened' — it maps to Weakened on application
+  const DEBUFF_CONDITIONS = ['sundered', 'slowed', 'bleeding', 'exposed', 'illuminated', 'hexed', 'hex_curse', 'poisoned', 'paralyzed', 'ensnared', 'hamstrung', 'prone', 'blinded', 'weakened', 'burning', 'taunted', 'corroded', 'demolished', 'asleep', 'overloaded', 'overheated', 'reaction_denied', 'terrified', 'irradiated', 'staggered', 'beast_marked', 'diseased', 'withered', 'hunted']; // ALT: no 'frightened' — it maps to Weakened on application
   function isDebuffed(unit) {
     return !!unit?.conditions?.some(c => DEBUFF_CONDITIONS.includes(c.id));
   }
@@ -5013,8 +5840,10 @@
   function weakenedPenalty(caster) {
     // ALT redesign: Weakened, Poisoned, Blinded and Prone all reduce the
     // damage the unit deals by 2 while active.
+    // v3.5 Impure: Terrified and Withered do the same (-2 damage dealt).
     if (getCondition(caster, 'weakened') || getCondition(caster, 'poisoned') ||
-        getCondition(caster, 'blinded') || getCondition(caster, 'prone')) return 2;
+        getCondition(caster, 'blinded') || getCondition(caster, 'prone') ||
+        getCondition(caster, 'terrified') || getCondition(caster, 'withered')) return 2;
     return 0;
   }
   function getWeaponDamageType(caster, ability) {
@@ -5040,6 +5869,19 @@
     // ALT redesign: ability-level payoff bonuses (data-driven).
     if (ability?.bonusDamageVsCondition && getCondition(target, ability.bonusDamageVsCondition.id)) {
       fixed += ability.bonusDamageVsCondition.value || 0;
+    }
+    // v3.5 Impure: bonusDamageVsConditionOrWounded — +value if the target
+    // has the condition OR is at/below the HP threshold (OR, counted once).
+    if (ability?.bonusDamageVsConditionOrWounded) {
+      const bw = ability.bonusDamageVsConditionOrWounded;
+      const ratio = (target.hp || 0) / Math.max(1, target.maxHp || 1);
+      if ((bw.conditionId && getCondition(target, bw.conditionId)) || ratio <= (bw.threshold || 0.5)) fixed += bw.value || 0;
+    }
+    // v3.5 Impure: Assassin's Focus — +value vs enemies below the HP
+    // threshold (Stalker passive).
+    for (const eff of passiveEffectsOfType(caster, 'bonus_damage_vs_wounded')) {
+      const ratio = (target.hp || 0) / Math.max(1, target.maxHp || 1);
+      if (ratio <= (eff.threshold || 0.5)) fixed += eff.value || 0;
     }
     if (ability?.dischargeOverload) {
       const ov = getCondition(target, 'overloaded');
@@ -5097,6 +5939,32 @@
       const ratio = (caster.hp || 0) / Math.max(1, caster.maxHp || 1);
       if (ratio <= (ability.bonusDamageWhenWounded.threshold || 0.5)) flat += ability.bonusDamageWhenWounded.value || 0;
     }
+    // v3.5 Impure: Primal Fury — +value while below the threshold HP.
+    for (const eff of passiveEffectsOfType(caster, 'bonus_damage_when_wounded_self')) {
+      const ratio = (caster.hp || 0) / Math.max(1, caster.maxHp || 1);
+      if (ratio <= (eff.threshold || 0.5)) flat += eff.value || 0;
+    }
+    // v3.5 Impure: Lone Wolf — +3 damage while alone with exactly 1
+    // enemy within 3 hexes and no allies within 3.
+    if (isLoneWolfActive(state, caster)) flat += 3;
+    // v3.5 Impure: Hunted — the Stalker deals +2 to Hunted targets.
+    if (target && getCondition(target, 'hunted') && hasMechanic(caster, 'lone_wolf')) flat += 2;
+    // v3.5 Impure: Beast Marked — the Beastmaster's Beast deals +3 to
+    // Marked targets.
+    if (target && caster.isSummon && caster.summonType === 'beastmaster_beast' && getCondition(target, 'beast_marked')) flat += 3;
+    // v3.5 Impure: Unstable Surge — +3 damage until end of turn.
+    if (caster._unstableSurge) flat += 3;
+    // v3.5 Impure: War Doctrine — Assault (+1 damage to all hero-team units).
+    if (state?._warDoctrine?.id === 'assault' && caster.team === 'heroes') flat += 1;
+    // v3.5 Impure: War Banner — +2 damage while within radius of an
+    // active banner of the caster's team (expired banners ignored).
+    if (state?._warBanners) {
+      for (const b of state._warBanners) {
+        if (b.team !== caster.team) continue;
+        if (state.round > b.untilRound) continue;
+        if (Hex.hexDistance(caster, b) <= (b.radius || 3)) { flat += 2; break; }
+      }
+    }
     // ALT redesign: Momentum — +2 on the next attack after moving 3+ hexes.
     for (const eff of passiveEffectsOfType(caster, 'momentum')) {
       if ((caster.walkedThisTurn || 0) >= 3 && !caster._momentumUsed) flat += eff.value || 2;
@@ -5122,6 +5990,12 @@
     if (hasMechanic(target, 'dwarf_stoneform') && target._stoneformRound !== (state.round || 1)) {
       target._stoneformRound = state.round || 1;
       if (state) state.logs.push(`🪨 Stoneform! ${target.name} ignored the forced pull!`);
+      return 0;
+    }
+    // v3.5 Impure: knockback immunity (Massive Frame) fully blocks pulls
+    // as well as pushes.
+    if (target.knockbackImmune || hasMechanic(target, 'ignore_push')) {
+      if (state) state.logs.push(`🪨 Forged beneath the Mountain! ${target.name} is immune to the pull!`);
       return 0;
     }
     let moved = 0;
@@ -5601,7 +6475,20 @@
           // Intercept only answers when the Guardian can reach the attacker
           // within 5 hexes of movement.
           if (r.halveDamage && Hex.hexDistance(protector, hero) > (r.protectRange || 3)) continue;
-          if (r.fixedDamage !== undefined && !r.interceptStrike && Hex.hexDistance(protector, enemy) > 1) continue;
+          // v3.5 Impure: Blood Shield — the protected ally must be within
+          // protectRange of the protector; protectPetOnly reactions only
+          // answer when the damaged ally is the protector's pet.
+          if (getBloodShieldEffect(r) && Hex.hexDistance(protector, hero) > (r.protectRange || 3)) continue;
+          if (r.protectPetOnly && !(hero.isSummon && hero.ownerUid === protector.uid)) continue;
+          // v3.5 Impure: fixed-damage reactions with protectRange
+          // (Covering Blow / Acidic Spew) answer when the protected ally
+          // is within protectRange of the protector; without it the
+          // Riposte rule stands (protector adjacent to the attacker).
+          if (r.fixedDamage !== undefined && !r.interceptStrike && !getBloodShieldEffect(r)) {
+            if (r.protectRange !== undefined) {
+              if (Hex.hexDistance(protector, hero) > r.protectRange) continue;
+            } else if (Hex.hexDistance(protector, enemy) > 1) continue;
+          }
           if (r.interceptStrike && !canReachAdjacentWithin(state, protector, enemy, 5)) continue;
           const key = keyFor(protector, r);
           if (declined[key] || protector._reactionApprovedId === r.id) continue;
@@ -5701,6 +6588,44 @@
         }
         return { ok: true, vfxEvents };
       }
+      case 'war_doctrine': {
+        // v3.5 Impure: one doctrine for the whole party until end of arena
+        // (state-scoped; see computePassiveFlat / beginUnitTurn).
+        if (!unit) return { ok: false, reason: 'Unit not found.' };
+        if (!['assault', 'fortify', 'swift'].includes(selectionId)) {
+          return { ok: false, reason: `unknown doctrine "${selectionId}"` };
+        }
+        state._warDoctrine = { id: selectionId };
+        log(`🚩 War Doctrine! ${unit.name} declares ${selectionId === 'assault' ? 'Assault (+1 damage to all allies)' : selectionId === 'fortify' ? 'Fortify (+2 Temp Shield at the start of each ally turn)' : 'Swift (+1 movement to all allies)'} until end of arena!`);
+        return { ok: true, vfxEvents };
+      }
+      case 'commanding_strike': {
+        // v3.5 Impure: the chosen ally makes a FREE basic attack on the
+        // frame's target (consumes no actions). The attack is a normal
+        // damage path (thorns/reactions can fire). If the ally is the
+        // Fleshweaver, the free basic costs 2 HP — if paying would drop
+        // him below 1 HP, the free attack does not happen.
+        if (!unit) return { ok: false, reason: 'Unit not found.' };
+        const csTarget = state?.units?.find(u => u.uid === frame?.targetUid);
+        const csAlly = state?.units?.find(u => u.uid === selectionId);
+        if (!csTarget || csTarget.dead || csTarget.knockedOut) return { ok: false, reason: 'Target is gone.' };
+        if (!csAlly || csAlly.dead || csAlly.knockedOut) return { ok: false, reason: 'Ally is gone.' };
+        const csBasic = csAlly.abilities?.find(a => a.isBasicAttack);
+        if (!csBasic) return { ok: false, reason: 'Ally has no basic attack.' };
+        const csHpCost = getAbilityHpCost(csAlly, csBasic);
+        if (csHpCost > 0) {
+          if (csAlly.hp <= csHpCost) {
+            log(`🩸 ${csAlly.name} cannot pay the ${csHpCost} HP blood cost for the free attack — it does not happen!`);
+            return { ok: true, vfxEvents };
+          }
+          csAlly.hp -= csHpCost;
+        }
+        const csSpec = getAbilityRollSummarySpec(csAlly, csBasic, csTarget, state);
+        const csRes = applyDamageToUnit(state, csTarget, csSpec.total, { attacker: csAlly, damageType: csSpec.damageType, vfxEvents });
+        log(`🚩⚔️ Commanding Strike! ${csAlly.name} struck ${csTarget.name} on ${unit.name}'s orders (-${csRes.dealt} HP)!`);
+        vfxEvents.push({ type: 'hit', q: csTarget.q, r: csTarget.r, text: `-${csRes.dealt} COMMAND!`, color: '#f87171' });
+        return { ok: true, vfxEvents };
+      }
       default:
         return { ok: false, reason: `unknown choice "${choice.choiceId}"` };
     }
@@ -5741,6 +6666,7 @@
     isHexExplored,
     isUnitVisibleToHeroes,
     isThreatenedInMelee,
+    isLoneWolfActive,
     toggleReactionEnabled,
     isReactionUsableNow,
     hasAnyActionOrMoveLeft,
