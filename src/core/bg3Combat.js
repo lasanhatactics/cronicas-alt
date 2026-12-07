@@ -2552,7 +2552,12 @@
     // each adjacent threatener, resolved before the attack lands. If an OA
     // knocks the attacker out, the attack never happens (the Action was
     // already spent — the attacker committed to the attack).
-    if ((ability.isBasicAttack || ability.fixedDamage !== undefined) && isRangedAttackForOA(caster, ability)) {
+    // NOTE (2026-12-06, Renato found it in playtest): trigger 2 is for
+    // ranged ATTACKS only. Support abilities carry fixedDamage: 0 as a
+    // placeholder (Aegis Wall, heals, shields, zones, Grapple Line, Taunts),
+    // so the old `!== undefined` check treated them as attacks and they
+    // provoked OAs. Require actual damage (> 0) instead.
+    if ((ability.isBasicAttack || (ability.fixedDamage || 0) > 0) && isRangedAttackForOA(caster, ability)) {
       checkRangedAttackOAs(state, caster, vfxEvents);
       if (caster.knockedOut || caster.dead) {
         state.logs.push(`⚔️ ${caster.name}'s attack was interrupted by an Opportunity Attack!`);
