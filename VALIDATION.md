@@ -1,6 +1,6 @@
-# VALIDATION.md — Chronicles of the Arena (ALT TEST VERSION)
+# VALIDATION.md — Chronicles of the Arena (v3.5)
 
-> **ALT TEST VERSION (2026-12-06).** Everything in the **ALT sections (§A1–§A6)** below is the validation record for this build: fixed-damage, always-hit combat, ready-made heroes, no d20/tree/slots/loot. The rest of this file (from "Final review + delivery validation, run 2026-12-05" onward) is the **v3 historical record**, kept for reference — its harness counts, mechanics and balance notes describe v3, not ALT. Do not quote v3 sections as ALT facts.
+> **v3.5 (2026-12-06).** Everything in the **v3.5 sections (§A1–§A6)** below is the validation record for this build: fixed-damage, always-hit combat, ready-made heroes, no d20/tree/slots/loot. The rest of this file (from "Final review + delivery validation, run 2026-12-05" onward) is the **v3 historical record**, kept for reference — its harness counts, mechanics and balance notes describe v3, not v3.5. Do not quote v3 sections as v3.5 facts.
 
 ---
 

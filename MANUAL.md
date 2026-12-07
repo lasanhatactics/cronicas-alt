@@ -1,6 +1,6 @@
-# Chronicles of the Arena — ALT Mechanics Manual
+# Chronicles of the Arena — v3.5 Mechanics Manual
 
-> **ALT TEST VERSION** — an alternative test build branched from v3 (2026-12-06). **Not v4; v3 is untouched.** This manual describes the ALT system only. If something here contradicts the v3 manual, this one is right for this build.
+> **v3.5** — the new version, branched from v3 (2026-12-06), on the way to v4. **v3 is untouched.** This manual describes the v3.5 system only. If something here contradicts the v3 manual, this one is right for this build.
 >
 > **Redesign (2026-12-06):** the six heroes were rebuilt around a **condition table** — each hero owns distinct conditions, each ability has a distinct job, and three mechanics live on the **skill bar**. Elemental damage resistance is gone, no ability costs your own HP, and ability text shows only the damage number (no damage-type words).
 

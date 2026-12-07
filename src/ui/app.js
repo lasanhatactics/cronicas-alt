@@ -1,5 +1,5 @@
 // ============================================================================
-// src/ui/app.js — ALT TEST VERSION (branched from v3, 2026-12-06)
+// src/ui/app.js — v3.5 (branched from v3, 2026-12-06)
 // Main Controller — Chronicles of the Arena, ALT fixed-damage build:
 // Ready-made heroes (pick 3 of the 6 Order heroes), no races/classes,
 // no talent tree, no ability slots, no equipment, no d20: attacks always
@@ -186,7 +186,7 @@
       </button>
     `;
     const sub = document.getElementById('faction-subtitle');
-    if (sub) sub.textContent = 'ALT test version — The Order only (Impure and Ascended come later) • 6 ready-made heroes • Pick 3 • Attacks always hit for fixed damage';
+    if (sub) sub.textContent = 'v3.5 — The Order only (Impure and Ascended come later) • 6 ready-made heroes • Pick 3 • Attacks always hit for fixed damage';
   }
 
   function chooseFaction(factionId) {

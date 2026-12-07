@@ -1,5 +1,5 @@
 // ============================================================================
-// src/core/bg3Combat.js — ALT TEST VERSION (Chronicles of the Arena, ALT)
+// src/core/bg3Combat.js — v3.5 (Chronicles of the Arena, formerly ALT)
 // Fixed-damage, always-hit combat. NO d20 anywhere in this file:
 // no AC, no attack rolls, no saving throws, no damage dice, no crits,
 // no advantage/disadvantage. Attacks always hit for exactly the ability's
