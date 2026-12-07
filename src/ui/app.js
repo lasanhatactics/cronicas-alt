@@ -134,12 +134,11 @@
   }
 
   // ==================== FACTION SELECTION (ALT) ====================
-  // ALT: Order and Impure are playable; Ascended heroes do not exist
-  // yet, and Mercenaries (a random cross-faction party) arrive only
-  // with the Ascended (IMPURE_DESIGN.md §9) — both stay HIDDEN so no
-  // random party can be picked yet. Each faction plays separately:
-  // pick 3 of its 6 heroes, no mixing.
-  const PLAYABLE_FACTIONS = ['order', 'impure'];
+  // ALT: Order, Impure and Ascended are playable; Mercenaries (a random
+  // cross-faction party) arrive only with the Ascended (IMPURE_DESIGN.md
+  // §9) — they stay HIDDEN so no random party can be picked yet. Each
+  // faction plays separately: pick 3 of its 6 heroes, no mixing.
+  const PLAYABLE_FACTIONS = ['order', 'impure', 'ascended'];
   function getHeroDef(heroId) {
     const db = App.db || App.dbBg3;
     return (db && db.heroes || []).find(h => h.id === heroId) || (db && db.heroes || [])[0] || null;
@@ -192,7 +191,7 @@
       </button>`;
     }).join('');
     const sub = document.getElementById('faction-subtitle');
-    if (sub) sub.textContent = 'v3.5 — Order & Impure • 6 ready-made heroes each • Pick 3 within one faction • Attacks always hit for fixed damage';
+    if (sub) sub.textContent = 'v3.5 — Order, Impure & Ascended • 6 ready-made heroes each • Pick 3 within one faction • Attacks always hit for fixed damage';
   }
 
   function chooseFaction(factionId) {

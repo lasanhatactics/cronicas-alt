@@ -147,6 +147,17 @@
       standee: 'assets/standees/hero_beastmaster_beast.png', color: '#22c55e',
       baseHp: 16, hpPerLevel: 3, speed: 6, sightRange: 10, range: 1,
       fixedDamage: 6, damagePer3Levels: 1, regenPerTurn: 2, vfxStyle: 'slash', reactions: []
+    },
+    // v3.5 Ascended (2026-12-07): the Woodfolk Trickster's Illusion — a
+    // decoy that looks like him, deals NO damage (fixedDamage 0), reflects
+    // 3 damage at melee attackers (tpl.thorns, wired in
+    // instantiateSummonUnit), HP 6 +1/owner level. It takes NO turn in the
+    // order (summon_illusion never splices it into state.turnOrder).
+    trickster_illusion: {
+      name: "Trickster's Illusion", icon: '🪞', portrait: 'assets/portraits/hero_woodfolk_trickster.jpg',
+      standee: 'assets/standees/hero_woodfolk_trickster.png', color: '#a78bfa',
+      baseHp: 6, hpPerLevel: 1, speed: 0, sightRange: 10, range: 1,
+      fixedDamage: 0, thorns: 3, vfxStyle: 'buff_shadow', reactions: []
     }
   };
 
@@ -569,6 +580,71 @@
       isDebuff: false,
       color: '#22c55e',
       describe: c => `Adapted: after taking damage, this unit swapped its resistance to ${c.resistType || 'the last damage type'} (-50% to that type until the resistance swaps again)!`
+    },
+    // --- v3.5 Ascended conditions (2026-12-07, ASCENDED_DESIGN.md) ---
+    impending_doom: {
+      name: 'Impending Doom',
+      icon: '🔮',
+      isDebuff: true,
+      color: '#e879f9',
+      owner: 'Elf Oracle',
+      describe: c => `Impending Doom (count ${c.doomCount || 1}): at the start of its turn the count rises by 1 and it takes that much damage (2, then 3, then 4...)! The Oracle's hits raise the count too. Cannot be cancelled except by a new mark or the Oracle falling!`
+    },
+    phantasmal_killer: {
+      name: 'Phantasmal Killer',
+      icon: '👻',
+      isDebuff: true,
+      color: '#f472b6',
+      owner: 'Woodfolk Trickster',
+      describe: c => `Phantasmal Killer (${c.duration} turn${c.duration === 1 ? '' : 's'}): whenever it deals damage to someone, it takes 4 damage!`
+    },
+    thorn_armor: {
+      name: 'Thorn Armor (+3 Thorns)',
+      icon: '🌵',
+      isDebuff: false,
+      color: '#16a34a',
+      owner: 'Woodfolk Briar Warden',
+      describe: c => `Thorn Armor (${c.duration} turn${c.duration === 1 ? '' : 's'}): melee attackers take 3 damage back!`
+    },
+    awakened: {
+      name: 'Awakened (+2 Damage, +6 Shield)',
+      icon: '🌟',
+      isDebuff: false,
+      color: '#e879f9',
+      owner: 'Elf Oracle',
+      describe: () => `Awakened: +2 damage on all attacks and +6 Temp Shield for the rest of the combat!`
+    },
+    dawn_blessing: {
+      name: 'Dawn Blessing (+1 Damage)',
+      icon: '☀️',
+      isDebuff: false,
+      color: '#fde047',
+      owner: 'Elf Oracle',
+      describe: c => `Dawn Blessing (${c.duration} turn${c.duration === 1 ? '' : 's'}): deals +1 damage!`
+    },
+    temporal_echo: {
+      name: 'Temporal Echo (+3 Movement)',
+      icon: '⏳',
+      isDebuff: false,
+      color: '#38bdf8',
+      owner: 'Elf Oracle',
+      describe: c => `Temporal Echo (${c.duration} turn${c.duration === 1 ? '' : 's'}): +${c.moveBonus || 3} movement!`
+    },
+    aegis_stand: {
+      name: 'Aegis Stand (nearby enemies -2 Damage)',
+      icon: '🛡️',
+      isDebuff: false,
+      color: '#60a5fa',
+      owner: 'Aetherborn Paragon',
+      describe: c => `Aegis Stand (${c.duration} turn${c.duration === 1 ? '' : 's'}): enemies within 3 hexes deal -2 damage!`
+    },
+    sacred_bond: {
+      name: 'Sacred Bond',
+      icon: '⚔️',
+      isDebuff: false,
+      color: '#fde047',
+      owner: 'Elf Paladin',
+      describe: () => `Sacred Bond: whenever the Paladin deals damage to an enemy, this ally heals 2 HP — no matter the distance!`
     }
   };
 
@@ -593,7 +669,14 @@
     starfall: { name: 'Starfall Zone', icon: '✨', color: 'rgba(253, 224, 71, 0.30)', stroke: '#fde047' },
     smoke_screen: { name: 'Smoke Screen', icon: '💨', color: 'rgba(148, 163, 184, 0.42)', stroke: '#cbd5e1' },
     static_field: { name: 'Static Field', icon: '⚡', color: 'rgba(192, 132, 252, 0.34)', stroke: '#c084fc' },
-    powder_keg: { name: 'Powder Keg', icon: '🧨', color: 'rgba(249, 115, 22, 0.42)', stroke: '#f97316' }
+    powder_keg: { name: 'Powder Keg', icon: '🧨', color: 'rgba(249, 115, 22, 0.42)', stroke: '#f97316' },
+    // v3.5 Ascended (2026-12-07): Thorn Wall (Briar Warden) — enemies
+    // inside it or entering it take its fixedDamage; Radiant Well
+    // (Dawnwing Skyfall) — allies inside deal +2 damage, and its second
+    // effect toggles Radiance (allies heal 2) / Wrath (enemies take 3)
+    // at the start of their turn (see applyZonesOnEnterOrStart).
+    thorn_wall: { name: 'Thorn Wall', icon: '🌵', color: 'rgba(22, 163, 74, 0.34)', stroke: '#16a34a' },
+    radiant_well: { name: 'Radiant Well', icon: '☀️', color: 'rgba(253, 224, 71, 0.30)', stroke: '#fde047' }
   };
 
   const ARMOR_RANK = { light: 1, medium: 2, heavy: 3 };
@@ -768,6 +851,16 @@
           // v3.5 Impure: Grave Mist upgrades — +1 damage after negating
           // (tier 1: +2 total, tier 2: +3 total). Never touches cooldown.
           if (copy.effect) copy.effect = { ...copy.effect, damageBonus: (copy.effect.damageBonus || 0) + (up.delta || 0) };
+          break;
+        case 'effectDuration':
+          // v3.5 Ascended: Root Grasp upgrades — the reaction's own
+          // effect duration (Ensnared turns) grows by delta.
+          if (copy.effect?.duration !== undefined) copy.effect = { ...copy.effect, duration: copy.effect.duration + (up.delta || 0) };
+          break;
+        case 'reduceDamage':
+          // v3.5 Ascended: Mental Aegis upgrades — the flat damage
+          // reduction grows by delta.
+          copy.reduceDamage = (copy.reduceDamage || 0) + (up.delta || 0);
           break;
         case 'woundedThreshold':
           copy.requiresSelfWounded = up.value;
@@ -1060,6 +1153,9 @@
         return effs.some(e => e?.type === 'stat_modifiers' && e.knockbackImmune);
       }),
       ignoreDifficultTerrain: !!hero.ignoreDifficultTerrain,
+      // v3.5 Ascended: Levitation (Paragon) — ignores obstacles when
+      // moving (see getBg3ReachableHexes; never ENDS on a blocked tile).
+      ignoreBlockedTiles: !!hero.ignoreBlockedTiles,
       walkedThisTurn: 0,
       concentration: null,
       charges,
@@ -1122,6 +1218,11 @@
     for (const r of reactions) {
       if (r.chargesPerArena) charges[r.id] = r.chargesPerArena;
     }
+    // v3.5 Ascended: a template with thorns (Trickster's Illusion, 3) —
+    // melee attackers take the thorns damage back (see the thorns
+    // dispatch in applyDamageToUnit).
+    const summonPassives = [{ name: 'Animal Companion', description: 'Follows the same Action, Bonus Action, Reaction rules as a hero.' }];
+    if (tpl.thorns) summonPassives.push({ name: 'Thorns', description: 'Melee attackers take damage back.', effect: { type: 'thorns', value: tpl.thorns } });
     state.summonCounter = (state.summonCounter || 0) + 1;
     return {
       uid: `summon_${caster.uid}_${summonId}_${state.summonCounter}`,
@@ -1173,11 +1274,34 @@
       charges,
       abilities,
       reactions,
-      passives: [{ name: 'Animal Companion', description: 'Follows the same Action, Bonus Action, Reaction rules as a hero.' }],
+      passives: summonPassives,
       cooldowns: {},
       prepLocks: {},
       conditions: []
     };
+  }
+
+  // v3.5 Ascended: the Trickster's Illusion — the living decoy (if any).
+  function findTricksterIllusion(state, caster) {
+    if (!state || !caster) return null;
+    return state.units.find(u => u.isSummon && u.summonType === 'trickster_illusion' && u.ownerUid === caster.uid && !u.dead && !u.knockedOut) || null;
+  }
+  // v3.5 Ascended: place (or move) the Trickster's Illusion on a hex —
+  // used by Mirror Swap. Summons a fresh Illusion when none is on the
+  // field. Never inserts into the turn order (the Illusion takes no turn).
+  function placeIllusionAt(state, caster, hex, vfxEvents) {
+    if (!state || !caster || !hex) return null;
+    if (getUnitAt(state, hex.q, hex.r, true)) return null;
+    let ill = findTricksterIllusion(state, caster);
+    if (ill) {
+      ill.q = hex.q; ill.r = hex.r;
+      recomputeFogOfWar(state);
+      return ill;
+    }
+    ill = instantiateSummonUnit(state, caster, 'trickster_illusion', hex);
+    state.units.push(ill);
+    recomputeFogOfWar(state);
+    return ill;
   }
 
   function instantiateEnemyForArena(template, level, idx, pos, isElite, hpScale = 1.0) {
@@ -1473,13 +1597,24 @@
     vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: `-${res.dealt}`, color: '#f87171' });
     return res;
   }
+  // v3.5 Ascended: Levitation / Untethered — a unit that never provokes
+  // OAs when moving: the Barbarian's Unstoppable mechanic, or a
+  // {type:'never_provokes_oa'} passive (Dawnwing Untethered, Paragon
+  // Levitation). The disengaged condition is checked separately at the
+  // call sites (it is temporary, this is permanent).
+  function unitNeverProvokesOA(unit) {
+    if (!unit) return false;
+    if (hasMechanic(unit, 'unstoppable')) return true;
+    return passiveEffectsOfType(unit, 'never_provokes_oa').length > 0;
+  }
   // OA trigger 1 — leaving adjacency: the mover stepped from `fromHex` to
   // `toHex`; every enemy that was adjacent before and is not adjacent now
   // makes an OA (if it still can).
   function checkLeaveAdjacencyOAs(state, mover, fromHex, toHex, vfxEvents) {
     if (!state || !mover || mover.knockedOut || mover.dead) return;
     // v3.5 Impure: Unstoppable (Beastkin Barbarian) never provokes OAs.
-    if (hasMechanic(mover, 'unstoppable')) return;
+    // v3.5 Ascended: Levitation / Untethered never provoke either.
+    if (unitNeverProvokesOA(mover)) return;
     if (getCondition(mover, 'disengaged')) return; // disengaged: no OAs
     for (const enemy of state.units) {
       if (enemy.team === mover.team || enemy.knockedOut || enemy.dead) continue;
@@ -1495,7 +1630,8 @@
     if (!state || !attacker || attacker.knockedOut || attacker.dead) return;
     // v3.5 Impure: Unstoppable never provokes OAs — including when making
     // ranged attacks while adjacent (the Barbarian's javelin never provokes).
-    if (hasMechanic(attacker, 'unstoppable')) return;
+    // v3.5 Ascended: Levitation / Untethered never provoke either.
+    if (unitNeverProvokesOA(attacker)) return;
     for (const enemy of state.units) {
       if (enemy.team === attacker.team || enemy.knockedOut || enemy.dead) continue;
       if (Hex.hexDistance(enemy, attacker) > 1) continue;
@@ -1629,6 +1765,14 @@
     if (r.effect?.type === 'shadow_step') return r.effect;
     return null;
   }
+  // v3.5 Ascended: Root Grasp (Briar Warden reaction) — same reader shape
+  // as Blood Shield / Shadow Step above.
+  function getRootGraspEffect(r) {
+    if (!r) return null;
+    if (r.rootGrasp) return r.rootGrasp;
+    if (r.effect?.type === 'root_grasp') return r.effect;
+    return null;
+  }
 
   function isReactionUsableNow(unit, r, state) {
     if (!unit || unit.knockedOut || unit.dead || !unit.reactionAvailable) return false;
@@ -1693,12 +1837,16 @@
         existing.stacks = Math.min(3, (existing.stacks || 1) + (condSpec.stacks || 1));
       }
       if (condSpec.taunterUid) existing.taunterUid = condSpec.taunterUid;
+      // v3.5 Ascended: Impending Doom — the visible count rides on the
+      // condition (the authoritative count lives on the Oracle unit).
+      if (condSpec.doomCount !== undefined) existing.doomCount = condSpec.doomCount;
     } else {
       const rec = { id: condSpec.id, potency, duration, spellName: condSpec.spellName || null };
       if (condSpec.taunterUid) rec.taunterUid = condSpec.taunterUid;
       if (condSpec.id === 'demolished' || condSpec.id === 'overloaded') rec.stacks = condSpec.stacks || 1;
       if (condSpec.damageBonus !== undefined) rec.damageBonus = condSpec.damageBonus;
       if (condSpec.moveBonus !== undefined) rec.moveBonus = condSpec.moveBonus;
+      if (condSpec.doomCount !== undefined) rec.doomCount = condSpec.doomCount;
       unit.conditions.push(rec);
     }
     return CONDITION_META[condSpec.id] ? CONDITION_META[condSpec.id].name : condSpec.id;
@@ -1856,6 +2004,9 @@
     if (adrenal) spd += adrenal.moveBonus || 2;
     const swift = getCondition(unit, 'swiftness');
     if (swift) spd += swift.moveBonus || 2;
+    // v3.5 Ascended: Temporal Echo (Oracle) — +moveBonus movement.
+    const temporalEcho = getCondition(unit, 'temporal_echo');
+    if (temporalEcho) spd += temporalEcho.moveBonus || 3;
     if (getCondition(unit, 'ensnared')) return 0; // ALT redesign: Ensnared cannot move
     return Math.max(1, spd);
   }
@@ -1930,6 +2081,17 @@
       ability.effect?.type === 'second_wind' ||
       ability.effect?.type === 'teleport_and_hide' ||
       ability.effect?.type === 'leap_strike' ||
+      ability.effect?.type === 'skyfall_strike' ||
+      ability.effect?.type === 'summon_illusion' ||
+      ability.effect?.type === 'decoy_call' ||
+      ability.effect?.type === 'doom_mark' ||
+      ability.effect?.type === 'sacred_bond_mark' ||
+      ability.effect?.type === 'attune_well' ||
+      ability.effect?.type === 'psychic_discharge' ||
+      ability.effect?.type === 'guardians_leap' ||
+      ability.effect?.type === 'aegis_stand' ||
+      ability.effect?.type === 'add_shield_self' ||
+      ability.effect?.type === 'vanish' ||
       (ability.createZone && !ability.fixedDamage)
     ) {
       return { isOffensive: false, isHeal: false, fixedDamage: 0, mod: 0, formula: 'Tactical', atkMod: null };
@@ -1956,7 +2118,12 @@
     // (Core Vent: +4 damage while Overheated).
     const overheatedBonusFixed = getCondition(caster, 'overheated') && ability.overheatedBonus?.bonusDamage
       ? ability.overheatedBonus.bonusDamage : 0;
-    const mod = passiveFlat + passiveFixed + overloadFixed + hawkeyeFixed + blessedFixed + hexFixed + markFixed + overheatedBonusFixed - weakenedPenalty(caster);
+    let mod = passiveFlat + passiveFixed + overloadFixed + hawkeyeFixed + blessedFixed + hexFixed + markFixed + overheatedBonusFixed - weakenedPenalty(caster);
+    // v3.5 Ascended: Soaring Strike — +value if the caster moved >= hexes
+    // this turn (the push is applied in runAttackTargetLoop).
+    if (ability.bonusDamageIfMoved && (caster.walkedThisTurn || 0) >= (ability.bonusDamageIfMoved.hexes || 3)) {
+      mod += ability.bonusDamageIfMoved.value || 0;
+    }
     const total = Math.max(0, baseFixed + mod);
     const beams = ability.multiShot || 1;
     return {
@@ -2039,6 +2206,13 @@
     // guard would otherwise skip the whole block (and the approved reaction
     // would never fire), so a usable negate reaction opens the guard too.
     const hasNegateReact = (target.reactions || []).some(r => r.trigger === 'on_damaged' && r.effect?.type === 'negate_attack' && isReactionUsableNow(target, r, state));
+    // v3.5 Ascended: a counter-type on_damaged reaction (fixed damage, or
+    // Mirror Swap) is NOT spent by the defensive block below — but the
+    // findReactionToFire lookup already consumed its approval, so hand it
+    // to the retaliation block instead of losing it (no hero had a
+    // fixed-damage on_damaged reaction before Radiant Counter / Mirror
+    // Swap, so this never bit until now).
+    let pendingCounterReact = null;
     if ((amount > 1 || hasNegateReact) && !options.isReactionDmg && options.attacker) {
       const defReact = findReactionToFire(target, 'on_damaged', state, { expectedDamage: amount, attacker: options.attacker });
       // ALT redesign: ally-protection reactions (Interceptor Drone) — an
@@ -2086,6 +2260,11 @@
         if (state) state.logs.push(`🌫️ ${defReact.name}! ${target.name} dissolved into grave mist — the attack was negated entirely (0 damage) and he gains +${negBonus} damage until the end of his next turn!`);
         if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: '🌫️ GRAVE MIST!', color: '#a78bfa' });
       }
+      // v3.5 Ascended: a counter-type reaction (fixed damage / Mirror
+      // Swap) is not spent above — keep it for the retaliation block.
+      if (defReact && !defReact.halveDamage && !defReact.reduceDamageFormula && defReact.effect?.type !== 'negate_attack') {
+        pendingCounterReact = defReact;
+      }
       // v3.5 Impure: Blood Shield — when an ally within protectRange is
       // attacked, the Fleshweaver spends HP to grant that ally Temp Shield
       // BEFORE the damage lands (so the shield absorbs it). It never
@@ -2104,8 +2283,35 @@
             spendReactionCost(bsProtector, br);
             if (hpCost > 0) bsProtector.hp = Math.max(1, bsProtector.hp - hpCost);
             target.shield = (target.shield || 0) + shieldFlat;
-            if (state) state.logs.push(`🩸 ${br.name}! ${bsProtector.name} spent ${hpCost} HP to grant ${target.name} +${shieldFlat} Temp Shield!`);
-            if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: `↺ BLOOD SHIELD +${shieldFlat}🛡️!`, color: '#ef4444' });
+            // v3.5 Ascended: Fate's Ward shares this machinery with hpCost
+            // 0 — no blood is spent, so the log/vfx use the reaction name
+            // instead of the Blood Shield wording (identical output for
+            // Blood Shield itself).
+            if (state) {
+              if (hpCost > 0) state.logs.push(`🩸 ${br.name}! ${bsProtector.name} spent ${hpCost} HP to grant ${target.name} +${shieldFlat} Temp Shield!`);
+              else state.logs.push(`✨ ${br.name}! ${bsProtector.name} granted ${target.name} +${shieldFlat} Temp Shield!`);
+            }
+            if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: hpCost > 0 ? `↺ BLOOD SHIELD +${shieldFlat}🛡️!` : `↺ ${br.name.toUpperCase()} +${shieldFlat}🛡️!`, color: '#ef4444' });
+          }
+        }
+      }
+      // v3.5 Ascended: Mental Aegis (Paragon) — when an ally within
+      // protectRange is attacked, reduce the damage by reduceDamage
+      // (flat, before the shield absorbs it). Modeled on the Blood Shield
+      // block above; a 1-damage hit never opens this window (same
+      // convention as Blood Shield — see the amount > 1 guard).
+      if (state?.units) {
+        const maProtector = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
+          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.reduceDamage !== undefined && Hex.hexDistance(u, target) <= (r.protectRange || 3) && isReactionUsableNow(u, r, state)));
+        if (maProtector) {
+          const mr = maProtector.reactions.find(r => r.trigger === 'on_ally_damaged' && r.reduceDamage !== undefined && Hex.hexDistance(maProtector, target) <= (r.protectRange || 3) && isReactionUsableNow(maProtector, r, state));
+          const fired = findSpecificReactionToFire(maProtector, mr.id, state, { expectedDamage: amount, attacker: options.attacker, ally: target });
+          if (fired) {
+            spendReactionCost(maProtector, mr);
+            const red = mr.reduceDamage || 0;
+            amount = Math.max(0, amount - red);
+            if (state) state.logs.push(`🧠 ${mr.name}! ${maProtector.name} caught the blow on ${target.name} and reduced the damage by ${red} (${amount} left)!`);
+            if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: `↺ MENTAL AEGIS -${red}!`, color: '#60a5fa' });
           }
         }
       }
@@ -2119,6 +2325,12 @@
       const absorbed = Math.min(target.shield, remaining);
       target.shield -= absorbed;
       remaining -= absorbed;
+      // v3.5 Ascended: Aegis Charge (Paragon Mental Shield) — damage his
+      // shield absorbs is stored (cap 12, resets each arena — the field
+      // is a runtime unit field, never persisted).
+      if (absorbed > 0 && hasMechanic(target, 'mental_shield')) {
+        target._aegisCharge = Math.min(12, (target._aegisCharge || 0) + absorbed);
+      }
       if (target.shield <= 0) {
         target.conditions = target.conditions.filter(c => c.id !== 'agathys');
       }
@@ -2157,6 +2369,39 @@
 
     target.hp = Math.max(0, target.hp - remaining);
     if (!Number.isFinite(target.hp)) target.hp = 0; // NaN guard: hp must stay finite
+
+    // v3.5 Ascended: damage-landed hooks (remaining > 0 = the hit actually
+    // reached HP; a hit fully absorbed by shield/DR counts as no damage,
+    // the same convention as the thorns dispatch below).
+    if (remaining > 0 && options.attacker && !options.attacker.knockedOut && !options.attacker.dead) {
+      // Sacred Bond (Paladin) — whenever he deals damage to an enemy, his
+      // marked ally heals 2 HP (any distance). Fires per damage instance,
+      // including reaction damage; a downed marked ally revives via the
+      // heal, like any other engine heal.
+      if (options.attacker.team !== target.team && hasMechanic(options.attacker, 'sacred_bond')) {
+        const bondUid = options.attacker._sacredBondUid;
+        const bonded = bondUid && state?.units ? state.units.find(u => u.uid === bondUid && !u.dead && u.team === options.attacker.team) : null;
+        if (bonded) {
+          const bHg = healUnit(state, bonded, 2, options.attacker);
+          if (bHg > 0 && state) state.logs.push(`⚔️ Sacred Bond! ${bonded.name} heals +${bHg} HP from ${options.attacker.name}'s blow!`);
+        }
+      }
+      // Impending Doom feeding (Oracle) — damaging the marked enemy raises
+      // the count by 1 (+doomFeedExtra for Doomcall, threaded through the
+      // attack loop's options). DoT ticks never feed (no attacker).
+      if (!options.isDot && options.attacker.team !== target.team && hasMechanic(options.attacker, 'impending_doom') && getCondition(target, 'impending_doom')) {
+        feedDoom(state, options.attacker, target, 1 + (options.doomFeedExtra || 0));
+      }
+      // Phantasmal Killer — whenever the bearer deals damage to someone,
+      // the bearer takes 4 damage (no attack = no damage). The recoil is
+      // reaction damage with no attacker, so it never re-triggers itself
+      // (and never triggers thorns or reactions).
+      if (getCondition(options.attacker, 'phantasmal_killer') && !options.isPhantasmalRecoil) {
+        const pRes = applyDamageToUnit(state, options.attacker, 4, { damageType: 'psychic', isReactionDmg: true, isPhantasmalRecoil: true, vfxEvents });
+        if (state) state.logs.push(`👻 Phantasmal Killer! ${options.attacker.name} takes ${pRes.dealt} damage for striking while haunted!`);
+        if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `-${pRes.dealt} PHANTASMAL!`, color: '#f472b6' });
+      }
+    }
 
     // --- hooks on taking damage (only when damage actually landed) ---
     if (remaining > 0 && !target.knockedOut) {
@@ -2201,6 +2446,17 @@
       }
     }
 
+    // v3.5 Ascended: Thorn Armor (Briar Warden) — while the condition is
+    // active, melee attackers take 3 damage back. Same shape as Thorns
+    // above (melee only, only when damage actually landed on HP, reaction
+    // damage never triggers it, only while the target is still alive),
+    // but condition-driven: the Warden carries no thorns passive.
+    if (remaining > 0 && target.hp > 0 && options.attacker && !options.isReactionDmg && Hex.hexDistance(target, options.attacker) <= 1 && getCondition(target, 'thorn_armor')) {
+      const cRes = applyDamageToUnit(state, options.attacker, 3, { damageType: 'piercing', isReactionDmg: true, vfxEvents });
+      if (state) state.logs.push(`🌵 Thorn Armor! ${options.attacker.name} took -${cRes.dealt} HP striking ${target.name}!`);
+      if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `-${cRes.dealt} THORN ARMOR!`, color: '#16a34a' });
+    }
+
     // ALT concentration: taking any damage breaks Concentration (no save).
     if (target.hp > 0 && target.concentration && remaining > 0) {
       breakConcentration(state, target, true);
@@ -2211,8 +2467,11 @@
     if (target.hp > 0 && options.attacker && !options.isReactionDmg && !options.attacker.knockedOut && !options.attacker.dead) {
       const meleeHit = Hex.hexDistance(target, options.attacker) <= 1;
       const meleeReact = meleeHit ? findReactionToFire(target, 'on_damaged_melee', state, { expectedDamage: amount, attacker: options.attacker }) : null;
-      const anyDmgReact = !meleeReact ? findReactionToFire(target, 'on_damaged', state, { expectedDamage: amount, attacker: options.attacker }) : null;
-      const retReact = meleeReact || (anyDmgReact && (anyDmgReact.damageDice || anyDmgReact.fixedDamage !== undefined || anyDmgReact.applyConditionToAttacker) ? anyDmgReact : null);
+      // v3.5 Ascended: fall back to a counter reaction the defensive block
+      // already looked up (its approval was consumed there — see
+      // pendingCounterReact above).
+      const anyDmgReact = !meleeReact ? (findReactionToFire(target, 'on_damaged', state, { expectedDamage: amount, attacker: options.attacker }) || pendingCounterReact) : null;
+      const retReact = meleeReact || (anyDmgReact && (anyDmgReact.damageDice || anyDmgReact.fixedDamage !== undefined || anyDmgReact.applyConditionToAttacker || anyDmgReact.effect?.type === 'mirror_swap') ? anyDmgReact : null);
 
       if (retReact) {
         spendReactionCost(target, retReact);
@@ -2230,6 +2489,21 @@
           // ALT redesign: Arc Rebuke — +1 Overload stack on the attacker.
           if (retReact.overloadStacksToAttacker) {
             applyOverloadStack(state, options.attacker, retReact.overloadStacksToAttacker, target, vfxEvents);
+          }
+        } else if (retReact.effect?.type === 'mirror_swap') {
+          // v3.5 Ascended: Mirror Swap (Trickster) — he retreats up to 3
+          // hexes (off-turn movement never provokes OAs) and his Illusion
+          // takes his old hex (summoned fresh when it is not on the
+          // field). If he has nowhere to retreat to, the reaction fizzles
+          // after the cost was spent (mirrors Shadow Step).
+          const oldHex = { q: target.q, r: target.r };
+          const slipped = moveAwayFromEnemy(state, target, options.attacker, retReact.effect.moveHexes || 3, vfxEvents);
+          if (slipped) {
+            placeIllusionAt(state, target, oldHex, vfxEvents);
+            if (state) state.logs.push(`🪞 ${retReact.name}! ${target.name} swapped with his Illusion and slipped away from ${options.attacker.name}!`);
+            if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: '🪞 MIRROR SWAP!', color: '#f472b6' });
+          } else {
+            if (state) state.logs.push(`🪞 ${retReact.name}! ${target.name} had nowhere to slip away to!`);
           }
         }
         // ALT redesign: condition-only retaliation (Volatile Flask — Corroded;
@@ -2311,6 +2585,9 @@
         if (state) state.logs.push(`💨 ${target.name} foi dispensado!`);
       } else if (target.team === 'heroes') {
         target.conditions = [{ id: 'downed', potency: 1, duration: 99 }];
+        // v3.5 Ascended: Impending Doom — the mark is cancelled if the
+        // Oracle falls (the condition is removed from the marked enemy).
+        if (hasMechanic(target, 'impending_doom')) clearDoomMark(state, target);
         if (state) state.logs.push(`💀 ${target.name} fell DOWNED (0 HP)! Use an ally Heal / Revive skill to bring them back!`);
       } else {
         // v3 fix: the Ritualist's Wither Hex applies 'hexed', not
@@ -2403,7 +2680,15 @@
       if (state) state.logs.push(`✨ ${target.name} rose back to the fight (${target.hp} HP)!`);
       recomputeFogOfWar(state);
     }
-    return target.hp - before;
+    const healed = target.hp - before;
+    // v3.5 Ascended: Compassion (Paladin) — whenever he heals an ally, he
+    // heals himself for 1 HP. The self-heal passes healer === target, so
+    // it never re-triggers itself.
+    if (healed > 0 && healer && healer !== target && healer.team === target.team && passiveEffectsOfType(healer, 'compassion').length) {
+      const selfHg = healUnit(state, healer, (passiveEffectsOfType(healer, 'compassion')[0].value || 1), healer);
+      if (selfHg > 0 && state) state.logs.push(`💛 Compassion! ${healer.name} heals +${selfHg} HP for mending an ally!`);
+    }
+    return healed;
   }
 
   // v3.5 Impure — Ravenous Feast (Ghoulkin Stalker mechanic
@@ -2446,6 +2731,32 @@
         if (hg > 0 && state) state.logs.push(`🩸 Death Feast! ${u.name} feeds on the death and recovers +${hg} HP!`);
       }
     }
+  }
+
+  // v3.5 Ascended — Impending Doom (Elf Oracle mechanic): one mark at a
+  // time. The count starts at 1; it rises by 1 at the start of the marked
+  // enemy's turn (ticks 2, then 3, then 4... — see beginUnitTurn) and by 1
+  // each time the Oracle damages the marked enemy (see the feed hook in
+  // applyDamageToUnit). The authoritative count lives on the Oracle unit
+  // (_doomCount); the condition's doomCount is display-only. The mark is
+  // cancelled by a new mark or by the Oracle falling (see applyDamageToUnit);
+  // otherwise it cannot be cancelled.
+  function clearDoomMark(state, oracle) {
+    if (!state || !oracle) return;
+    const oldUid = oracle._doomTargetUid;
+    oracle._doomTargetUid = null;
+    oracle._doomCount = 0;
+    if (!oldUid) return;
+    const old = (state.units || []).find(u => u.uid === oldUid);
+    if (old) old.conditions = (old.conditions || []).filter(c => c.id !== 'impending_doom');
+  }
+  function feedDoom(state, oracle, target, n = 1) {
+    if (!state || !oracle || !target || !n) return;
+    if (oracle._doomTargetUid !== target.uid) return;
+    oracle._doomCount = (oracle._doomCount || 1) + n;
+    const cond = getCondition(target, 'impending_doom');
+    if (cond) cond.doomCount = oracle._doomCount;
+    if (state) state.logs.push(`🔮 Impending Doom on ${target.name} rises to ${oracle._doomCount}!`);
   }
 
   function getOccupiedMap(state) {
@@ -2495,7 +2806,7 @@
       return { valid: false, hexes: [] };
     }
 
-    if (ability.effect?.type === 'teleport' || ability.effect?.type === 'teleport_recover_arrow' || ability.effect?.type === 'tiger_leap' || ability.effect?.type === 'summon') {
+    if (ability.effect?.type === 'teleport' || ability.effect?.type === 'teleport_recover_arrow' || ability.effect?.type === 'tiger_leap' || ability.effect?.type === 'summon' || ability.effect?.type === 'summon_illusion' || ability.effect?.type === 'decoy_call' || ability.effect?.type === 'skyfall_strike') {
       if (getUnitAt(state, targetHex.q, targetHex.r, true)) return { valid: false, hexes: [] };
       return { valid: true, hexes: [targetHex] };
     }
@@ -2596,6 +2907,16 @@
       if (getCondition(caster, 'overheated')) return { ok: false, reason: 'Overheated — the core must cool down first!' };
       if (getCondition(caster, 'overclocked')) return { ok: false, reason: 'Already Overclocked!' };
     }
+    // v3.5 Ascended: Psychic Discharge needs stored Aegis Charge — with
+    // 0 charge the damage would floor to a 1-damage hit, so reject before
+    // any cost is spent.
+    if (ability.id === 'skill_psychic_discharge' && (caster._aegisCharge || 0) <= 0) {
+      return { ok: false, reason: 'No Aegis Charge stored yet — your shield must absorb damage first!' };
+    }
+    // v3.5 Ascended: Decoy's Call needs a living Illusion on the field.
+    if (ability.effect?.type === 'decoy_call' && !findTricksterIllusion(state, caster)) {
+      return { ok: false, reason: 'No Illusion on the field to move!' };
+    }
     // ALT redesign: Executioner Blow needs a Prone or Bleeding target —
     // unless Overheated (reckless: any enemy, 10 damage).
     if (state && ability.requiresTargetCondition && !getCondition(caster, 'overheated')) {
@@ -2640,11 +2961,68 @@
     return { ok: true };
   }
 
+  // v3.5 Ascended: Radiant Well (Dawnwing Skyfall) — one Well at a time
+  // per caster; a new leap replaces the old Well. Burst 1 around the
+  // landing hex, 2 turns. Allies inside deal +2 damage (see
+  // computePassiveFlat); the second effect toggles between Radiance
+  // (allies inside heal 2 at the start of their turn) and Wrath (enemies
+  // inside take 3 at the start of their turn) — see
+  // applyZonesOnEnterOrStart. Default mode is Radiance.
+  function createRadiantWell(state, caster) {
+    if (!state || !caster) return null;
+    if (!state.concentrationZones) state.concentrationZones = [];
+    state.concentrationZones = state.concentrationZones.filter(z => !(z.type === 'radiant_well' && z.casterUid === caster.uid));
+    const hexes = Hex.getHexBurst(state.board, { q: caster.q, r: caster.r }, 1);
+    const zone = {
+      id: `zone_${caster.uid}_well_${Date.now()}_${Math.floor(Math.random() * 999)}`,
+      type: 'radiant_well',
+      casterUid: caster.uid,
+      casterTeam: caster.team,
+      damageDice: null,
+      fixedDamage: 0,
+      damageType: 'radiant',
+      applyCondition: null,
+      overloadStacks: 0,
+      onEnterOnly: false,
+      turnsLeft: 2,
+      hexes,
+      hexKeys: new Set(hexes.map(h => Hex.hexKey(h.q, h.r))),
+      wellMode: caster._wellMode || 'radiance',
+      healFlat: 2,
+      wrathDamage: 3,
+      damageBonus: 2
+    };
+    state.concentrationZones.push(zone);
+    recomputeFogOfWar(state);
+    return zone;
+  }
+
   function applyZonesOnEnterOrStart(state, unit, vfxEvents, isEnter = false) {
     if (!state?.concentrationZones || unit.knockedOut || unit.dead) return;
     const key = Hex.hexKey(unit.q, unit.r);
     for (const z of [...state.concentrationZones]) {
       if (!z.hexKeys.has(key)) continue;
+      // v3.5 Ascended: Radiant Well — start-of-turn only (never on
+      // entering). Radiance: allies inside heal 2. Wrath: enemies inside
+      // take 3 radiant damage.
+      if (z.type === 'radiant_well') {
+        if (isEnter) continue;
+        const mode = z.wellMode || 'radiance';
+        if (mode === 'radiance' && unit.team === z.casterTeam) {
+          const hg = healUnit(state, unit, z.healFlat || 2, null);
+          if (hg > 0) {
+            state.logs.push(`☀️ ${unit.name} is bathed in Radiance (+${hg} HP from the Radiant Well)!`);
+            vfxEvents.push({ type: 'heal', q: unit.q, r: unit.r, text: `+${hg} RADIANCE`, color: '#fde047' });
+          }
+        } else if (mode === 'wrath' && unit.team !== z.casterTeam) {
+          const caster = state.units.find(u => u.uid === z.casterUid);
+          const res = applyDamageToUnit(state, unit, z.wrathDamage || 3, { attacker: caster, damageType: 'radiant', vfxEvents });
+          state.logs.push(`☀️ ${unit.name} took ${res.dealt} damage from the Radiant Well's Wrath!`);
+          vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${res.dealt} WRATH`, color: '#fde047' });
+          if (unit.knockedOut) break;
+        }
+        continue;
+      }
       // ALT redesign: Static Field only triggers on entering, not on turn start.
       if (z.onEnterOnly && !isEnter) continue;
       // ALT redesign: Powder Keg detonates when an enemy enters it.
@@ -2795,7 +3173,9 @@
         }
         caster.attacksMade = (caster.attacksMade || 0) + 1;
         const targetWasAlive = !target.dead && !target.knockedOut;
-        const res = applyDamageToUnit(state, target, raw, { attacker: caster, damageType: spec.damageType, vfxEvents });
+        // v3.5 Ascended: Doomcall feeds Impending Doom +1 extra (2 total
+        // with the hit itself — see the feed hook in applyDamageToUnit).
+        const res = applyDamageToUnit(state, target, raw, { attacker: caster, damageType: spec.damageType, doomFeedExtra: ability.doomFeedExtra || 0, vfxEvents });
         // v3.5 Impure: healOnKill — after the ability's damage kills the
         // target, heal the caster (Devour: heal 6 on a kill).
         if ((target.dead || target.knockedOut) && ability.healOnKill && !caster.knockedOut) {
@@ -2935,6 +3315,11 @@
           if (ability.pushHexes) pushTargetBackward(state, caster, target, ability.pushHexes, vfxEvents);
           if (ability.pushTarget && !target.knockedOut) pushTargetBackward(state, caster, target, ability.pushTarget, vfxEvents);
           if (ability.pullTarget && !target.knockedOut) pullTargetToward(state, caster, target, ability.pullTarget, vfxEvents);
+          // v3.5 Ascended: Soaring Strike — push 1 hex when the caster
+          // moved 3+ hexes this turn (the +3 damage rides on the spec).
+          if (ability.pushIfMoved && !target.knockedOut && (caster.walkedThisTurn || 0) >= (ability.pushIfMoved.hexes || 3)) {
+            pushTargetBackward(state, caster, target, ability.pushIfMoved.push || 1, vfxEvents);
+          }
           if (ability.chainTarget && !target.knockedOut) {
             // ALT redesign: Chain Lightning chains to up to chainCount
             // enemies (5 damage each by default), each gaining Overload stacks.
@@ -3197,6 +3582,44 @@
           targetHex,
           aoeHexes: [targetHex],
           bannerText: `🐺 Summon: ${sumUnit.name}!`,
+          impacts,
+          vfxEvents
+        }
+      };
+    }
+
+    // 1b. Illusion Summon (🪞 v3.5 Ascended: Woodfolk Trickster) — a decoy
+    // that looks like the Trickster, deals NO damage (Thorns 3), HP 6
+    // +1/level. Unlike a normal summon it takes NO turn in the order (it
+    // never acts); one Illusion at a time — summoning again dismisses the
+    // old one.
+    if (ability.effect?.type === 'summon_illusion') {
+      const summonId = ability.effect.summonId || 'trickster_illusion';
+      const old = state.units.find(u => u.isSummon && u.ownerUid === caster.uid && u.summonType === summonId && !u.dead);
+      if (old) {
+        old.dead = true;
+        old.knockedOut = true;
+        state.logs.push(`🪞 ${caster.name} dismissed the old Illusion.`);
+      }
+      state.turnOrder = state.turnOrder.filter(u => !u.dead);
+      const sumUnit = instantiateSummonUnit(state, caster, summonId, targetHex);
+      state.units.push(sumUnit);
+      // NOTE: deliberately NOT spliced into state.turnOrder — the Illusion
+      // never takes a turn (decoy, not an acting unit).
+      recomputeFogOfWar(state);
+      state.logs.push(`🪞 ${caster.name} summoned an Illusion (${sumUnit.maxHp} HP, Thorns 3)!`);
+      vfxEvents.push({ type: 'heal', q: targetHex.q, r: targetHex.r, text: 'ILLUSION!', color: '#f472b6' });
+      return {
+        ok: true,
+        vfxEvents,
+        anim: {
+          kind: 'ability',
+          vfxStyle,
+          casterUid: caster.uid,
+          fromHex: originHex,
+          targetHex,
+          aoeHexes: [targetHex],
+          bannerText: `🪞 Summon: Illusion!`,
           impacts,
           vfxEvents
         }
@@ -3623,9 +4046,42 @@
           const raw = (ability.fixedDamage || 0) + (eff.bonusDamageFlat || 0);
           const rHit = applyDamageToUnit(state, target, raw, { attacker: caster, damageType: 'radiant', vfxEvents });
           if (eff.knockProne) addOrRefreshCondition(target, { id: 'prone', duration: 1 });
+          // v3.5 Ascended: Heavenly Charge pushes the target 1 hex.
+          if (eff.pushTarget && !target.knockedOut && !target.dead) pushTargetBackward(state, caster, target, eff.pushTarget, vfxEvents);
+          // v3.5 Ascended: Skyfall — a leap creates a Radiant Well at the
+          // landing hex (one at a time; a new leap replaces the old Well).
+          if (ability.createsRadiantWell) {
+            const well = createRadiantWell(state, caster);
+            if (well) state.logs.push(`☀️ A Radiant Well opens where ${caster.name} landed (allies inside deal +2 damage)!`);
+          }
           state.logs.push(`💥 ${caster.name} crashed down on ${target.name} with ${ability.name} (-${rHit.dealt} HP${eff.knockProne ? ', knocked Prone' : ''})!`);
           vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: `-${rHit.dealt} LEAP!`, color: '#fde047' });
           impacts.push({ uid: target.uid, q: target.q, r: target.r, isHit: true, isCrit: false });
+          checkArenaEnd(state);
+        }
+      } else if (eff.type === 'skyfall_strike') {
+        // v3.5 Ascended: Skyfall Strike (Dawnwing) — leap to any hex, slam
+        // down for fixedDamage to all enemies within 1 hex of the landing
+        // hex, then a Radiant Well opens there.
+        caster.q = targetHex.q;
+        caster.r = targetHex.r;
+        recomputeFogOfWar(state);
+        const destTile = state.board.tiles.get(Hex.hexKey(targetHex.q, targetHex.r));
+        applySurfaceOrHazardOnEnter(state, caster, destTile, vfxEvents);
+        if (!caster.knockedOut) {
+          for (const n of Hex.hexNeighbors(targetHex)) {
+            const enemy = getUnitAt(state, n.q, n.r);
+            if (enemy && enemy.team !== caster.team) {
+              const rHit = applyDamageToUnit(state, enemy, ability.fixedDamage || 0, { attacker: caster, damageType: 'radiant', vfxEvents });
+              state.logs.push(`💥 ${caster.name} crashed down on ${enemy.name} with ${ability.name} (-${rHit.dealt} HP)!`);
+              vfxEvents.push({ type: 'hit', q: enemy.q, r: enemy.r, text: `-${rHit.dealt} SKYFALL!`, color: '#fde047' });
+              impacts.push({ uid: enemy.uid, q: enemy.q, r: enemy.r, isHit: true, isCrit: false });
+            }
+          }
+          if (ability.createsRadiantWell) {
+            const well = createRadiantWell(state, caster);
+            if (well) state.logs.push(`☀️ A Radiant Well opens where ${caster.name} landed (allies inside deal +2 damage)!`);
+          }
           checkArenaEnd(state);
         }
       } else if (eff.type === 'woodfolk_camouflage') {
@@ -3895,6 +4351,10 @@
                 : ability.onHitCondition;
               condName = addOrRefreshCondition(chTarget, condSpec);
             }
+            // v3.5 Ascended: Oathbound Charge pushes the target — the
+            // pushTarget field was data-only before, so Bull Rush's
+            // documented push 2 now works too.
+            if (ability.pushTarget && !chTarget.knockedOut && !chTarget.dead) pushTargetBackward(state, caster, chTarget, ability.pushTarget, vfxEvents);
             if (ability.overclockedApplyCondition && getCondition(caster, 'overclocked')) {
               addOrRefreshCondition(chTarget, ability.overclockedApplyCondition);
             }
@@ -3981,6 +4441,138 @@
         addOrRefreshCondition(caster, { id: 'arcane_overload', duration: 2 });
         state.logs.push(`⚙️ ${caster.name} awakened the Memory of the Ore: +${sh} Shield and the next strike deals +5!`);
         vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${sh} SHIELD & +5!`, color: '#fde047' });
+      } else if (eff.type === 'doom_mark') {
+        // v3.5 Ascended: Impending Doom (Oracle skill bar) — Bonus-action
+        // mark, one at a time. The count starts at 1; it rises by 1 at the
+        // start of the marked enemy's turn and by 1 each time the Oracle
+        // damages it (see the feed hook in applyDamageToUnit). Marking
+        // another enemy cancels the first (clearDoomMark).
+        const dmTarget = getUnitAt(state, targetHex.q, targetHex.r);
+        if (dmTarget && dmTarget.team !== caster.team) {
+          clearDoomMark(state, caster);
+          caster._doomTargetUid = dmTarget.uid;
+          caster._doomCount = 1;
+          addOrRefreshCondition(dmTarget, { id: 'impending_doom', duration: 99, doomCount: 1 });
+          state.logs.push(`🔮 ${caster.name} marked ${dmTarget.name} with Impending Doom (count 1 — it will only grow)!`);
+          vfxEvents.push({ type: 'hit', q: dmTarget.q, r: dmTarget.r, text: 'DOOMED!', color: '#e879f9' });
+        }
+      } else if (eff.type === 'sacred_bond_mark') {
+        // v3.5 Ascended: Sacred Bond (Paladin skill bar) — Bonus-action
+        // mark on one ally. Whenever the Paladin deals damage to an enemy,
+        // the marked ally heals 2 HP (any distance) — see the hook in
+        // applyDamageToUnit.
+        const sbTarget = getUnitAt(state, targetHex.q, targetHex.r, false);
+        if (sbTarget && sbTarget.team === caster.team && sbTarget.uid !== caster.uid) {
+          const prevUid = caster._sacredBondUid;
+          if (prevUid && prevUid !== sbTarget.uid) {
+            const prev = state.units.find(u => u.uid === prevUid);
+            if (prev) prev.conditions = (prev.conditions || []).filter(c => c.id !== 'sacred_bond');
+          }
+          caster._sacredBondUid = sbTarget.uid;
+          addOrRefreshCondition(sbTarget, { id: 'sacred_bond', duration: 99 });
+          state.logs.push(`⚔️ ${caster.name} bound ${sbTarget.name} with his Sacred Bond (heals 2 whenever ${caster.name} deals damage)!`);
+          vfxEvents.push({ type: 'heal', q: sbTarget.q, r: sbTarget.r, text: 'SACRED BOND!', color: '#fde047' });
+        }
+      } else if (eff.type === 'attune_well') {
+        // v3.5 Ascended: Attune the Well (Dawnwing skill bar) — switch the
+        // Radiant Well between Radiance and Wrath, applying immediately to
+        // the active Well (and remembered for the next one). Works with no
+        // Well on the ground (sets the mode for the next leap).
+        caster._wellMode = (caster._wellMode || 'radiance') === 'radiance' ? 'wrath' : 'radiance';
+        const mode = caster._wellMode;
+        let wellN = 0;
+        for (const z of (state.concentrationZones || [])) {
+          if (z.type === 'radiant_well' && z.casterUid === caster.uid) { z.wellMode = mode; wellN++; }
+        }
+        const modeName = mode === 'radiance' ? 'Radiance (allies inside heal 2)' : 'Wrath (enemies inside take 3)';
+        state.logs.push(`☀️ ${caster.name} attuned the Radiant Well to ${modeName}${wellN === 0 ? ' — the next Well will use it' : ''}!`);
+        vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: mode === 'radiance' ? 'RADIANCE!' : 'WRATH!', color: '#fde047' });
+      } else if (eff.type === 'psychic_discharge') {
+        // v3.5 Ascended: Psychic Discharge (Paragon skill bar) — release
+        // ALL stored Aegis Charge as damage to one enemy within 5, then
+        // reset to 0. Guarded in canUseAbility (no charge = cannot use),
+        // so a 0 charge can never reach here — the floor in
+        // applyDamageToUnit would otherwise turn it into a 1-damage hit.
+        const pdTarget = getUnitAt(state, targetHex.q, targetHex.r);
+        const charge = caster._aegisCharge || 0;
+        if (pdTarget && pdTarget.team !== caster.team && charge > 0) {
+          caster._aegisCharge = 0;
+          const pdRes = applyDamageToUnit(state, pdTarget, charge, { attacker: caster, damageType: 'psychic', vfxEvents });
+          state.logs.push(`🧠 ${caster.name} discharged ${charge} Aegis Charge into ${pdTarget.name} (-${pdRes.dealt} HP)!`);
+          vfxEvents.push({ type: 'hit', q: pdTarget.q, r: pdTarget.r, text: `-${pdRes.dealt} DISCHARGE!`, color: '#60a5fa' });
+          impacts.push({ uid: pdTarget.uid, q: pdTarget.q, r: pdTarget.r, isHit: true, isCrit: false });
+          checkArenaEnd(state);
+        }
+      } else if (eff.type === 'decoy_call') {
+        // v3.5 Ascended: Decoy's Call — move the Trickster's Illusion up
+        // to moveHexes toward a hex within range. Guarded in canUseAbility
+        // (no living Illusion = cannot use); the fizzle below only covers
+        // a hex the Illusion cannot reach.
+        const ill = findTricksterIllusion(state, caster);
+        if (!ill) {
+          state.logs.push(`🪞 ${caster.name} has no Illusion to call with ${ability.name}!`);
+          vfxEvents.push({ type: 'miss', q: caster.q, r: caster.r, text: 'NO ILLUSION!', color: '#f87171' });
+        } else {
+          const savedMov = ill.movLeft;
+          ill.movLeft = eff.moveHexes || ability.moveHexes || 4;
+          const reach = getBg3ReachableHexes(state, ill, getOccupiedMap(state));
+          const info = reach.get(Hex.hexKey(targetHex.q, targetHex.r));
+          if (info) {
+            ill.q = targetHex.q; ill.r = targetHex.r;
+            ill.walkedThisTurn = (ill.walkedThisTurn || 0) + info.path.length;
+            recomputeFogOfWar(state);
+            state.logs.push(`🪞 ${caster.name} called the Illusion to a new hex with ${ability.name}!`);
+            vfxEvents.push({ type: 'heal', q: ill.q, r: ill.r, text: 'DECOY MOVED!', color: '#f472b6' });
+          } else {
+            state.logs.push(`🪞 The Illusion could not reach that hex with ${ability.name}!`);
+          }
+          ill.movLeft = savedMov;
+        }
+      } else if (eff.type === 'guardians_leap') {
+        // v3.5 Ascended: Guardian's Leap — teleport to a free hex adjacent
+        // to the target ally and grant them +4 Temp Shield (Math.max —
+        // the house single-target shield semantic).
+        const glAlly = getUnitAt(state, targetHex.q, targetHex.r, false);
+        if (glAlly && glAlly.team === caster.team && glAlly.uid !== caster.uid) {
+          let dest = null;
+          for (const n of Hex.hexNeighbors(glAlly)) {
+            const t = state.board.tiles.get(Hex.hexKey(n.q, n.r));
+            if (t && !t.blocked && !getUnitAt(state, n.q, n.r, true)) {
+              if (!dest || Hex.hexDistance(caster, n) < Hex.hexDistance(caster, dest)) dest = n;
+            }
+          }
+          if (dest) {
+            caster.q = dest.q; caster.r = dest.r;
+            recomputeFogOfWar(state);
+          }
+          glAlly.shield = Math.max(glAlly.shield || 0, eff.shieldFlat || 0);
+          state.logs.push(`🛡️ ${caster.name} leapt to ${glAlly.name}'s side with ${ability.name} (+${eff.shieldFlat || 0} Temp Shield)!`);
+          vfxEvents.push({ type: 'heal', q: glAlly.q, r: glAlly.r, text: `+${eff.shieldFlat || 0}🛡️`, color: '#60a5fa' });
+        }
+      } else if (eff.type === 'aegis_stand') {
+        // v3.5 Ascended: Aegis Stand — +4 Temp Shield (adds) and the
+        // Aegis Stand condition for 2 turns: enemies within 3 hexes deal
+        // -2 damage (see auraDamagePenaltyOn).
+        caster.shield = (caster.shield || 0) + (eff.shieldFlat || 0);
+        addOrRefreshCondition(caster, { id: 'aegis_stand', duration: 2 });
+        state.logs.push(`🛡️ ${caster.name} took the Aegis Stand (+${eff.shieldFlat || 0} Temp Shield; nearby enemies deal -2 damage)!`);
+        vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: 'AEGIS STAND!', color: '#60a5fa' });
+      } else if (eff.type === 'add_shield_self') {
+        // v3.5 Ascended: Mental Bulwark — ADD shield (stacks above the
+        // Mental Shield mechanic's refresh-to-8 — the design explicitly
+        // says it stacks).
+        caster.shield = (caster.shield || 0) + (eff.shieldFlat || 0);
+        state.logs.push(`🧠 ${caster.name} raised his Mental Bulwark (+${eff.shieldFlat || 0} Temp Shield)!`);
+        vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${eff.shieldFlat || 0}🛡️`, color: '#60a5fa' });
+      } else if (eff.type === 'vanish') {
+        // v3.5 Ascended: Vanish — Disengaged (no OAs) + moveHexes of
+        // movement this turn.
+        addOrRefreshCondition(caster, { id: 'disengaged', duration: 1 });
+        const mv = eff.moveHexes || ability.moveHexes || 0;
+        caster.movLeft = (caster.movLeft || 0) + mv;
+        caster.maxMovThisTurn = (caster.maxMovThisTurn || 0) + mv;
+        state.logs.push(`🌑 ${caster.name} vanished with ${ability.name} (+${mv} movement, no Opportunity Attacks)!`);
+        vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${mv} MOV!`, color: '#f472b6' });
       }
       const hideInFog = caster.team === 'enemies' && !isUnitVisibleToHeroes(state, caster);
       return { ok: true, vfxEvents, anim: { kind: 'ability', hiddenInFog: hideInFog, vfxStyle, casterUid: caster.uid, fromHex: originHex, targetHex, aoeHexes: [targetHex], bannerText: `✨ ${caster.name} • ${ability.name}`, impacts, vfxEvents } };
@@ -4093,7 +4685,7 @@
         // value instead of the primary damage (see runAttackTargetLoop).
         const ahPrimary = target.q === targetHex.q && target.r === targetHex.r;
         const ahDmg = (!ahPrimary && ability.splashDamage !== undefined) ? ability.splashDamage : aSpec.total;
-        const res = applyDamageToUnit(state, target, ahDmg, { attacker: caster, damageType: aSpec.damageType, vfxEvents });
+        const res = applyDamageToUnit(state, target, ahDmg, { attacker: caster, damageType: aSpec.damageType, doomFeedExtra: ability.doomFeedExtra || 0, vfxEvents });
         if ((target.dead || target.knockedOut) && ability.healOnKill && !caster.knockedOut) {
           const kh = healUnit(state, caster, ability.healOnKill, caster);
           if (kh > 0) state.logs.push(`🩸 ${caster.name} feasts on the kill (+${kh} HP)!`);
@@ -4151,9 +4743,53 @@
     }
   }
 
+  // v3.5 Ascended: the on_enemy_move_adjacent reaction check, shared by
+  // executeMove's per-step scan — an enemy that becomes adjacent to a hero
+  // mid-route is caught on THAT step. Returns true when the mover was
+  // rooted (Ensnared) and must stop moving.
+  function checkMoveAdjacentReaction(state, mover, vfxEvents) {
+    if (!state || !mover || mover.team !== 'enemies' || mover.knockedOut || mover.dead) return false;
+    for (const hero of state.units) {
+      if (hero.team !== 'heroes' || hero.knockedOut || hero.dead) continue;
+      if (Hex.hexDistance(hero, mover) > 1) continue;
+      const trap = findReactionToFire(hero, 'on_enemy_move_adjacent', state, { attacker: mover, mover });
+      if (!trap) continue;
+      spendReactionCost(hero, trap);
+      // Root Grasp (Briar Warden) — the mover is Ensnared until the end
+      // of its turn (rooted, cannot move further).
+      const rgEff = getRootGraspEffect(trap);
+      if (rgEff) {
+        addOrRefreshCondition(mover, { id: 'ensnared', duration: rgEff.duration || 1 });
+        if (state) state.logs.push(`🌿 ${trap.name}! ${hero.name}'s roots ensnared ${mover.name} (cannot move until the end of its turn)!`);
+        if (vfxEvents) vfxEvents.push({ type: 'hit', q: mover.q, r: mover.r, text: 'ENSNARED!', color: '#16a34a' });
+        return true;
+      }
+      const ssEff = getShadowStepEffect(trap);
+      if (ssEff) {
+        const slipped = moveAwayFromEnemy(state, hero, mover, ssEff.moveHexes || 2, vfxEvents);
+        if (slipped) {
+          state.logs.push(`🟣🌑 ${trap.name}! ${hero.name} slipped away from ${mover.name}!`);
+          vfxEvents.push({ type: 'heal', q: hero.q, r: hero.r, text: '🌑 SHADOW STEP!', color: '#c084fc' });
+        } else {
+          state.logs.push(`🟣🌑 ${trap.name}! ${hero.name} had nowhere to slip away to!`);
+        }
+        return false;
+      }
+      const tRes = applyDamageToUnit(state, mover, trap.fixedDamage || 5, { attacker: hero, damageType: 'fire', isReactionDmg: true, vfxEvents });
+      if (trap.applyConditionOnTrigger) addOrRefreshCondition(mover, trap.applyConditionOnTrigger);
+      state.logs.push(`🟣💥 ${trap.name}! ${hero.name}'s trap caught ${mover.name} (-${tRes.dealt} HP, Burning)!`);
+      vfxEvents.push({ type: 'hit', q: mover.q, r: mover.r, text: `-${tRes.dealt} TRAP!`, color: '#f97316' });
+      return false;
+    }
+    return false;
+  }
+
   // Free Movement (3 hexes standard) + Opportunity Attack ↺ (melee weapons only!)
   function executeMove(state, unit, destHex) {
-    if (unit.knockedOut || unit.movLeft < 1 || getCondition(unit, 'paralyzed')) return { ok: false };
+    // v3.5 Ascended: Ensnared cannot move — enforced here (not only via
+    // getEffectiveSpeed at turn start) so a mid-turn root stops further
+    // movement too (Root Grasp).
+    if (unit.knockedOut || unit.movLeft < 1 || getCondition(unit, 'paralyzed') || getCondition(unit, 'ensnared')) return { ok: false };
 
     const occ = getOccupiedMap(state);
     const reachable = getBg3ReachableHexes(state, unit, occ);
@@ -4204,6 +4840,13 @@
 
       applySurfaceOrHazardOnEnter(state, unit, stepTile, vfxEvents);
       recomputeFogOfWar(state);
+      // v3.5 Ascended: on_enemy_move_adjacent reactions (Root Grasp,
+      // Booby Trap, Shadow Step) — an enemy that becomes adjacent to a
+      // hero mid-route is caught on THAT step, not only if it ends
+      // adjacent. A root stops the rest of the path.
+      if (unit.team === 'enemies' && !unit.knockedOut) {
+        if (checkMoveAdjacentReaction(state, unit, vfxEvents)) break;
+      }
       if (unit.knockedOut || (i < info.path.length - 1 && unit.movLeft <= 0)) break;
 
       if (unit.team === 'heroes' && i < info.path.length - 1 && !occ.has(Hex.hexKey(unit.q, unit.r))) {
@@ -4228,36 +4871,11 @@
       const tile = state.board.tiles.get(Hex.hexKey(originHex.q, originHex.r));
       if (tile && !tile.blocked && tile.surface !== 'blight') { tile.surface = 'blight'; tile.surfaceTurns = 2; }
     }
-    // ALT redesign: Booby Trap — an enemy ending its movement adjacent to
-    // the Demolisher triggers the trap (if the player armed/approved it).
-    // v3.5 Impure: Shadow Step shares the trigger — when an enemy moves
-    // adjacent to the Stalker, the Stalker slips away instead of striking.
-    if (unit.team === 'enemies' && !unit.knockedOut) {
-      for (const hero of state.units) {
-        if (hero.team !== 'heroes' || hero.knockedOut || hero.dead) continue;
-        if (Hex.hexDistance(hero, unit) > 1) continue;
-        const trap = findReactionToFire(hero, 'on_enemy_move_adjacent', state, { attacker: unit, mover: unit });
-        if (!trap) continue;
-        spendReactionCost(hero, trap);
-        const ssEff = getShadowStepEffect(trap);
-        if (ssEff) {
-          const slipped = moveAwayFromEnemy(state, hero, unit, ssEff.moveHexes || 2, vfxEvents);
-          if (slipped) {
-            state.logs.push(`🟣🌑 ${trap.name}! ${hero.name} slipped away from ${unit.name}!`);
-            vfxEvents.push({ type: 'heal', q: hero.q, r: hero.r, text: '🌑 SHADOW STEP!', color: '#c084fc' });
-          } else {
-            state.logs.push(`🟣🌑 ${trap.name}! ${hero.name} had nowhere to slip away to!`);
-          }
-          break;
-        }
-        const tRes = applyDamageToUnit(state, unit, trap.fixedDamage || 5, { attacker: hero, damageType: 'fire', isReactionDmg: true, vfxEvents });
-        if (trap.applyConditionOnTrigger) addOrRefreshCondition(unit, trap.applyConditionOnTrigger);
-        state.logs.push(`🟣💥 ${trap.name}! ${hero.name}'s trap caught ${unit.name} (-${tRes.dealt} HP, Burning)!`);
-        vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${tRes.dealt} TRAP!`, color: '#f97316' });
-        break;
-      }
-    }
-
+    // ALT redesign: Booby Trap / Shadow Step / Root Grasp — the
+    // on_enemy_move_adjacent check now runs per step inside the path loop
+    // above (checkMoveAdjacentReaction), so an enemy passing through
+    // adjacency is caught mid-route, not only if it ends adjacent. The
+    // final step is covered by that same per-step call.
     if (getCondition(unit, 'spirit_guardians') && !unit.knockedOut) {
       triggerSpiritGuardiansPulse(state, unit, vfxEvents);
     }
@@ -4295,6 +4913,9 @@
     const maxMove = unit.movLeft || 0;
     if (maxMove <= 0) return new Map();
     const ignoreDiff = !!unit.ignoreDifficultTerrain;
+    // v3.5 Ascended: Levitation (Paragon) — blocked tiles are fly-over
+    // terrain (traversable, never a destination).
+    const ignoreBlocked = !!unit.ignoreBlockedTiles;
     const startKey = Hex.hexKey(unit.q, unit.r);
 
     // Each state keeps (q, r, movCost, dangerScore, path) to never lose range and always prefer safe detours!
@@ -4309,7 +4930,7 @@
       for (const next of Hex.hexNeighbors(cur)) {
         const nKey = Hex.hexKey(next.q, next.r);
         const tile = state.board.tiles.get(nKey);
-        if (!tile || tile.blocked) continue;
+        if (!tile || (tile.blocked && !ignoreBlocked)) continue;
 
         const occUnit = filteredOcc.get(nKey);
         if (occUnit && occUnit.team !== unit.team) continue;
@@ -4345,6 +4966,8 @@
     for (const [k, info] of bestSafeChoice.entries()) {
       if (k === startKey) continue;
       if (filteredOcc.has(k)) continue;
+      // v3.5 Ascended: Levitation never ENDS on a blocked tile.
+      if (state.board.tiles.get(k)?.blocked) continue;
       reachable.set(k, { cost: info.cost, path: info.path });
     }
     return reachable;
@@ -4404,6 +5027,24 @@
     if (!unit.knockedOut && getCondition(unit, 'diseased')) {
       const resD = applyDamageToUnit(state, unit, 2, { damageType: 'poison', isDot: true, vfxEvents });
       vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${resD.dealt} DISEASED`, color: '#65a30d' });
+    }
+    // v3.5 Ascended: Impending Doom — at the start of the marked enemy's
+    // turn the count rises by 1 and it takes that much damage (2, then 3,
+    // then 4...). The mark is cancelled if the Oracle fell or marked
+    // someone else (clearDoomMark); otherwise it cannot be cancelled.
+    if (!unit.knockedOut && getCondition(unit, 'impending_doom')) {
+      const oracle = (state.units || []).find(u => !u.dead && !u.knockedOut && hasMechanic(u, 'impending_doom') && u._doomTargetUid === unit.uid);
+      if (!oracle) {
+        unit.conditions = unit.conditions.filter(c => c.id !== 'impending_doom');
+      } else {
+        const newCount = (oracle._doomCount || 1) + 1;
+        oracle._doomCount = newCount;
+        const cond = getCondition(unit, 'impending_doom');
+        if (cond) cond.doomCount = newCount;
+        const resDoom = applyDamageToUnit(state, unit, newCount, { damageType: 'shadow', isDot: true, vfxEvents });
+        vfxEvents.push({ type: 'hit', q: unit.q, r: unit.r, text: `-${resDoom.dealt} DOOM (${newCount})`, color: '#e879f9' });
+        if (state) state.logs.push(`🔮 Impending Doom! ${unit.name} takes ${resDoom.dealt} damage as the count rises to ${newCount}!`);
+      }
     }
     // ALT redesign: Demolished stacks clear at the start of the target's next turn.
     if (getCondition(unit, 'demolished')) {
@@ -4527,6 +5168,28 @@
           const hg = healUnit(state, sum, eff.healFlat || 3);
           if (hg > 0 && state) state.logs.push(`🔧 Field Repairs! ${unit.name}'s turret regains +${hg} HP!`);
         }
+      }
+    }
+    // v3.5 Ascended: Transcendence (Oracle) — he AWAKENS on his fifth
+    // turn: +2 damage and +6 Temp Shield for the rest of the combat.
+    if (passiveEffectsOfType(unit, 'transcendence').length && !getCondition(unit, 'awakened')) {
+      unit._turnsTaken = (unit._turnsTaken || 0) + 1;
+      if (unit._turnsTaken >= 5) {
+        addOrRefreshCondition(unit, { id: 'awakened', duration: 99, damageBonus: 2 });
+        unit.shield = (unit.shield || 0) + 6;
+        if (state) state.logs.push(`🌟 Transcendence! ${unit.name} AWAKENS on his fifth turn (+2 damage, +6 Temp Shield for the rest of the combat)!`);
+        vfxEvents.push({ type: 'heal', q: unit.q, r: unit.r, text: 'AWAKENED!', color: '#e879f9' });
+      }
+    }
+    // v3.5 Ascended: Living Bark (Briar Warden) — allies within 2 hexes
+    // regenerate 1 HP at the start of his turn (his own regen 2 rides on
+    // the compound stat_modifiers passive, wired in computeHeroDerived).
+    for (const eff of passiveEffectsOfType(unit, 'living_bark_aura')) {
+      for (const ally of state.units) {
+        if (ally.team !== unit.team || ally.uid === unit.uid || ally.dead || ally.knockedOut) continue;
+        if (Hex.hexDistance(unit, ally) > (eff.radius || 2)) continue;
+        const hg = healUnit(state, ally, eff.healFlat || 1, unit);
+        if (hg > 0 && state) state.logs.push(`🌿 Living Bark! ${ally.name} regenerates +${hg} HP near ${unit.name}!`);
       }
     }
     // v3 mechanics on turn start — AFTER actions/movement are set, so
@@ -5911,7 +6574,7 @@
   // computePassiveBonus returns extra FIXED damage for an attack; it is
   // wired into getAbilityRollSummarySpec (display + fixed attacks) and the
   // auto-hit branch of executeAbility.
-  const DEBUFF_CONDITIONS = ['sundered', 'slowed', 'bleeding', 'exposed', 'illuminated', 'hexed', 'hex_curse', 'poisoned', 'paralyzed', 'ensnared', 'hamstrung', 'prone', 'blinded', 'weakened', 'burning', 'taunted', 'corroded', 'demolished', 'asleep', 'overloaded', 'overheated', 'reaction_denied', 'terrified', 'irradiated', 'staggered', 'beast_marked', 'diseased', 'withered', 'hunted']; // ALT: no 'frightened' — it maps to Weakened on application
+  const DEBUFF_CONDITIONS = ['sundered', 'slowed', 'bleeding', 'exposed', 'illuminated', 'hexed', 'hex_curse', 'poisoned', 'paralyzed', 'ensnared', 'hamstrung', 'prone', 'blinded', 'weakened', 'burning', 'taunted', 'corroded', 'demolished', 'asleep', 'overloaded', 'overheated', 'reaction_denied', 'terrified', 'irradiated', 'staggered', 'beast_marked', 'diseased', 'withered', 'hunted', 'impending_doom', 'phantasmal_killer']; // ALT: no 'frightened' — it maps to Weakened on application
   function isDebuffed(unit) {
     return !!unit?.conditions?.some(c => DEBUFF_CONDITIONS.includes(c.id));
   }
@@ -5959,6 +6622,11 @@
     // ALT redesign: ability-level payoff bonuses (data-driven).
     if (ability?.bonusDamageVsCondition && getCondition(target, ability.bonusDamageVsCondition.id)) {
       fixed += ability.bonusDamageVsCondition.value || 0;
+    }
+    // v3.5 Ascended: Ancient Wrath — +value vs any of several conditions
+    // (Ensnared OR Bleeding).
+    if (ability?.bonusDamageVsConditions && (ability.bonusDamageVsConditions.ids || []).some(cid => getCondition(target, cid))) {
+      fixed += ability.bonusDamageVsConditions.value || 0;
     }
     // v3.5 Impure: bonusDamageVsConditionOrWounded — +value if the target
     // has the condition OR is at/below the HP threshold (OR, counted once).
@@ -6026,6 +6694,17 @@
     // next turn (Ravenous Feast / Grave Mist / Rend).
     const gm = getCondition(caster, 'grave_might');
     if (gm) flat += gm.damageBonus || 1;
+    // v3.5 Ascended: Awakened (Oracle Transcendence) — +2 damage.
+    const awakened = getCondition(caster, 'awakened');
+    if (awakened) flat += awakened.damageBonus || 2;
+    // v3.5 Ascended: Dawn Blessing (Blessing of Dawn) — +1 damage.
+    if (getCondition(caster, 'dawn_blessing')) flat += 1;
+    // v3.5 Ascended: Radiant Well — allies standing inside a Well of
+    // their team deal +2 damage.
+    if (state?.concentrationZones) {
+      const well = state.concentrationZones.find(z => z.type === 'radiant_well' && z.casterTeam === caster.team && z.hexKeys.has(Hex.hexKey(caster.q, caster.r)));
+      if (well) flat += well.damageBonus || 2;
+    }
     // ALT redesign: Elemental Cycle, Fire attunement (+2 fire damage).
     if (caster._attunement === 'fire' && ability?.damageType === 'fire') flat += 2;
     // ALT redesign: Last Stand — +4 damage while below half HP (or 3/4 at tier 2).
@@ -6193,6 +6872,12 @@
         if (Hex.hexDistance(holder, caster) <= (eff.radius || 1)) pen += eff.damagePenalty || 0;
       }
     }
+    // v3.5 Ascended: Aegis Stand — enemies within 3 hexes of the holder
+    // deal -2 damage.
+    for (const holder of state.units) {
+      if (holder.team === caster.team || holder.dead || holder.knockedOut) continue;
+      if (getCondition(holder, 'aegis_stand') && Hex.hexDistance(holder, caster) <= 3) pen += 2;
+    }
     return pen;
   }
 
@@ -6357,6 +7042,34 @@
       if (state) state.logs.push(`✨ Purifying Light! ${t.name} is Illuminated (+2 damage taken for 2 turns)!`);
       if (ctx.vfxEvents) ctx.vfxEvents.push({ type: 'hit', q: t.q, r: t.r, text: 'ILLUMINATED!', color: '#fde047' });
       return true;
+    },
+    // v3.5 Ascended: Overgrowth (Briar Warden, hook on_turn_start) — at
+    // the start of his turn, enemies within 2 hexes take 2 piercing
+    // damage. isReactionDmg so it never triggers thorns or reactions.
+    overgrowth(state, ctx) {
+      const u = ctx.unit;
+      if (!state || !u) return false;
+      let n = 0;
+      for (const enemy of state.units) {
+        if (enemy.team === u.team || enemy.dead || enemy.knockedOut) continue;
+        if (Hex.hexDistance(u, enemy) > 2) continue;
+        const res = applyDamageToUnit(state, enemy, 2, { attacker: u, damageType: 'piercing', isReactionDmg: true, vfxEvents: ctx.vfxEvents });
+        n++;
+        if (state) state.logs.push(`🌿 Overgrowth! ${enemy.name} takes ${res.dealt} damage from ${u.name}'s thorns!`);
+      }
+      return n > 0;
+    },
+    // v3.5 Ascended: Mental Shield (Paragon, hook on_turn_start) — at the
+    // start of his turn, his Temp Shield is restored to 8 (if lower).
+    // Aegis Charge is stored in applyDamageToUnit when the shield absorbs
+    // damage (cap 12, resets each arena).
+    mental_shield(state, ctx) {
+      const u = ctx.unit;
+      if (!u) return false;
+      const before = u.shield || 0;
+      u.shield = Math.max(before, 8);
+      if (u.shield > before && state) state.logs.push(`🧠 Mental Shield! ${u.name}'s shield is restored to ${u.shield}!`);
+      return u.shield > before;
     },
     // ---- Stubs: these mechanics are handled inline at their trigger point
     // (see the call sites), so dispatch is a no-op rather than a warning. ----
