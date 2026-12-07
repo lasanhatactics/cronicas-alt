@@ -807,6 +807,7 @@
       fixedDamage: ba.fixedDamage,
       hpCost: ba.hpCost || 0,
       damageType: ba.damageType,
+      icon: ba.icon || undefined,
       vfxStyle: ba.vfxStyle || (isRanged ? 'projectile' : 'slash'),
       description: ba.description || `Action: ${ba.name} — always hits for ${ba.fixedDamage} damage. No cost.`
     };

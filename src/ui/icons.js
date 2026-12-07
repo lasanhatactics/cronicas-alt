@@ -343,6 +343,12 @@ alch_acid_vial: 'quebra_guarda',
       if (ability.weaponItem) {
         return renderImgBox(resolveItemIconSrc(ability.weaponItem), size, 1);
       }
+      // BUG #8: basic attacks used to fall back to staff for range > 1
+      // (so the Hunting Bow showed a staff). Each hero basic now carries
+      // its own icon in heroes.json; keep the range heuristic as last resort.
+      if (ability.icon) {
+        return renderImgBox(ability.icon, size, 1);
+      }
       const fallbackSrc = (ability.range || 1) > 1 ? 'assets/icons/wpn_staff.jpg' : 'assets/icons/wpn_sword_1h.jpg';
       return renderImgBox(fallbackSrc, size, 1);
     }

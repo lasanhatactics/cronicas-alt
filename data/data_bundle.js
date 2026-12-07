@@ -262,7 +262,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 5,
         "name": "Clockwork Repeater",
         "range": 6,
-        "vfxStyle": "projectile"
+        "vfxStyle": "projectile",
+        "icon": "assets/icons/wpn_crossbow.jpg"
       },
       "color": "#38bdf8",
       "condImmunities": [],
@@ -592,7 +593,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 6,
         "name": "Forged Greatblade",
         "range": 1,
-        "vfxStyle": "slash"
+        "vfxStyle": "slash",
+        "icon": "assets/icons/wpn_sword_2h.jpg"
       },
       "color": "#94a3b8",
       "condImmunities": [
@@ -922,7 +924,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 5,
         "name": "Long-Barrel Rifle",
         "range": 7,
-        "vfxStyle": "arrow_shot"
+        "vfxStyle": "arrow_shot",
+        "icon": "assets/icons/wpn_crossbow.jpg"
       },
       "color": "#f97316",
       "condImmunities": [],
@@ -1240,7 +1243,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 5,
         "name": "Guardian Halberd",
         "range": 2,
-        "vfxStyle": "slash"
+        "vfxStyle": "slash",
+        "icon": "assets/icons/wpn_polearm.jpg"
       },
       "color": "#facc15",
       "condImmunities": [],
@@ -1582,7 +1586,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 4,
         "name": "Flask Toss",
         "range": 5,
-        "vfxStyle": "arcane_bolt"
+        "vfxStyle": "arcane_bolt",
+        "icon": "assets/icons/wpn_totem.jpg"
       },
       "color": "#22c55e",
       "condImmunities": [],
@@ -1904,7 +1909,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 5,
         "name": "Arc Discharge",
         "range": 6,
-        "vfxStyle": "arcane_bolt"
+        "vfxStyle": "arcane_bolt",
+        "icon": "assets/icons/wpn_staff.jpg"
       },
       "color": "#c084fc",
       "condImmunities": [
@@ -2220,7 +2226,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 5,
         "name": "Commander's Blade",
         "range": 1,
-        "vfxStyle": "slash"
+        "vfxStyle": "slash",
+        "icon": "assets/icons/wpn_sword_1h.jpg"
       },
       "color": "#65a30d",
       "condImmunities": [],
@@ -2558,7 +2565,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 6,
         "name": "Mutant Slam",
         "range": 2,
-        "vfxStyle": "smash"
+        "vfxStyle": "smash",
+        "icon": "assets/icons/wpn_hammer.jpg"
       },
       "color": "#a855f7",
       "condImmunities": [],
@@ -2897,7 +2905,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 6,
         "name": "Greataxe",
         "range": 1,
-        "vfxStyle": "slash"
+        "vfxStyle": "slash",
+        "icon": "assets/icons/wpn_sword_2h.jpg"
       },
       "color": "#ea580c",
       "condImmunities": [],
@@ -3208,7 +3217,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 4,
         "name": "Hunting Bow",
         "range": 6,
-        "vfxStyle": "projectile"
+        "vfxStyle": "projectile",
+        "icon": "assets/icons/wpn_bow.jpg"
       },
       "color": "#22c55e",
       "condImmunities": [],
@@ -3552,7 +3562,8 @@ window.TacticsEmbeddedDataBG3 = {
         "hpCost": 2,
         "name": "Blood Lash",
         "range": 4,
-        "vfxStyle": "arcane_bolt"
+        "vfxStyle": "arcane_bolt",
+        "icon": "assets/icons/wpn_staff.jpg"
       },
       "color": "#e11d48",
       "condImmunities": [],
@@ -3870,7 +3881,8 @@ window.TacticsEmbeddedDataBG3 = {
         "fixedDamage": 5,
         "name": "Twin Daggers",
         "range": 1,
-        "vfxStyle": "slash_bleed"
+        "vfxStyle": "slash_bleed",
+        "icon": "assets/icons/wpn_sword_1h.jpg"
       },
       "color": "#64748b",
       "condImmunities": [],
