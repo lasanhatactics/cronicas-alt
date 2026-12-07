@@ -2313,7 +2313,7 @@ window.TacticsEmbeddedDataBG3 = {
           "aoeType": "burst",
           "cooldown": 2,
           "costType": "action",
-          "description": "Action: Vomit acid at a hex within 3 hexes. It always hits for 6 damage to every enemy in a 1-hex burst and they become Irradiated for 2 turns (2 damage at the start of each of their turns). Costs 2 HP. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Irradiated duration +1.",
+          "description": "Action: Vomit acid at a hex within 2 hexes. It always hits for 6 damage to every enemy in a 1-hex burst and they become Irradiated for 2 turns (2 damage at the start of each of their turns). Costs 2 HP. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Irradiated duration +1.",
           "fixedDamage": 6,
           "hpCost": 2,
           "id": "ano_acid_vomit",
@@ -2322,7 +2322,7 @@ window.TacticsEmbeddedDataBG3 = {
             "duration": 2,
             "id": "irradiated"
           },
-          "range": 3,
+          "range": 2,
           "targetType": "any_hex",
           "upgrades": [
             {

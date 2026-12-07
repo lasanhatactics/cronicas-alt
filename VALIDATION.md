@@ -172,7 +172,7 @@ Reading: **neither faction completes a run on the naive driver (0/32 each)** —
 - **Commanding Strike uses a pending choice** — the player picks which ally strikes (prompted, like every choice); the free attack is a normal damage path (thorns/reactions can fire). Verified S8d–S8g.
 - **Flanking Orders auto-moves toward the nearest enemy** (the player picks the ally, the engine picks the destination) + a `moveTowardPartial` fix so partial moves stop at the farthest reachable hex.
 - **Call the Beast alive-case heals to full HP** (not just a revive). Verified S8i.
-- **Piercing Javelin splash via `addSplashTargets`** (3 damage to an enemy adjacent to the target). Verified S3d.
+- **Piercing Javelin splash via `addSplashTargets`** (3 damage to an enemy adjacent to the target). Verified S3e (renumbered from S3d after the Acid Vomit OA test took S3d, 2026-12-07).
 - **Tracking Shot mark-from-same-hit counts** — Hunter's Mark is a passive (`apply_condition_on_hit: beast_marked`) on *all* the Beastmaster's attacks, so the shot applies the mark during its own damage loop and the tracking_shot branch (which checks the mark *after* the loop) fires the Beast's free attack even on a target unmarked before the shot; the Beast must be adjacent to the target (range gate). Verified S4c/S4d/S4d2 (14 total unmarked + adjacent; 5 only with the Beast out of range).
 - **Lure is pull-only** (no extra effect branch).
 - **Reconstruct + Malleable Flesh = half HP + 2** — the revive heal is healing the Fleshweaver does, so +2 applies (Warlord: ceil(21/2)=11 + 2 = 13). Verified S8h.
@@ -182,6 +182,10 @@ Reading: **neither faction completes a run on the naive driver (0/32 each)** —
 - **War Doctrine, Blood Tithe and the blood floor recorded as decided** in `IMPURE_DESIGN.md` §11 (floor: 1-HP minimum; War Doctrine: built as specified; same 10 arenas).
 
 **Honest limits:** no live browser playthrough (the UI faction/party-screen changes are verified by the node-vm UI harness with real clicks, not a real browser); Impure balance untested by humans; the driver comparison is relative and naive by design.
+
+### A0.11 BUG #6 — Acid Vomit provoked an OA (2026-12-07, found by Renato in playtest)
+
+Renato: "vomito do anomaly ta dando ataque de oportunidade". Root cause (verified in code): Acid Vomit had range 3, and the OA ranged-attack trigger (`isRangedAttackForOA`) treats any non-basic ability with range > 2 as a ranged attack — so the melee brute's starter provoked an OA every time he used it adjacent to an enemy. Fix: range 3 → 2 (burst 1 kept), matching his spear reach — a short-range spew is not a ranged attack, and range ≤ 2 never provokes per the OA rules. Description updated ("within 2 hexes"), bundle regenerated. The Fleshweaver's and Beastmaster's ranged attacks still provoke when adjacent (intended — they are casters/ranged heroes, same as the Sparkbearer/Alchemist); the Barbarian's javelins stay exempt via Unstoppable. Tests: new S3d in `impure_test.js` (vomit while adjacent → NO OA, HP 24 → 22 from the blood cost only, Irradiated applied); S5c updated to place the target at range 2. **Results: impure_test.js 76/76, oa_charge 34/34, intercept_laststand 34/34, enemy_expansion 53/53, UI harness 43/43.** S3d–S3g renumbered to S3e–S3h (the Piercing Javelin test held S3d).
 
 ## A1. ALT harness results (balance + final verification agent's own runs, 2026-12-06)
 
