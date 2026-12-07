@@ -5760,7 +5760,13 @@
 
     // ALT: fixed initiative — heroes use their heroes.json initiative
     // (1-3); enemies use 1 (boss 3, mini-boss 2). Ties break heroes-first.
-    const turnOrder = units
+    // BUG #9: turnOrder MUST be a separate array from units. Array.sort()
+    // sorts in place and returns the SAME array, so state.units ===
+    // state.turnOrder, and every spawn path that pushes to units AND
+    // splices into turnOrder (starting pets, mid-arena summons, wave
+    // spawns) inserted the unit TWICE — the Beast and the Goblin Squire
+    // each took 2 turns per round.
+    const turnOrder = [...units]
       .sort((a, b) => (b.initiative || 1) - (a.initiative || 1) || (a.team === 'heroes' ? -1 : 1));
 
     const state = {
