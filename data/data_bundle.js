@@ -4955,12 +4955,12 @@ window.TacticsEmbeddedDataBG3 = {
         {
           "cooldown": 2,
           "costType": "action",
-          "description": "Action: Slam an adjacent enemy with root and thorn. It always hits for 7 damage and the target is Ensnared for 1 turn (rooted, cannot move). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Ensnared lasts +1 turn.",
+          "description": "Action: Slam an adjacent enemy with root and thorn. It always hits for 7 damage and the target is Ensnared for 2 turns (rooted, cannot move). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Ensnared lasts +1 turn.",
           "fixedDamage": 7,
           "id": "wrd_root_slam",
           "name": "Root Slam",
           "onHitCondition": {
-            "duration": 1,
+            "duration": 2,
             "id": "ensnared"
           },
           "range": 1,
