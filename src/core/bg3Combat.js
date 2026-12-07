@@ -1841,6 +1841,25 @@
       if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `-${cRes.dealt} ESPINHOS!`, color: '#c084fc' });
     }
 
+    // v3.5 enemy expansion (2026-12-06): Thorns passive — data-driven
+    // ({type: 'thorns', value: N} on the unit's passives). A melee attacker
+    // that damages the unit takes N damage back. Melee only (adjacent),
+    // only when damage actually landed on HP (remaining > 0 — a hit fully
+    // absorbed by shield/DR does not trigger it), and reaction damage never
+    // triggers it (no thorns chains). Unlike the Ashen Mantle block above,
+    // this needs no condition — the passive IS the thorns. Only fires while
+    // the target is still alive: a killing blow does not get answered (the
+    // thorns die with the beast).
+    if (remaining > 0 && target.hp > 0 && options.attacker && !options.isReactionDmg && Hex.hexDistance(target, options.attacker) <= 1) {
+      for (const eff of passiveEffectsOfType(target, 'thorns')) {
+        const thornDmg = eff.value || 0;
+        if (thornDmg <= 0) continue;
+        const cRes = applyDamageToUnit(state, options.attacker, thornDmg, { damageType: 'piercing', isReactionDmg: true, vfxEvents });
+        if (state) state.logs.push(`🌵 Thorns! ${options.attacker.name} took -${cRes.dealt} HP striking ${target.name}!`);
+        if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `-${cRes.dealt} THORNS!`, color: '#84cc16' });
+      }
+    }
+
     // ALT concentration: taking any damage breaks Concentration (no save).
     if (target.hp > 0 && target.concentration && remaining > 0) {
       breakConcentration(state, target, true);
@@ -1951,6 +1970,11 @@
         // Harvest heal anymore (the old block was removed).
         const hadHexOnDeath = !!getCondition(target, 'hex_curse') || !!getCondition(target, 'hexed');
         target.dead = true;
+        // v3.5 enemy expansion (2026-12-06): the dying unit's OWN death
+        // mechanics fire here (hook 'on_death' — e.g. Corpse-Bloom Horror's
+        // Death Burst). The death path previously only dispatched 'on_kill'
+        // for the killer and 'on_ally_death'/'formation' for allies.
+        dispatchMechanic(state, 'on_death', { unit: target, vfxEvents });
         // v3 real mechanics on a kill / ally death.
         if (options.attacker) {
           dispatchMechanic(state, 'on_kill', { unit: options.attacker, vfxEvents });
@@ -5237,7 +5261,8 @@
   // siege_mode (skill bar)),
   // the 6 enemy-faction mechanics (Pack Hunt, Purifying Light, Meteor
   // Corruption, Deathless Hunger, Feral Adaptation, Salvage Discipline),
-  // plus two generic stubs (revive_once, ignore_push). Deleted v3 handlers:
+  // plus per-enemy mechanics (v3.5: Corpse-Bloom Death Burst, hook
+  // 'on_death'), plus two generic stubs (revive_once, ignore_push). Deleted v3 handlers:
   // zone_control, rage_on_damage, rise_again (superseded by Deathless Hunger),
   // ambush, overclock (generic), orckin_crater_adaptation,
   // fleshweaver_adaptive_organs, ghoulkin_adaptive_feast,
@@ -5309,6 +5334,29 @@
       if (state) state.logs.push(`🧟 Deathless Hunger! ${u.name} rises again at ${u.hp} HP!`);
       if (ctx.vfxEvents) ctx.vfxEvents.push({ type: 'heal', q: u.q, r: u.r, text: 'DEATHLESS!', color: '#a855f7' });
       return true;
+    },
+    // v3.5 enemy expansion (2026-12-06): Corpse-Bloom Horror — Death Burst
+    // (hook 'on_death', per-enemy mechanic on the template). When it dies,
+    // every unit adjacent to the corpse takes 5 damage and is Poisoned for
+    // 2 turns. Indiscriminate (allies included) — the burst is a hazard,
+    // not an attack. isReactionDmg so it never triggers thorns or
+    // reactions; recursion is bounded (each corpse bursts once).
+    corpse_bloom_death_burst(state, ctx) {
+      const u = ctx.unit;
+      if (!state || !u) return false;
+      let n = 0;
+      for (const other of state.units) {
+        if (other.uid === u.uid || other.dead || other.knockedOut) continue;
+        if (Hex.hexDistance(u, other) > 1) continue;
+        const res = applyDamageToUnit(state, other, 5, { attacker: u, damageType: 'poison', isReactionDmg: true, vfxEvents: ctx.vfxEvents });
+        addOrRefreshCondition(other, { id: 'poisoned', duration: 2 });
+        n++; // counts every adjacent unit hit — the Poisoned applies even if the 5 damage was fully shielded
+      }
+      if (n > 0) {
+        if (state) state.logs.push(`💥 Death Burst! ${u.name} erupts as it dies — ${n} nearby ${n === 1 ? 'unit takes' : 'units take'} 5 damage and are Poisoned!`);
+        if (ctx.vfxEvents) ctx.vfxEvents.push({ type: 'hit', q: u.q, r: u.r, text: 'DEATH BURST!', color: '#65a30d' });
+      }
+      return n > 0;
     },
     // Wild Impure: when an ally falls, survivors gain +1 damage and heal 4.
     wild_impure_feral_adaptation(state, ctx) {

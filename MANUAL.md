@@ -109,6 +109,13 @@ There are **no own-HP costs** anywhere in the redesign. The old HP-cost abilitie
 ## 8. Enemies, bosses, and arenas
 
 - **6 enemy factions**, each playing like a hero (basic attack + faction mechanic + abilities): Wild Impure, Order Bandits, Ascended Extremists, Natural Beasts, Unnatural Beasts, Undead.
+- **24 enemies (2026-12-07)** — 4 per faction. The 12 new ones, each with its own mechanic and stat profile:
+  - **Natural Beasts** — Briarback Quillbeast (27 HP, Thorns 4: attackers adjacent to it take 4 damage back); Dusk Panther (15 HP, speed 8, Momentum: +2 damage after moving 3+ hexes).
+  - **Undead** — Corpse-Bloom Horror (26 HP, Death Burst: on death, adjacent units take 5 and are Poisoned); Rattlebone Herald (17 HP, Grave Standard aura: Undead allies within 3 deal +1).
+  - **Order Bandits** — Ironclad Sergeant (28 HP, DR 1, Shield Wall reaction halves damage); Renegade Duelist (18 HP, speed 7, reach 2, Riposte reaction).
+  - **Ascended Extremists** — Ascended Penitent (22 HP, Martyr's Zeal: +3 damage below half HP); Starlight Inquisitor (16 HP, range 6, Star-Mark: +2 damage vs Illuminated targets).
+  - **Wild Impure** — Sporefiend Mutant (24 HP, Spore Leech: heals 2 on hitting a Poisoned target); Gore-Tusk Charger (20 HP, Blood Scent: +2 damage vs Bleeding targets).
+  - **Unnatural Beasts** — Void Spitter (16 HP, Void Chill aura: heroes within 1 hex deal −1); Meteor Hound (15 HP, speed 8, Ember Leech: heals 2 on every hit).
 - **Arena 5 mini-boss: Grand Marshal Varn.** **Arena 10 boss: Herald of the Fallen Star.**
 - Undead with **Deathless Hunger** rise again unless finished by fire or radiant damage — the only place damage types still matter.
 - Enemy balance tuning for the redesign (2026-12-06): enemy HP growth reduced by 1 per level and enemy base damage reduced by 1 (see VALIDATION.md). Bosses included.

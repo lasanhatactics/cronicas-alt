@@ -370,7 +370,7 @@
       {
         "cooldown": 2,
         "costType": "bonus",
-        "description": "Heal an ally within 5 hexes for 6 HP. Cooldown 2.",
+        "description": "Heal an ally within 5 hexes for 3 HP. Cooldown 2.",
         "effect": {
           "healFlat": 3,
           "type": "heal"
@@ -926,5 +926,896 @@
     "speed": 6,
     "standee": "assets/standees/en_boss_fallen_star.png",
     "vfxStyle": "aoe_void"
+  },
+  {
+    "abilities": [
+      {
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "piercing",
+        "description": "Fires a spray of quills at range 4 for 5 damage \u2014 always hits \u2014 and Slows the target for 2 turns. Cooldown 2.",
+        "fixedDamage": 5,
+        "id": "en_quillbeast_volley",
+        "name": "Quill Volley",
+        "onHitCondition": {
+          "duration": 2,
+          "id": "slowed"
+        },
+        "range": 4,
+        "targetType": "enemy",
+        "vfxStyle": "arrow_shot"
+      },
+      {
+        "cooldown": 3,
+        "costType": "bonus",
+        "description": "Raises its quills: gains +6 Temp Shield. Cooldown 3.",
+        "effect": {
+          "shieldFlat": 6,
+          "type": "grant_shield"
+        },
+        "fixedDamage": 0,
+        "id": "en_quillbeast_bristle",
+        "name": "Bristle",
+        "targetType": "self",
+        "vfxStyle": "buff_gold"
+      }
+    ],
+    "baseHp": 27,
+    "color": "#84cc16",
+    "encounterRole": "front",
+    "enemyFaction": {
+      "id": "natural_beasts",
+      "mechanic": {
+        "description": "They hunt as one: attacks against a hero adjacent to another Natural Beast deal +2 damage, and after moving 4 or more hexes in a turn their next attack deals +2 damage.",
+        "hook": "on_attack",
+        "id": "natural_beasts_pack_hunt",
+        "name": "Pack Hunt"
+      },
+      "name": "Natural Beasts"
+    },
+    "fixedDamage": 4,
+    "hpPerLevel": 3,
+    "id": "briar_quillbeast",
+    "maxArena": 10,
+    "minArena": 2,
+    "name": "Briarback Quillbeast",
+    "passives": [
+      {
+        "description": "Attackers that strike it in melee take 4 damage back.",
+        "effect": {
+          "type": "thorns",
+          "value": 4
+        },
+        "name": "Thorns"
+      }
+    ],
+    "portrait": "assets/portraits/en_briar_quillbeast.jpg",
+    "powerBonus": 1,
+    "range": 1,
+    "reactions": [],
+    "resistTypes": [],
+    "role": "front",
+    "speed": 4,
+    "standee": "assets/standees/en_briar_quillbeast.png",
+    "vfxStyle": "slash_bleed"
+  },
+  {
+    "abilities": [
+      {
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "slashing",
+        "description": "Leaps at a target within 2 hexes for 7 damage \u2014 always hits \u2014 and Slows it for 1 turn. Cooldown 2.",
+        "fixedDamage": 7,
+        "id": "en_panther_pounce",
+        "name": "Shadow Pounce",
+        "onHitCondition": {
+          "duration": 1,
+          "id": "slowed"
+        },
+        "range": 2,
+        "targetType": "enemy",
+        "vfxStyle": "slash"
+      },
+      {
+        "cooldown": 2,
+        "costType": "bonus",
+        "description": "Slips away without provoking Opportunity Attacks and gains +2 hexes of movement. Only usable while threatened in melee. Cooldown 2.",
+        "effect": {
+          "type": "cunning_dash_disengage"
+        },
+        "fixedDamage": 0,
+        "id": "en_panther_slip",
+        "name": "Slip Away",
+        "onlyWhenThreatened": true,
+        "targetType": "self",
+        "vfxStyle": "buff_shadow"
+      }
+    ],
+    "baseHp": 15,
+    "color": "#64748b",
+    "encounterRole": "front",
+    "enemyFaction": {
+      "id": "natural_beasts",
+      "mechanic": {
+        "description": "They hunt as one: attacks against a hero adjacent to another Natural Beast deal +2 damage, and after moving 4 or more hexes in a turn their next attack deals +2 damage.",
+        "hook": "on_attack",
+        "id": "natural_beasts_pack_hunt",
+        "name": "Pack Hunt"
+      },
+      "name": "Natural Beasts"
+    },
+    "fixedDamage": 4,
+    "hpPerLevel": 2,
+    "id": "dusk_panther",
+    "ignoreDifficultTerrain": true,
+    "maxArena": 10,
+    "minArena": 3,
+    "name": "Dusk Panther",
+    "passives": [
+      {
+        "description": "After moving 3+ hexes in a turn, its next attack deals +2 damage.",
+        "effect": {
+          "type": "momentum",
+          "value": 2
+        },
+        "name": "Momentum"
+      }
+    ],
+    "portrait": "assets/portraits/en_dusk_panther.jpg",
+    "powerBonus": 1,
+    "range": 1,
+    "reactions": [],
+    "resistTypes": [],
+    "role": "skirmisher",
+    "speed": 8,
+    "standee": "assets/standees/en_dusk_panther.png",
+    "vfxStyle": "slash"
+  },
+  {
+    "abilities": [
+      {
+        "aoeRadius": 1,
+        "aoeType": "burst",
+        "applyCondition": {
+          "duration": 2,
+          "id": "poisoned"
+        },
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "poison",
+        "description": "Bursts spores in a 1-hex burst at range 4 for 5 damage \u2014 always hits \u2014 and Poisons survivors for 2 turns. Cooldown 2.",
+        "fixedDamage": 5,
+        "id": "en_bloom_spore_eruption",
+        "name": "Spore Eruption",
+        "range": 4,
+        "targetType": "enemy",
+        "vfxStyle": "aoe_void"
+      },
+      {
+        "cooldown": 3,
+        "costType": "bonus",
+        "description": "Knits its rotting flesh: restores 6 HP. Cooldown 3.",
+        "effect": {
+          "healFlat": 6,
+          "type": "heal"
+        },
+        "fixedDamage": 0,
+        "id": "en_bloom_fester",
+        "name": "Fester",
+        "targetType": "self",
+        "vfxStyle": "heal_water"
+      }
+    ],
+    "baseHp": 26,
+    "color": "#65a30d",
+    "encounterRole": "front",
+    "enemyFaction": {
+      "id": "undead",
+      "mechanic": {
+        "description": "They do not stay down: the first time each arena an Undead enemy is reduced to 0 HP, it rises again at half HP. Only radiant or fire damage dealt as the killing blow keeps it down.",
+        "hook": "on_drop_to_zero",
+        "id": "undead_deathless_hunger",
+        "name": "Deathless Hunger",
+        "preventedByDamageTypes": [
+          "radiant",
+          "fire"
+        ]
+      },
+      "name": "Undead"
+    },
+    "fixedDamage": 4,
+    "hpPerLevel": 3,
+    "id": "corpse_bloom",
+    "maxArena": 10,
+    "mechanic": {
+      "description": "When it dies, every unit adjacent to the corpse takes 5 damage and is Poisoned for 2 turns.",
+      "hook": "on_death",
+      "id": "corpse_bloom_death_burst",
+      "name": "Death Burst"
+    },
+    "minArena": 3,
+    "name": "Corpse-Bloom Horror",
+    "passives": [],
+    "portrait": "assets/portraits/en_corpse_bloom.jpg",
+    "powerBonus": 1,
+    "range": 1,
+    "reactions": [],
+    "resistTypes": [],
+    "role": "brute",
+    "speed": 4,
+    "standee": "assets/standees/en_corpse_bloom.png",
+    "vfxStyle": "aoe_void"
+  },
+  {
+    "abilities": [
+      {
+        "applyCondition": {
+          "duration": 2,
+          "id": "weakened"
+        },
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "shadow",
+        "description": "Wails a grave-dirge at range 5 for 6 damage \u2014 always hits \u2014 and Weakens the target for 2 turns (-2 damage dealt). Cooldown 2.",
+        "fixedDamage": 6,
+        "id": "en_herald_dirge",
+        "name": "Dirge of the Grave",
+        "range": 5,
+        "targetType": "enemy",
+        "vfxStyle": "aoe_void"
+      },
+      {
+        "cooldown": 2,
+        "costType": "bonus",
+        "description": "Knits dead flesh: heal an ally within 5 hexes for 6 HP. Cooldown 2.",
+        "effect": {
+          "healFlat": 6,
+          "type": "heal"
+        },
+        "fixedDamage": 0,
+        "id": "en_herald_knit",
+        "name": "Knit the Dead",
+        "range": 5,
+        "targetType": "ally_or_self",
+        "vfxStyle": "heal_water"
+      }
+    ],
+    "baseHp": 17,
+    "color": "#d8b4fe",
+    "encounterRole": "healer",
+    "enemyFaction": {
+      "id": "undead",
+      "mechanic": {
+        "description": "They do not stay down: the first time each arena an Undead enemy is reduced to 0 HP, it rises again at half HP. Only radiant or fire damage dealt as the killing blow keeps it down.",
+        "hook": "on_drop_to_zero",
+        "id": "undead_deathless_hunger",
+        "name": "Deathless Hunger",
+        "preventedByDamageTypes": [
+          "radiant",
+          "fire"
+        ]
+      },
+      "name": "Undead"
+    },
+    "fixedDamage": 3,
+    "hpPerLevel": 2,
+    "id": "rattlebone_herald",
+    "maxArena": 10,
+    "minArena": 4,
+    "name": "Rattlebone Herald",
+    "passives": [
+      {
+        "description": "Undead allies within 3 hexes deal +1 damage.",
+        "effect": {
+          "damageBonus": 1,
+          "radius": 3,
+          "target": "allies",
+          "type": "aura_stat_bonus"
+        },
+        "name": "Grave Standard"
+      }
+    ],
+    "portrait": "assets/portraits/en_rattlebone_herald.jpg",
+    "powerBonus": 1,
+    "range": 5,
+    "ranged": true,
+    "reactions": [],
+    "resistTypes": [],
+    "role": "support",
+    "speed": 5,
+    "standee": "assets/standees/en_rattlebone_herald.png",
+    "vfxStyle": "aoe_void"
+  },
+  {
+    "abilities": [
+      {
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "bludgeoning",
+        "description": "Slams with the tower shield for 6 damage \u2014 always hits \u2014 and knocks the target Prone for 1 turn on hit. Cooldown 2.",
+        "fixedDamage": 6,
+        "id": "en_sergeant_bash",
+        "name": "Bulwark Slam",
+        "onHitCondition": {
+          "duration": 1,
+          "id": "prone"
+        },
+        "vfxStyle": "smash"
+      },
+      {
+        "cooldown": 3,
+        "costType": "bonus",
+        "description": "Plants the shield: gains +8 Temp Shield. Cooldown 3.",
+        "effect": {
+          "shieldFlat": 8,
+          "type": "grant_shield"
+        },
+        "fixedDamage": 0,
+        "id": "en_sergeant_hold",
+        "name": "Hold the Line",
+        "targetType": "self",
+        "vfxStyle": "buff_gold"
+      }
+    ],
+    "baseHp": 28,
+    "color": "#94a3b8",
+    "damageReduction": 1,
+    "encounterRole": "front",
+    "enemyFaction": {
+      "id": "order_bandits",
+      "mechanic": {
+        "description": "Order deserters fight in formation: when one is slain, each surviving Order Bandit immediately moves up to 3 hexes for free.",
+        "hook": "formation",
+        "id": "order_bandits_salvage_discipline",
+        "name": "Salvage Discipline"
+      },
+      "name": "Order Bandits"
+    },
+    "fixedDamage": 4,
+    "hpPerLevel": 3,
+    "id": "ironclad_sergeant",
+    "maxArena": 10,
+    "minArena": 2,
+    "name": "Ironclad Sergeant",
+    "passives": [],
+    "portrait": "assets/portraits/en_ironclad_sergeant.jpg",
+    "powerBonus": 1,
+    "range": 1,
+    "reactions": [
+      {
+        "cooldown": 2,
+        "description": "Sergeant Reaction (\u21ba \u2022 CD 2 turns): Raises the tower shield, halving the damage of the attack that hit it!",
+        "halveDamage": true,
+        "id": "react_sergeant_wall",
+        "name": "Shield Wall",
+        "trigger": "on_damaged"
+      }
+    ],
+    "resistTypes": [],
+    "role": "front",
+    "speed": 4,
+    "standee": "assets/standees/en_ironclad_sergeant.png",
+    "vfxStyle": "smash"
+  },
+  {
+    "abilities": [
+      {
+        "applyCondition": {
+          "duration": 2,
+          "id": "exposed"
+        },
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "piercing",
+        "description": "Lunges at range 3 for 8 damage \u2014 always hits \u2014 and Exposes the target for 2 turns (it takes +2 damage from every attack while Exposed). Cooldown 2.",
+        "fixedDamage": 8,
+        "id": "en_duelist_fleche",
+        "name": "Fl\u00e8che",
+        "range": 3,
+        "targetType": "enemy",
+        "vfxStyle": "slash"
+      },
+      {
+        "applyBuff": {
+          "damageBonus": 2,
+          "duration": 2,
+          "id": "adrenal",
+          "moveBonus": 2
+        },
+        "cooldown": 2,
+        "costType": "bonus",
+        "description": "Surges with adrenaline: +2 damage and +2 movement until your next turn. Cooldown 2.",
+        "fixedDamage": 0,
+        "id": "en_duelist_adrenal",
+        "name": "Adrenal Surge",
+        "targetType": "self",
+        "vfxStyle": "buff_gold"
+      }
+    ],
+    "baseHp": 18,
+    "color": "#f472b6",
+    "encounterRole": "front",
+    "enemyFaction": {
+      "id": "order_bandits",
+      "mechanic": {
+        "description": "Order deserters fight in formation: when one is slain, each surviving Order Bandit immediately moves up to 3 hexes for free.",
+        "hook": "formation",
+        "id": "order_bandits_salvage_discipline",
+        "name": "Salvage Discipline"
+      },
+      "name": "Order Bandits"
+    },
+    "fixedDamage": 5,
+    "hpPerLevel": 2,
+    "id": "renegade_duelist",
+    "maxArena": 10,
+    "minArena": 3,
+    "name": "Renegade Duelist",
+    "passives": [],
+    "portrait": "assets/portraits/en_renegade_duelist.jpg",
+    "powerBonus": 1,
+    "range": 2,
+    "reactions": [
+      {
+        "cooldown": 2,
+        "counterWeaponStrike": true,
+        "description": "Duelist Reaction (\u21ba \u2022 CD 2 turns): Ripostes with a fixed-damage counter-attack against an adjacent melee attacker!",
+        "id": "react_duelist_riposte",
+        "name": "Riposte",
+        "trigger": "on_damaged_melee"
+      }
+    ],
+    "resistTypes": [],
+    "role": "skirmisher",
+    "speed": 7,
+    "standee": "assets/standees/en_renegade_duelist.png",
+    "vfxStyle": "slash"
+  },
+  {
+    "abilities": [
+      {
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "slashing",
+        "description": "Lashes with the scourge for 7 damage \u2014 always hits \u2014 and makes the target Bleed for 2 turns on hit. Cooldown 2.",
+        "fixedDamage": 7,
+        "id": "en_penitent_scourge",
+        "name": "Scourge of Penance",
+        "onHitCondition": {
+          "duration": 2,
+          "id": "bleeding"
+        },
+        "vfxStyle": "slash_bleed"
+      },
+      {
+        "cooldown": 3,
+        "costType": "bonus",
+        "description": "Wraps itself in golden light: gains +6 Temp Shield. Cooldown 3.",
+        "effect": {
+          "shieldFlat": 6,
+          "type": "grant_shield"
+        },
+        "fixedDamage": 0,
+        "id": "en_penitent_aegis",
+        "name": "Radiant Aegis",
+        "targetType": "self",
+        "vfxStyle": "smite_gold"
+      }
+    ],
+    "baseHp": 22,
+    "color": "#fbbf24",
+    "encounterRole": "front",
+    "enemyFaction": {
+      "id": "ascended_extremists",
+      "mechanic": {
+        "description": "Their strikes mark the unworthy: heroes they damage become Illuminated for 2 turns (they take +2 damage from every attack while Illuminated) and take +2 damage from Ascended Extremists.",
+        "hook": "on_hit",
+        "id": "ascended_extremists_purifying_light",
+        "name": "Purifying Light"
+      },
+      "name": "Ascended Extremists"
+    },
+    "fixedDamage": 4,
+    "hpPerLevel": 3,
+    "id": "ascended_penitent",
+    "maxArena": 10,
+    "minArena": 3,
+    "name": "Ascended Penitent",
+    "passives": [
+      {
+        "description": "While below half HP, its attacks deal +3 damage.",
+        "effect": {
+          "condition": "hp_below_half",
+          "fixedDamage": 3,
+          "type": "conditional_bonus_damage"
+        },
+        "name": "Martyr's Zeal"
+      }
+    ],
+    "portrait": "assets/portraits/en_ascended_penitent.jpg",
+    "powerBonus": 1,
+    "range": 1,
+    "reactions": [],
+    "resistTypes": [],
+    "role": "front",
+    "speed": 5,
+    "standee": "assets/standees/en_ascended_penitent.png",
+    "vfxStyle": "slash_bleed"
+  },
+  {
+    "abilities": [
+      {
+        "applyCondition": {
+          "duration": 2,
+          "id": "illuminated"
+        },
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "radiant",
+        "description": "Marks the target with starlight at range 6 for 6 damage \u2014 always hits \u2014 and Illuminates it for 2 turns (it takes +2 damage from every attack while Illuminated). Cooldown 2.",
+        "fixedDamage": 6,
+        "id": "en_inquisitor_starmark",
+        "name": "Star-Mark",
+        "range": 6,
+        "targetType": "enemy",
+        "vfxStyle": "smite_gold"
+      },
+      {
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "arcane",
+        "description": "Drags the target 2 hexes closer with a gravity well at range 5 for 4 damage \u2014 always hits. Cooldown 3.",
+        "fixedDamage": 4,
+        "id": "en_inquisitor_gravity",
+        "name": "Gravity Well",
+        "pullTarget": 2,
+        "range": 5,
+        "targetType": "enemy",
+        "vfxStyle": "aoe_void"
+      }
+    ],
+    "baseHp": 16,
+    "color": "#a5b4fc",
+    "encounterRole": "back",
+    "enemyFaction": {
+      "id": "ascended_extremists",
+      "mechanic": {
+        "description": "Their strikes mark the unworthy: heroes they damage become Illuminated for 2 turns (they take +2 damage from every attack while Illuminated) and take +2 damage from Ascended Extremists.",
+        "hook": "on_hit",
+        "id": "ascended_extremists_purifying_light",
+        "name": "Purifying Light"
+      },
+      "name": "Ascended Extremists"
+    },
+    "fixedDamage": 4,
+    "hpPerLevel": 2,
+    "id": "starlight_inquisitor",
+    "maxArena": 10,
+    "minArena": 4,
+    "name": "Starlight Inquisitor",
+    "passives": [
+      {
+        "description": "Deals +2 damage against Illuminated targets.",
+        "effect": {
+          "conditions": [
+            "illuminated"
+          ],
+          "fixedDamage": 2,
+          "type": "bonus_damage_vs_condition"
+        },
+        "name": "Star-Mark"
+      }
+    ],
+    "portrait": "assets/portraits/en_starlight_inquisitor.jpg",
+    "powerBonus": 1,
+    "range": 6,
+    "ranged": true,
+    "reactions": [],
+    "resistTypes": [],
+    "role": "caster",
+    "speed": 5,
+    "standee": "assets/standees/en_starlight_inquisitor.png",
+    "vfxStyle": "aoe_void"
+  },
+  {
+    "abilities": [
+      {
+        "aoeRadius": 1,
+        "aoeType": "burst",
+        "applyCondition": {
+          "duration": 2,
+          "id": "poisoned"
+        },
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "poison",
+        "description": "Bursts spores in a 1-hex burst at range 4 for 5 damage \u2014 always hits \u2014 and Poisons survivors for 2 turns. Cooldown 2.",
+        "fixedDamage": 5,
+        "id": "en_sporefiend_cloud",
+        "name": "Spore Cloud",
+        "range": 4,
+        "targetType": "enemy",
+        "vfxStyle": "aoe_void"
+      },
+      {
+        "cooldown": 3,
+        "costType": "bonus",
+        "description": "Knits its flesh: restores 6 HP. Cooldown 3.",
+        "effect": {
+          "healFlat": 6,
+          "type": "heal"
+        },
+        "fixedDamage": 0,
+        "id": "en_sporefiend_regen",
+        "name": "Regenerate",
+        "targetType": "self",
+        "vfxStyle": "heal_water"
+      }
+    ],
+    "baseHp": 24,
+    "color": "#a3e635",
+    "encounterRole": "front",
+    "enemyFaction": {
+      "id": "wild_impure",
+      "mechanic": {
+        "description": "When a Wild Impure ally falls, the survivors adapt on the spot: each gains +1 damage and heals 4 HP. The pack only gets hungrier.",
+        "hook": "on_ally_death",
+        "id": "wild_impure_feral_adaptation",
+        "name": "Feral Adaptation"
+      },
+      "name": "Wild Impure"
+    },
+    "fixedDamage": 4,
+    "hpPerLevel": 3,
+    "id": "sporefiend_mutant",
+    "maxArena": 10,
+    "minArena": 3,
+    "name": "Sporefiend Mutant",
+    "passives": [
+      {
+        "description": "Heals +2 HP whenever it hits a Poisoned target.",
+        "effect": {
+          "conditions": [
+            "poisoned"
+          ],
+          "healFlat": 2,
+          "type": "leech_on_hit_vs_condition"
+        },
+        "name": "Spore Leech"
+      }
+    ],
+    "portrait": "assets/portraits/en_sporefiend_mutant.jpg",
+    "powerBonus": 1,
+    "range": 1,
+    "reactions": [],
+    "resistTypes": [],
+    "role": "front",
+    "speed": 5,
+    "standee": "assets/standees/en_sporefiend_mutant.png",
+    "vfxStyle": "aoe_void"
+  },
+  {
+    "abilities": [
+      {
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "piercing",
+        "description": "Gores with its tusks for 7 damage \u2014 always hits \u2014 and makes the target Bleed for 2 turns on hit. Cooldown 2.",
+        "fixedDamage": 7,
+        "id": "en_charger_gore",
+        "name": "Gore",
+        "onHitCondition": {
+          "duration": 2,
+          "id": "bleeding"
+        },
+        "vfxStyle": "slash_bleed"
+      },
+      {
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "slashing",
+        "description": "Slashes the tendons for 5 damage \u2014 always hits \u2014 and Slows the target for 2 turns on hit. Cooldown 2.",
+        "fixedDamage": 5,
+        "id": "en_charger_hamstring",
+        "name": "Hamstring",
+        "onHitCondition": {
+          "duration": 2,
+          "id": "slowed"
+        },
+        "vfxStyle": "slash_bleed"
+      }
+    ],
+    "baseHp": 20,
+    "color": "#f97316",
+    "encounterRole": "front",
+    "enemyFaction": {
+      "id": "wild_impure",
+      "mechanic": {
+        "description": "When a Wild Impure ally falls, the survivors adapt on the spot: each gains +1 damage and heals 4 HP. The pack only gets hungrier.",
+        "hook": "on_ally_death",
+        "id": "wild_impure_feral_adaptation",
+        "name": "Feral Adaptation"
+      },
+      "name": "Wild Impure"
+    },
+    "fixedDamage": 4,
+    "hpPerLevel": 2,
+    "id": "gore_tusk_charger",
+    "maxArena": 10,
+    "minArena": 2,
+    "name": "Gore-Tusk Charger",
+    "passives": [
+      {
+        "description": "Deals +2 damage against Bleeding targets.",
+        "effect": {
+          "conditions": [
+            "bleeding"
+          ],
+          "fixedDamage": 2,
+          "type": "bonus_damage_vs_condition"
+        },
+        "name": "Blood Scent"
+      }
+    ],
+    "portrait": "assets/portraits/en_gore_tusk_charger.jpg",
+    "powerBonus": 1,
+    "range": 1,
+    "reactions": [],
+    "resistTypes": [],
+    "role": "skirmisher",
+    "speed": 6,
+    "standee": "assets/standees/en_gore_tusk_charger.png",
+    "vfxStyle": "smash"
+  },
+  {
+    "abilities": [
+      {
+        "applyCondition": {
+          "duration": 2,
+          "id": "weakened"
+        },
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "shadow",
+        "description": "Hurls a void lance at range 5 for 6 damage \u2014 always hits \u2014 and Weakens the target for 2 turns (-2 damage dealt). Cooldown 2.",
+        "fixedDamage": 6,
+        "id": "en_spitter_lance",
+        "name": "Void Lance",
+        "range": 5,
+        "targetType": "enemy",
+        "vfxStyle": "aoe_void"
+      },
+      {
+        "aoeRadius": 1,
+        "aoeType": "burst",
+        "applyCondition": {
+          "duration": 2,
+          "id": "slowed"
+        },
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "arcane",
+        "description": "Collapses a void pocket in a 1-hex burst at range 5 for 6 damage \u2014 always hits \u2014 and Slows survivors for 2 turns. Cooldown 3.",
+        "fixedDamage": 6,
+        "id": "en_spitter_collapse",
+        "name": "Collapse",
+        "range": 5,
+        "targetType": "enemy",
+        "vfxStyle": "aoe_void"
+      }
+    ],
+    "baseHp": 16,
+    "color": "#8b5cf6",
+    "encounterRole": "back",
+    "enemyFaction": {
+      "id": "unnatural_beasts",
+      "mechanic": {
+        "description": "The meteor lives in them: every hex they leave behind turns blighted for 2 turns \u2014 heroes entering a blighted hex take 3 shadow damage.",
+        "hook": "on_move",
+        "id": "unnatural_beasts_meteor_corruption",
+        "name": "Meteor Corruption"
+      },
+      "name": "Unnatural Beasts"
+    },
+    "fixedDamage": 4,
+    "hpPerLevel": 2,
+    "id": "void_spitter",
+    "maxArena": 10,
+    "minArena": 4,
+    "name": "Void Spitter",
+    "passives": [
+      {
+        "description": "Heroes within 1 hex deal -1 damage on their attacks.",
+        "effect": {
+          "damagePenalty": 1,
+          "radius": 1,
+          "target": "enemies",
+          "type": "aura_damage_penalty"
+        },
+        "name": "Void Chill"
+      }
+    ],
+    "portrait": "assets/portraits/en_void_spitter.jpg",
+    "powerBonus": 1,
+    "range": 5,
+    "ranged": true,
+    "reactions": [],
+    "resistTypes": [],
+    "role": "caster",
+    "speed": 5,
+    "standee": "assets/standees/en_void_spitter.png",
+    "vfxStyle": "aoe_void"
+  },
+  {
+    "abilities": [
+      {
+        "cooldown": 2,
+        "costType": "action",
+        "damageType": "fire",
+        "description": "Bites with meteor embers for 6 damage \u2014 always hits \u2014 and Burns the target for 2 turns on hit (3 damage at the start of each of their turns). Cooldown 2.",
+        "fixedDamage": 6,
+        "id": "en_hound_burning_bite",
+        "name": "Burning Bite",
+        "onHitCondition": {
+          "duration": 2,
+          "id": "burning"
+        },
+        "vfxStyle": "slash_bleed"
+      },
+      {
+        "cooldown": 2,
+        "costType": "bonus",
+        "description": "Dashes away in embers without provoking Opportunity Attacks and gains +2 hexes of movement. Only usable while threatened in melee. Cooldown 2.",
+        "effect": {
+          "type": "cunning_dash_disengage"
+        },
+        "fixedDamage": 0,
+        "id": "en_hound_ember_dash",
+        "name": "Ember Dash",
+        "onlyWhenThreatened": true,
+        "targetType": "self",
+        "vfxStyle": "buff_shadow"
+      }
+    ],
+    "baseHp": 15,
+    "color": "#fb923c",
+    "encounterRole": "front",
+    "enemyFaction": {
+      "id": "unnatural_beasts",
+      "mechanic": {
+        "description": "The meteor lives in them: every hex they leave behind turns blighted for 2 turns \u2014 heroes entering a blighted hex take 3 shadow damage.",
+        "hook": "on_move",
+        "id": "unnatural_beasts_meteor_corruption",
+        "name": "Meteor Corruption"
+      },
+      "name": "Unnatural Beasts"
+    },
+    "fixedDamage": 4,
+    "hpPerLevel": 2,
+    "id": "meteor_hound",
+    "ignoreDifficultTerrain": true,
+    "maxArena": 10,
+    "minArena": 2,
+    "name": "Meteor Hound",
+    "passives": [
+      {
+        "description": "Heals 2 HP whenever it deals damage.",
+        "effect": {
+          "healFlat": 2,
+          "type": "lifesteal_on_hit"
+        },
+        "name": "Ember Leech"
+      }
+    ],
+    "portrait": "assets/portraits/en_meteor_hound.jpg",
+    "powerBonus": 1,
+    "range": 1,
+    "reactions": [],
+    "resistTypes": [],
+    "role": "skirmisher",
+    "speed": 8,
+    "standee": "assets/standees/en_meteor_hound.png",
+    "vfxStyle": "slash_bleed"
   }
 ]
