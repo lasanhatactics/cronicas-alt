@@ -1738,7 +1738,10 @@
     if (!st) return;
 
     if (st.outcome === 'victory') {
-      if (SFX) SFX.playVictoryFanfare();
+      // Stop the combat music BEFORE the victory stinger: otherwise the
+      // battle loop keeps playing under the fanfare and on the reward
+      // screen (same as the defeat path below).
+      if (SFX) { SFX.stopMusic(); SFX.playVictoryFanfare(); }
       const wonArena = st.arenaLevel;
       const newUnlocks = [];
 

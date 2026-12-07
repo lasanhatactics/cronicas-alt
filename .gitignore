@@ -26,3 +26,6 @@ harness*.js
 
 # Logs
 *.log
+
+# Raw art sources (kept local, never committed — same as Impure)
+assets/raw_ascended/
