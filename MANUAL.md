@@ -92,7 +92,7 @@ Survivors of an ancient meteor strike that twisted land and flesh alike. Grey-sk
 | **Beastkin Barbarian** | 22 / +4 | 6 | Greataxe — 6, range 1 | **Unstoppable** — never provokes opportunity attacks, including with ranged attacks while adjacent; ignores difficult terrain. |
 | **Beastkin Beastmaster** | 19 / +4 | 5 | Hunting Bow — 4, range 6 | **Beast Bond** — starts each arena with his Beast pet (16 HP +3/level, Savage Bite 6, range 1, speed 6, +1 damage per 3 levels, regenerates 2 HP at the start of its own turn; acts right after the Beastmaster). |
 | **Ghoulkin Fleshweaver** | 18 / +4 | 5 | Blood Lash — 4, range 4, **costs 2 HP** | **Blood Magic** — ALL his abilities cost blood (own HP), including his basic attack; when anyone dies (ally or enemy) he heals 4 HP (6 with Malleable Flesh). |
-| **Ghoulkin Stalker** | 17 / +4 | 6 | Twin Daggers — 5, range 1 | **Lone Wolf** — alone with exactly 1 enemy within 3 hexes and no allies within 3: **+3 damage, −2 damage taken**. Pets do not count as allies. The mechanic box shows whether Lone Wolf is ACTIVE or inactive. |
+| **Ghoulkin Stalker** | 17 / +4 | 6 | Twin Daggers — 5, range 1 | **Ravenous Feast** — whenever a unit dies within 4 hexes of him, he heals 3 HP and gains +1 damage until the end of his next turn. |
 
 Passives and reactions per Impure hero (all verified working):
 
@@ -101,7 +101,7 @@ Passives and reactions per Impure hero (all verified working):
 - **Barbarian** — Passives: **Greater Beastkin Regeneration** (heal 2 HP at the start of your turn); **Primal Fury** (+2 damage while below half HP). Reaction: **Brutal Counter** (when hit in melee, counter-attack for 5; CD 2).
 - **Beastmaster** — Passives: **Hunter's Mark** (your attacks apply **Marked** for 2 turns — the Beast deals +3 damage to Marked targets); **Beast Care** (the Beast regenerates 2 HP at the start of your turn, and you regenerate 1 HP). Reaction: **Protective Snarl** (when the Beast is attacked, shoot the attacker for 4; CD 2).
 - **Fleshweaver** — Passives: **Malleable Flesh** (healing you do is increased by 2 — applies to Mend Flesh, Leech, Blood Tithe, Death Feast and Reconstruct); **Thick Blood** (DR 1 — takes 1 less damage from attacks). Reaction: **Blood Shield** (when an ally within 3 hexes is attacked, spend 2 HP to grant that ally +4 Temp Shield; CD 2).
-- **Stalker** — Passives: **Death Feast** (heal 3 HP when anyone dies, ally or enemy); **Assassin's Focus** (+2 damage against enemies below half HP). Reaction: **Shadow Step** (when an enemy moves adjacent to you, move up to 2 hexes away; CD 2; off-turn movement never provokes OAs).
+- **Stalker** — Passives: **Bloodscent** (+2 damage against enemies below half HP); **Undying Hunger** (when he kills an enemy, he gains +4 Temp Shield). Reaction: **Grave Mist** (when he is attacked, negate the attack entirely and gain +1 damage on his attacks until the end of his next turn; CD 3, upgrades never reduce the cooldown; Upgrade I +2, Upgrade II +3). (Redesigned 2026-12-07: Lone Wolf, Death Feast, Assassin's Focus and Shadow Step are gone.)
 
 ### Impure hero abilities (starter + pool of 7 more)
 

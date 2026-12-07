@@ -3695,29 +3695,32 @@
    },
    {
     "cooldown": 2,
-    "costType": "bonus",
-    "description": "Bonus Action: Lure an enemy within 4 hexes 2 hexes toward you. Cost: cooldown 2 turns. Upgrade I: pull +1 hex. Upgrade II: range +1.",
-    "fixedDamage": 0,
-    "id": "stk_lure",
-    "name": "Lure",
-    "pullTarget": 2,
-    "range": 4,
+    "costType": "action",
+    "description": "Action: Rend an adjacent enemy for 7 damage. If this kills the target, you heal 5 HP and gain +2 damage until the end of your next turn. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+    "fixedDamage": 7,
+    "id": "stk_rend",
+    "name": "Rend",
+    "onKill": {
+     "healFlat": 5,
+     "mightBonus": 2
+    },
+    "range": 1,
     "targetType": "enemy",
     "upgrades": [
      {
-      "delta": 1,
-      "effect": "pull +1 hex",
-      "field": "pullTarget",
+      "delta": 2,
+      "effect": "+2 damage",
+      "field": "fixedDamage",
       "tier": 1
      },
      {
-      "delta": 1,
-      "effect": "+1 range",
-      "field": "range",
+      "delta": -1,
+      "effect": "-1 cooldown",
+      "field": "cooldown",
       "tier": 2
      }
     ],
-    "vfxStyle": "buff_shadow"
+    "vfxStyle": "slash_bleed"
    },
    {
     "cooldown": 2,
@@ -3885,22 +3888,14 @@
   "id": "ghoulkin_stalker",
   "initiative": 3,
   "mechanic": {
-   "description": "Alone with exactly 1 enemy within 3 hexes and no allies within 3: +3 damage, -2 damage taken.",
-   "hook": "lone_wolf",
-   "id": "lone_wolf",
-   "name": "Lone Wolf"
+   "description": "Whenever a unit dies within 4 hexes of you, heal 3 HP and gain +1 damage until the end of your next turn.",
+   "hook": "on_death",
+   "id": "ravenous_feast",
+   "name": "Ravenous Feast"
   },
   "movement": 6,
   "name": "Ghoulkin Stalker",
   "passives": [
-   {
-    "description": "When anyone dies (ally or enemy), heal 3 HP.",
-    "effect": {
-     "type": "heal_on_any_death",
-     "value": 3
-    },
-    "name": "Death Feast"
-   },
    {
     "description": "Your attacks deal +2 damage against enemies below half HP.",
     "effect": {
@@ -3908,33 +3903,41 @@
      "type": "bonus_damage_vs_wounded",
      "value": 2
     },
-    "name": "Assassin's Focus"
+    "name": "Bloodscent"
+   },
+   {
+    "description": "When you kill an enemy, gain +4 Temp Shield.",
+    "effect": {
+     "type": "shield_on_kill",
+     "value": 4
+    },
+    "name": "Undying Hunger"
    }
   ],
   "portrait": "assets/portraits/hero_ghoulkin_stalker.jpg",
   "raceLabel": "Ghoulkin",
   "reactions": [
    {
-    "cooldown": 2,
-    "description": "Reaction: When an enemy moves adjacent to you, move up to 2 hexes away (off-turn movement never provokes opportunity attacks). Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: +1 move hex.",
+    "cooldown": 3,
+    "description": "Reaction: When you are attacked, negate the attack entirely (you take 0 damage) and gain +1 damage on your attacks until the end of your next turn. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: +3 damage.",
     "effect": {
-     "moveHexes": 2,
-     "type": "shadow_step"
+     "damageBonus": 1,
+     "type": "negate_attack"
     },
-    "id": "react_stk_shadow_step",
-    "name": "Shadow Step",
-    "trigger": "on_enemy_move_adjacent",
+    "id": "react_stk_grave_mist",
+    "name": "Grave Mist",
+    "trigger": "on_damaged",
     "upgrades": [
      {
-      "delta": -1,
-      "effect": "-1 cooldown",
-      "field": "cooldown",
+      "delta": 1,
+      "effect": "+1 damage after negating",
+      "field": "negateBonus",
       "tier": 1
      },
      {
       "delta": 1,
-      "effect": "+1 move hex",
-      "field": "moveHexes",
+      "effect": "+1 damage after negating",
+      "field": "negateBonus",
       "tier": 2
      }
     ]
@@ -3942,6 +3945,6 @@
   ],
   "standee": "assets/standees/hero_ghoulkin_stalker.png",
   "starterAbility": "stk_off_hand_slash",
-  "tagline": "A lone-wolf assassin with two daggers — deadliest when he hunts alone."
+  "tagline": "A carrion-feeding assassin with two daggers — every death makes him stronger."
  }
 ]

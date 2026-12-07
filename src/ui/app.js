@@ -794,25 +794,12 @@
       else if (oh) parts.push(`🌡️ <strong>Overheated:</strong> cannot use Overclock for ${oh.duration} more turn(s).`);
     }
     if (unit.heroId === 'ghoulkin_stalker') {
-      // v3.5 Impure: Lone Wolf state, like Siege Mode / Overclocked
-      // above. The engine exports isLoneWolfActive; the manual count
-      // is the fallback if the export ever goes missing.
-      const Combat = getEngine();
-      let lw = false;
-      if (Combat.isLoneWolfActive) {
-        lw = Combat.isLoneWolfActive(st, unit);
-      } else if (st?.units) {
-        let enemiesNear = 0, alliesNear = 0;
-        for (const u of st.units) {
-          if (u.uid === unit.uid || u.dead || u.knockedOut) continue;
-          const dq = u.q - unit.q, dr = u.r - unit.r;
-          if (Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)) > 3) continue;
-          if (u.team !== unit.team) enemiesNear++;
-          else if (!u.isSummon) alliesNear++;
-        }
-        lw = enemiesNear === 1 && alliesNear === 0;
-      }
-      parts.push(`🐺 <strong>Lone Wolf:</strong> ${lw ? 'ACTIVE — +3 damage, −2 damage taken (alone with exactly 1 enemy within 3)' : 'inactive — needs exactly 1 enemy within 3 hexes and no allies within 3'}`);
+      // v3.5 Impure: Ravenous Feast state, like Siege Mode / Overclocked
+      // above — show the Grave Might buff while it is active, else the
+      // mechanic's short line.
+      const gm = unit.conditions?.find(c => c.id === 'grave_might');
+      if (gm) parts.push(`🍖 <strong>Grave Might:</strong> +${gm.damageBonus || 1} damage until the end of your next turn!`);
+      else parts.push(`🍖 <strong>Ravenous Feast:</strong> feeds on deaths within 4 hexes — heal 3 HP and +1 damage until the end of your next turn.`);
     }
     if (unit.regenPerTurn > 0) {
       parts.push(`🌿 <strong>Regeneration:</strong> +${unit.regenPerTurn} HP at the start of each turn!`);

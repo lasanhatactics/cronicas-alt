@@ -464,6 +464,16 @@
       owner: 'Alchemist',
       describe: () => `Adrenal Surge: +2 damage and +2 movement until your next turn!`
     },
+    // v3.5 Impure: Grave Might (Ghoulkin Stalker) — +N damage from
+    // Ravenous Feast (+1), Grave Mist (+1/+2/+3) and Rend (+2).
+    grave_might: {
+      name: 'Grave Might (+N Damage)',
+      icon: '🍖',
+      isDebuff: false,
+      color: '#a78bfa',
+      owner: 'Ghoulkin Stalker',
+      describe: c => `Grave Might (+${c.damageBonus || 1} damage): +${c.damageBonus || 1} damage on all attacks until the end of your next turn!`
+    },
     swiftness: {
       name: 'Swiftness (+2 Movement)',
       icon: '💨',
@@ -753,6 +763,11 @@
           break;
         case 'buffDuration':
           if (copy.applyBuff) copy.applyBuff = { ...copy.applyBuff, duration: (copy.applyBuff.duration || 0) + (up.delta || 0) };
+          break;
+        case 'negateBonus':
+          // v3.5 Impure: Grave Mist upgrades — +1 damage after negating
+          // (tier 1: +2 total, tier 2: +3 total). Never touches cooldown.
+          if (copy.effect) copy.effect = { ...copy.effect, damageBonus: (copy.effect.damageBonus || 0) + (up.delta || 0) };
           break;
         case 'woundedThreshold':
           copy.requiresSelfWounded = up.value;
@@ -1390,26 +1405,6 @@
     if (state && doesZoneBlindHex(state, unit.q, unit.r) && (unit.sightRange || 10) < 12) return false;
     return true;
   }
-  // v3.5 Impure — Lone Wolf (Ghoulkin Stalker mechanic 'lone_wolf'):
-  // active when exactly 1 living enemy is within 3 hexes and NO living
-  // allies are within 3 hexes. Allies = same-team non-summon hero units
-  // only: pets/summons do NOT break Lone Wolf (the Stalker has no pet, and
-  // Impure parties are faction-locked, so counting the Warlord's Squire or
-  // the Beastmaster's Beast as allies would make the mechanic nearly
-  // unusable in parties with them).
-  function isLoneWolfActive(state, unit) {
-    if (!unit || !hasMechanic(unit, 'lone_wolf') || unit.knockedOut || unit.dead) return false;
-    if (!state?.units) return false;
-    let enemiesNear = 0;
-    let alliesNear = 0;
-    for (const u of state.units) {
-      if (u.uid === unit.uid || u.dead || u.knockedOut) continue;
-      if (Hex.hexDistance(unit, u) > 3) continue;
-      if (u.team !== unit.team) enemiesNear++;
-      else if (!u.isSummon) alliesNear++;
-    }
-    return enemiesNear === 1 && alliesNear === 0;
-  }
   // v3.5 Impure — Shadow Step: move `unit` up to `maxSteps` hexes AWAY
   // from `enemy` (BFS over free hexes, preferring the farthest reachable
   // hex). Off-turn movement never provokes OAs. Returns true if moved.
@@ -1707,6 +1702,28 @@
       unit.conditions.push(rec);
     }
     return CONDITION_META[condSpec.id] ? CONDITION_META[condSpec.id].name : condSpec.id;
+  }
+
+  // v3.5 Impure — Grave Might (Ghoulkin Stalker): +N damage until the end
+  // of his next turn (Ravenous Feast +1, Grave Mist +1/+2/+3, Rend +2).
+  // Conditions tick down 1 at the end of the owner's own turn (endUnitTurn),
+  // so the duration depends on whose turn it is when granted: duration 1
+  // when the Stalker is NOT the current turn unit (the buff must survive
+  // through his next turn, then tick off at its end), duration 2 when he IS
+  // (a kill on his own turn — it must survive the end of THIS turn AND his
+  // next turn). A re-grant refreshes to the HIGHER bonus, never down
+  // (addOrRefreshCondition only takes max duration and never updates
+  // damageBonus, so both fields are fixed up here).
+  function grantGraveMight(state, unit, bonus) {
+    if (!unit || unit.knockedOut || unit.dead || !bonus) return;
+    const isCurrentTurn = state?.turnOrder?.[state.turnIndex] === unit;
+    const duration = isCurrentTurn ? 2 : 1;
+    addOrRefreshCondition(unit, { id: 'grave_might', duration, damageBonus: bonus });
+    const gm = getCondition(unit, 'grave_might');
+    if (gm) {
+      gm.damageBonus = Math.max(gm.damageBonus || 0, bonus);
+      gm.duration = Math.max(gm.duration, duration);
+    }
   }
 
   // ALT: a Taunted condition must remember WHO taunted (the Guardian), or
@@ -2007,12 +2024,6 @@
     if (bulwarkCond) amount = Math.max(0, amount - (bulwarkCond.potency || 2));
     // v3.5 Impure: Beast Hide — DR 1 while active (Beastmaster's Beast).
     if (getCondition(target, 'beast_hide')) amount = Math.max(0, amount - 1);
-    // v3.5 Impure: Lone Wolf — the Stalker takes -2 damage while alone
-    // with exactly 1 enemy nearby. Attack damage only (not DoT ticks,
-    // which carry no attacker).
-    if (options.attacker && isLoneWolfActive(state, target)) {
-      amount = Math.max(0, amount - 2);
-    }
     // v3 generic damage_reduction passive (Warrior Veteran Conditioning:
     // DR 1 vs physical melee/ranged damage).
     for (const eff of passiveEffectsOfType(target, 'damage_reduction')) {
@@ -2024,11 +2035,16 @@
     }
 
     // Defensive Reactions on Taking Damage (Dodge ↺ -50% / Parry ↺ -1d8-CON)!
-    if (amount > 1 && !options.isReactionDmg && options.attacker) {
+    // v3.5 Impure: Grave Mist negates even a 1-damage hit — the `amount > 1`
+    // guard would otherwise skip the whole block (and the approved reaction
+    // would never fire), so a usable negate reaction opens the guard too.
+    const hasNegateReact = (target.reactions || []).some(r => r.trigger === 'on_damaged' && r.effect?.type === 'negate_attack' && isReactionUsableNow(target, r, state));
+    if ((amount > 1 || hasNegateReact) && !options.isReactionDmg && options.attacker) {
       const defReact = findReactionToFire(target, 'on_damaged', state, { expectedDamage: amount, attacker: options.attacker });
       // ALT redesign: ally-protection reactions (Interceptor Drone) — an
-      // ally within range can halve damage dealt to a teammate.
-      if ((!defReact || !defReact.halveDamage) && state?.units) {
+      // ally within range can halve damage dealt to a teammate. Skipped
+      // when the defender is negating the attack (nothing left to halve).
+      if ((!defReact || (!defReact.halveDamage && defReact.effect?.type !== 'negate_attack')) && state?.units) {
         const protector = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
           (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.halveDamage && (!r.protectPetOnly || (target.isSummon && target.ownerUid === u.uid)) && Hex.hexDistance(u, target) <= (r.protectRange || 3) && isReactionUsableNow(u, r, state)));
         if (protector) {
@@ -2054,6 +2070,21 @@
           if (state) state.logs.push(`🟣 ${defReact.name}! ${target.name} parried -${red} damage with its Reaction (↺)!`);
           if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: `↺ APAROU -${red}!`, color: '#c084fc' });
         }
+      }
+      // v3.5 Impure: Grave Mist (Ghoulkin Stalker) — negate the attack
+      // entirely (0 damage) and gain +1 damage on attacks until the end of
+      // his next turn (tiered: +2 at tier 1, +3 at tier 2, via the
+      // 'negateBonus' upgrade field — effect.damageBonus is already
+      // tier-adjusted by applyAbilityTier). Heroes never auto-fire: the
+      // reaction only reaches here after the player approved it
+      // (findReactionToFire + _reactionApprovedId).
+      if (defReact && defReact.effect?.type === 'negate_attack') {
+        spendReactionCost(target, defReact);
+        amount = 0;
+        const negBonus = defReact.effect.damageBonus || 1;
+        grantGraveMight(state, target, negBonus);
+        if (state) state.logs.push(`🌫️ ${defReact.name}! ${target.name} dissolved into grave mist — the attack was negated entirely (0 damage) and he gains +${negBonus} damage until the end of his next turn!`);
+        if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: '🌫️ GRAVE MIST!', color: '#a78bfa' });
       }
       // v3.5 Impure: Blood Shield — when an ally within protectRange is
       // attacked, the Fleshweaver spends HP to grant that ally Temp Shield
@@ -2276,6 +2307,7 @@
       if (target.isSummon) {
         target.dead = true;
         handleDeathFeast(state, target);
+        handleRavenousFeast(state, target, vfxEvents);
         if (state) state.logs.push(`💨 ${target.name} foi dispensado!`);
       } else if (target.team === 'heroes') {
         target.conditions = [{ id: 'downed', potency: 1, duration: 99 }];
@@ -2296,6 +2328,8 @@
         target.dead = true;
         // v3.5 Impure: Death Feast — the Ghoulkin feed on any death.
         handleDeathFeast(state, target);
+        // v3.5 Impure: Ravenous Feast — the Stalker feeds on deaths near him.
+        handleRavenousFeast(state, target, vfxEvents);
         // v3.5 enemy expansion (2026-12-06): the dying unit's OWN death
         // mechanics fire here (hook 'on_death' — e.g. Corpse-Bloom Horror's
         // Death Burst). The death path previously only dispatched 'on_kill'
@@ -2309,6 +2343,15 @@
             const perLevel = statModValue(options.attacker, 'killHealPerLevel') || 0;
             const kh = healUnit(state, options.attacker, Math.floor(killHeal + (options.attacker.level || 1) * perLevel));
             if (kh > 0 && state) state.logs.push(`🍖 Adaptive Feast! ${options.attacker.name} recovered +${kh} HP from the kill!`);
+          }
+          // v3.5 Impure: Undying Hunger (Ghoulkin Stalker passive
+          // {type:'shield_on_kill'}) — the killer gains Temp Shield on a kill.
+          for (const eff of passiveEffectsOfType(options.attacker, 'shield_on_kill')) {
+            const shVal = eff.value || 0;
+            if (shVal <= 0) continue;
+            options.attacker.shield = (options.attacker.shield || 0) + shVal;
+            if (state) state.logs.push(`🛡️ Undying Hunger! ${options.attacker.name} gains +${shVal} Temp Shield from the kill!`);
+            if (vfxEvents) vfxEvents.push({ type: 'heal', q: options.attacker.q, r: options.attacker.r, text: `+${shVal}🛡️ HUNGER!`, color: '#a78bfa' });
           }
           for (const eff of passiveEffectsOfType(options.attacker, 'heal_on_hexed_death')) {
             if (hadHexOnDeath) {
@@ -2363,12 +2406,32 @@
     return target.hp - before;
   }
 
-  // v3.5 Impure — Death Feast (shared by both Ghoulkin heroes): when ANY
-  // unit dies (ally or enemy, pet or hero — but NOT a downed hero, which
-  // is not dead), every living hero unit with mechanic 'blood_magic'
-  // (Fleshweaver) heals 4, and every living hero unit with a
-  // {type:'heal_on_any_death'} passive (Stalker) heals its value. The
-  // dying unit itself never heals. The healer is the healed unit itself,
+  // v3.5 Impure — Ravenous Feast (Ghoulkin Stalker mechanic
+  // 'ravenous_feast'): whenever a unit dies within 4 hexes of him, he
+  // heals 3 HP and gains +1 damage until the end of his next turn
+  // (grantGraveMight). Called from the death path for enemy and summon
+  // deaths; heroes go DOWNED, not dead, so they never feed it. The dying
+  // unit itself never feeds. dispatchMechanic cannot reach bystander
+  // Stalkers (it only fires mechanics on ctx.unit), so this is a direct
+  // scan like handleDeathFeast below.
+  function handleRavenousFeast(state, deadUnit, vfxEvents) {
+    if (!state?.units || !deadUnit) return;
+    for (const u of state.units) {
+      if (u.uid === deadUnit.uid || u.dead || u.knockedOut || u.team !== 'heroes' || u.isSummon) continue;
+      if (!hasMechanic(u, 'ravenous_feast')) continue;
+      if (Hex.hexDistance(u, deadUnit) > 4) continue;
+      const hg = healUnit(state, u, 3, u);
+      grantGraveMight(state, u, 1);
+      if (state) state.logs.push(`🍖 Ravenous Feast! ${u.name} feeds on the death within 4 hexes (+${hg} HP, +1 damage until the end of his next turn)!`);
+      if (vfxEvents) vfxEvents.push({ type: 'heal', q: u.q, r: u.r, text: `+${hg} FEAST 🍖!`, color: '#a78bfa' });
+    }
+  }
+  // v3.5 Impure — Death Feast (Ghoulkin Fleshweaver): when ANY unit dies
+  // (ally or enemy, pet or hero — but NOT a downed hero, which is not dead),
+  // every living hero unit with mechanic 'blood_magic' (Fleshweaver) heals 4.
+  // (The Stalker's old {type:'heal_on_any_death'} passive was removed in the
+  // 2026-12-07 Carrion Feeder redesign — his feeding is Ravenous Feast now.)
+  // The dying unit itself never heals. The healer is the healed unit itself,
   // so Malleable Flesh (+2 healing done) applies to the Fleshweaver's 4.
   function handleDeathFeast(state, deadUnit) {
     if (!state?.units || !deadUnit) return;
@@ -2740,6 +2803,26 @@
           if (kh > 0) {
             state.logs.push(`🩸 ${caster.name} feasts on the kill (+${kh} HP)!`);
             vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${kh} FEAST`, color: '#22c55e' });
+          }
+        }
+        // v3.5 Impure: Rend onKill — if THIS ability lands the killing
+        // blow, heal + grant Grave Might. It fires here, immediately
+        // after the ability's own damage call, so a later DoT/thorns
+        // death can never trigger it.
+        if ((target.dead || target.knockedOut) && ability.onKill && !caster.knockedOut) {
+          const ok = ability.onKill;
+          const okParts = [];
+          if (ok.healFlat) {
+            const rh = healUnit(state, caster, ok.healFlat, caster);
+            if (rh > 0) okParts.push(`+${rh} HP`);
+          }
+          if (ok.mightBonus) {
+            grantGraveMight(state, caster, ok.mightBonus);
+            okParts.push(`+${ok.mightBonus} damage until the end of your next turn`);
+          }
+          if (okParts.length) {
+            state.logs.push(`🩸 ${ability.name}! ${caster.name} rends the kill (${okParts.join(', ')})!`);
+            vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `REND ${okParts.join(' ')}`, color: '#a78bfa' });
           }
         }
         firstBanner = `⚔️ Always hits — ${spec.formula}`;
@@ -5939,6 +6022,10 @@
     // ALT redesign: Adrenal Surge (+2 damage from the condition).
     const adrenal = getCondition(caster, 'adrenal');
     if (adrenal) flat += adrenal.damageBonus || 2;
+    // v3.5 Impure: Grave Might — +N damage until the end of the Stalker's
+    // next turn (Ravenous Feast / Grave Mist / Rend).
+    const gm = getCondition(caster, 'grave_might');
+    if (gm) flat += gm.damageBonus || 1;
     // ALT redesign: Elemental Cycle, Fire attunement (+2 fire damage).
     if (caster._attunement === 'fire' && ability?.damageType === 'fire') flat += 2;
     // ALT redesign: Last Stand — +4 damage while below half HP (or 3/4 at tier 2).
@@ -5951,11 +6038,11 @@
       const ratio = (caster.hp || 0) / Math.max(1, caster.maxHp || 1);
       if (ratio <= (eff.threshold || 0.5)) flat += eff.value || 0;
     }
-    // v3.5 Impure: Lone Wolf — +3 damage while alone with exactly 1
-    // enemy within 3 hexes and no allies within 3.
-    if (isLoneWolfActive(state, caster)) flat += 3;
     // v3.5 Impure: Hunted — the Stalker deals +2 to Hunted targets.
-    if (target && getCondition(target, 'hunted') && hasMechanic(caster, 'lone_wolf')) flat += 2;
+    // (The old alone-with-one-enemy mechanic was removed 2026-12-07 —
+    // the bonus is the Stalker's own; Assassin's Blow vs a Hunted target
+    // stays 11+2+4.)
+    if (target && getCondition(target, 'hunted') && caster.heroId === 'ghoulkin_stalker') flat += 2;
     // v3.5 Impure: Beast Marked — the Beastmaster's Beast deals +3 to
     // Marked targets.
     if (target && caster.isSummon && caster.summonType === 'beastmaster_beast' && getCondition(target, 'beast_marked')) flat += 3;
@@ -6673,7 +6760,6 @@
     isHexExplored,
     isUnitVisibleToHeroes,
     isThreatenedInMelee,
-    isLoneWolfActive,
     toggleReactionEnabled,
     isReactionUsableNow,
     hasAnyActionOrMoveLeft,
