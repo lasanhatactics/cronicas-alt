@@ -454,6 +454,43 @@
       ctx.closePath();
     }
 
+    // Paints the ground of one hex (battlemap image or theme floor + glaze
+    // + bevel). No props, no fog — callers add those. Shared by the
+    // explored and unexplored (fog) branches so the map never shows a void.
+    _paintHexGround(ctx, x, y, hexR, tile, ground) {
+      if (tile.terrain === 'water') {
+        this._drawWaterHexTile(ctx, x, y, hexR, tile);
+        return;
+      }
+      if (ground.mapReady) {
+        const img = ground.battlemapImg;
+        ctx.drawImage(
+          img,
+          0,
+          0,
+          img.naturalWidth,
+          img.naturalHeight,
+          ground.mapDrawX,
+          ground.mapDrawY,
+          ground.mapDrawW,
+          ground.mapDrawH
+        );
+      } else {
+        ctx.fillStyle = ground.themeFloor;
+        ctx.fillRect(x - hexR, y - hexR, hexR * 2, hexR * 2);
+      }
+
+      ctx.fillStyle = ground.themeGlaze;
+      ctx.fillRect(x - hexR, y - hexR, hexR * 2, hexR * 2);
+
+      const bevelGrad = ctx.createLinearGradient(x - hexR, y - hexR, x + hexR, y + hexR);
+      bevelGrad.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+      bevelGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0)');
+      bevelGrad.addColorStop(1, 'rgba(0, 0, 0, 0.34)');
+      ctx.fillStyle = bevelGrad;
+      ctx.fillRect(x - hexR, y - hexR, hexR * 2, hexR * 2);
+    }
+
     render() {
       const ctx = this.ctx;
       const w = this.canvas.clientWidth;
@@ -551,6 +588,16 @@
         mapDrawH = mapWorldHalf * 2;
       }
       const themeGlaze = THEME_GLAZES[theme.name] || theme.tint || 'rgba(0,0,0,0)';
+      const ground = {
+        battlemapImg,
+        mapReady,
+        mapDrawX,
+        mapDrawY,
+        mapDrawW,
+        mapDrawH,
+        themeGlaze,
+        themeFloor: theme.floor,
+      };
 
       const tallPropsAndUnits = [];
 
@@ -565,10 +612,19 @@
         const isCaptureCenter = !!(isCaptureHex && state.objective.centerHex && tile.q === state.objective.centerHex.q && tile.r === state.objective.centerHex.r);
 
         if (!isExplored) {
-          // DENSE UNEXPLORED FOG (Total Fog of War — but shows a golden signal if it is a Capture Point!)
+          // DENSE UNEXPLORED FOG — the terrain shows through under a heavy
+          // dark veil, so the map reads as fog, never as a black void.
+          // (2026-12-07: the old pure-black fill looked like missing tiles
+          // at the map edges.) Props and units stay hidden in the fog.
+          ctx.save();
           this._traceHex(ctx, x, y, hexR);
-          ctx.fillStyle = isCaptureHex ? 'rgba(234, 179, 8, 0.12)' : '#07060d';
-          ctx.fill();
+          ctx.clip();
+          this._paintHexGround(ctx, x, y, hexR, tile, ground);
+          ctx.fillStyle = 'rgba(5, 5, 12, 0.80)';
+          ctx.fillRect(x - hexR, y - hexR, hexR * 2, hexR * 2);
+          ctx.restore();
+
+          this._traceHex(ctx, x, y, hexR);
           ctx.lineWidth = isCaptureHex ? 1.9 : 1.1;
           ctx.strokeStyle = isCaptureHex ? 'rgba(250, 204, 21, 0.65)' : 'rgba(148, 163, 184, 0.11)';
           ctx.stroke();
@@ -603,42 +659,13 @@
         this._traceHex(ctx, x, y, hexR);
         ctx.clip();
 
-        if (tile.terrain === 'water') {
-          this._drawWaterHexTile(ctx, x, y, hexR, tile);
-        } else {
-          if (mapReady) {
-            ctx.drawImage(
-              battlemapImg,
-              0,
-              0,
-              battlemapImg.naturalWidth,
-              battlemapImg.naturalHeight,
-              mapDrawX,
-              mapDrawY,
-              mapDrawW,
-              mapDrawH
-            );
-          } else {
-            ctx.fillStyle = theme.floor;
-            ctx.fillRect(x - hexR, y - hexR, hexR * 2, hexR * 2);
-          }
+        this._paintHexGround(ctx, x, y, hexR, tile, ground);
 
-          ctx.fillStyle = themeGlaze;
-          ctx.fillRect(x - hexR, y - hexR, hexR * 2, hexR * 2);
-
-          const bevelGrad = ctx.createLinearGradient(x - hexR, y - hexR, x + hexR, y + hexR);
-          bevelGrad.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
-          bevelGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0)');
-          bevelGrad.addColorStop(1, 'rgba(0, 0, 0, 0.34)');
-          ctx.fillStyle = bevelGrad;
-          ctx.fillRect(x - hexR, y - hexR, hexR * 2, hexR * 2);
-
-          if (tile.terrain === 'rubble') {
-            this._drawRealisticGroundProp(ctx, 'assets/maps/prop_rubble.png', x, y, hexR * 1.65, 0.92);
-          } else if (tile.terrain === 'bush') {
-            const bushSrc = tile.propVariant === 1 ? 'assets/maps/prop_bramble.png' : 'assets/maps/prop_bush.png';
-            this._drawRealisticGroundProp(ctx, bushSrc, x, y, hexR * 1.78, 0.96);
-          }
+        if (tile.terrain === 'rubble') {
+          this._drawRealisticGroundProp(ctx, 'assets/maps/prop_rubble.png', x, y, hexR * 1.65, 0.92);
+        } else if (tile.terrain === 'bush') {
+          const bushSrc = tile.propVariant === 1 ? 'assets/maps/prop_bramble.png' : 'assets/maps/prop_bush.png';
+          this._drawRealisticGroundProp(ctx, bushSrc, x, y, hexR * 1.78, 0.96);
         }
 
         // Memory Penumbra (Explored but out of current Sight!)
