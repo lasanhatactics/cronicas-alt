@@ -4271,10 +4271,15 @@ window.TacticsEmbeddedDataBG3 = {
           },
           "cooldown": 2,
           "costType": "bonus",
-          "description": "Bonus Action: Loose a karmic arrow at an enemy within 6 hexes. It always hits for 4 damage, +2 per Karmic Debt stack on the target. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "description": "Bonus Action: Loose a karmic arrow at an enemy within 6 hexes. It always hits for 4 damage, +2 per Karmic Debt stack on the target — and the target gains 1 Karmic Debt. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
           "fixedDamage": 4,
           "id": "kar_karmic_arrow",
           "name": "Karmic Arrow",
+          "onHitCondition": {
+            "duration": 99,
+            "id": "karmic_debt",
+            "stacks": 1
+          },
           "range": 6,
           "targetType": "enemy",
           "damageType": "piercing",
@@ -5209,6 +5214,8 @@ window.TacticsEmbeddedDataBG3 = {
           "name": "Predator's Instinct"
         }
       ],
+      "beastPortrait": "assets/portraits/hero_woodfolk_wildshaper_beast.jpg",
+      "beastStandee": "assets/standees/hero_woodfolk_wildshaper_beast.png",
       "portrait": "assets/portraits/hero_woodfolk_wildshaper.jpg",
       "raceLabel": "Woodfolk",
       "reactions": [
@@ -5645,7 +5652,7 @@ window.TacticsEmbeddedDataBG3 = {
         {
           "cooldown": 2,
           "costType": "bonus",
-          "description": "Bonus Action: Detonate all current Stars immediately (each starred enemy takes 4 damage) and reset. Cost: cooldown 2 turns.",
+          "description": "Bonus Action: Detonate all current Stars immediately (4 damage per Star) and reset. Cost: cooldown 2 turns.",
           "effect": {
             "type": "starfall"
           },
@@ -5760,7 +5767,7 @@ window.TacticsEmbeddedDataBG3 = {
       "id": "aetherborn_starcaller",
       "initiative": 2,
       "mechanic": {
-        "description": "Whenever you deal damage to an enemy, place a Star on it (max 1 Star per enemy, max 3 Stars on the board). When a 3rd Star is placed, ALL Stars detonate: each starred enemy takes 4 damage and the Stars are removed.",
+        "description": "Whenever you deal damage to an enemy, place a Star on it. Stars stack up to 3 on one enemy (max 3 Stars on the board). When a 3rd Star is placed, ALL Stars detonate: each Star deals 4 damage and the Stars are removed.",
         "hook": "constellation",
         "id": "constellation",
         "name": "Constellation"
