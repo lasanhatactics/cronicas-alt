@@ -1052,6 +1052,11 @@
     if (ab.chargesPerArena && ab.chargesPerArena < 50) {
       return `<span class="slot-resource-badge">${unit.charges?.[ab.id] ?? 0}×</span>`;
     }
+    // v3.5 Ascended: Psychic Discharge shows the live Aegis Charge on the
+    // slot — the charge IS the damage, so the player must see it here.
+    if (ab.id === 'skill_psychic_discharge') {
+      return `<span class="slot-resource-badge" style="color:#60a5fa">🧠${unit._aegisCharge || 0}</span>`;
+    }
     return '';
   }
 
@@ -1480,6 +1485,10 @@
         } else {
           rollLine = 'Boons, Combo Field or Tactical Mobility';
         }
+      } else if (ab.id === 'skill_psychic_discharge') {
+        // v3.5 Ascended: the damage IS the stored Aegis Charge (fixedDamage
+        // is 0), so show the live charge instead of "Damage: 0".
+        rollLine = `Always hits • Damage: <strong>${active._aegisCharge || 0}</strong> (stored Aegis Charge)`;
       } else if (spec.isOffensive) {
         rollLine = `Always hits • Damage: <strong>${spec.formula}</strong>`;
       } else if (spec.isHeal) {
@@ -1500,6 +1509,7 @@
         </div>
         <div style="font-size:0.78rem;color:#38bdf8;margin-bottom:4px">${rollLine}${skillBarTag}</div>
         <div style="font-size:0.76rem;color:#e2e8f0">${ab.description}</div>
+        ${ab.id === 'skill_psychic_discharge' ? `<div style="margin-top:4px;font-size:0.76rem;color:#60a5fa;font-weight:700">🧠 Aegis Charge: ${active._aegisCharge || 0} / 12</div>` : ''}
         ${condOwnerLine ? `<div style="margin-top:4px;font-size:0.74rem;color:#fde047">Conditions: ${condOwnerLine}</div>` : ''}
         ${cd > 0 ? `<div style="margin-top:5px;font-size:0.74rem;color:${isPrep ? '#fde047' : '#f87171'};font-weight:700">
           ${isPrep ? `⏳ In initial Preparation (${cd} turn left)` : `⏳ On Cooldown (${cd} turn left)`}
