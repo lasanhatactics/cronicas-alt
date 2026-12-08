@@ -73,13 +73,13 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 2,
           "costType": "action",
           "damageType": "lightning",
-          "description": "Action: Discharge the lightning coil at an enemy within 6 hexes. It always hits for 7 damage and Slows the target for 1 turn (-2 movement). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Slowed duration +1.",
+          "description": "Action: Discharge the lightning coil at an enemy within 6 hexes. It always hits for 7 damage and applies Exposed for 2 turns (it takes +2 damage from attacks). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Exposed duration +1.",
           "fixedDamage": 7,
           "id": "art_lightning_coil",
           "name": "Lightning Coil",
           "onHitCondition": {
-            "duration": 1,
-            "id": "slowed"
+            "duration": 2,
+            "id": "exposed"
           },
           "range": 6,
           "targetType": "enemy",
@@ -91,9 +91,9 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 1
             },
             {
-              "conditionId": "slowed",
+              "conditionId": "exposed",
               "delta": 1,
-              "effect": "Slowed duration +1",
+              "effect": "Exposed duration +1",
               "field": "conditionDuration",
               "tier": 2
             }
@@ -134,14 +134,10 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 3,
           "costType": "action",
           "damageType": "radiant",
-          "description": "Action: Detonate a flash-bang at a hex within 5 hexes. It always hits for 4 damage to every enemy in a 1-hex burst. Enemies hit lose their reaction and are Slowed for 1 turn. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: burst +1 hex.",
-          "fixedDamage": 4,
+          "description": "Action: Detonate a flash-bang at a hex within 5 hexes. It always hits for 6 damage to every enemy in a 1-hex burst. Enemies hit lose their reaction for 1 turn. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: burst +1 hex.",
+          "fixedDamage": 6,
           "id": "art_flash_bang",
           "name": "Flash Bang",
-          "onHitCondition": {
-            "duration": 1,
-            "id": "slowed"
-          },
           "range": 5,
           "secondaryOnHitCondition": {
             "duration": 1,
@@ -459,21 +455,17 @@ window.TacticsEmbeddedDataBG3 = {
         {
           "cooldown": 2,
           "costType": "bonus",
-          "description": "Bonus Action: Pull an enemy within 3 hexes 1 hex toward you; if it ends adjacent, it Bleeds for 2 turns. While Overclocked: pull +1 hex (2 total). Cost: cooldown 2 turns. Upgrade I: pull +1 hex. Upgrade II: -1 cooldown.",
-          "effect": {
-            "type": "iron_challenge"
-          },
-          "fixedDamage": 0,
-          "id": "fw_iron_challenge",
-          "name": "Iron Challenge",
-          "pullTarget": 1,
+          "description": "Bonus Action: Lash out with your grapple-chain at an enemy within 3 hexes. It always hits for 5 damage and the target Bleeds for 2 turns (3 damage at the start of each of its turns). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "fixedDamage": 5,
+          "id": "fw_chain_lash",
+          "name": "Chain Lash",
           "range": 3,
           "targetType": "enemy",
           "upgrades": [
             {
-              "delta": 1,
-              "effect": "pull +1 hex",
-              "field": "pullTarget",
+              "delta": 2,
+              "effect": "+2 damage",
+              "field": "fixedDamage",
               "tier": 1
             },
             {
@@ -483,7 +475,11 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "buff_gold"
+          "vfxStyle": "buff_gold",
+          "onHitCondition": {
+            "duration": 2,
+            "id": "bleeding"
+          }
         },
         {
           "costType": "action",
@@ -561,7 +557,7 @@ window.TacticsEmbeddedDataBG3 = {
           },
           "cooldown": 3,
           "costType": "bonus",
-          "description": "Bonus Action: Lock your plates into a bulwark stance: gain DR 2 until your next turn and cannot be moved. While Overheated: also gain +4 Temp Shield (hunkering down to cool). Cost: cooldown 3 turns. Upgrade I: DR +1. Upgrade II: stance lasts +1 turn.",
+          "description": "Bonus Action: Lock your plates into a bulwark stance: gain DR 2 until your next turn. While Overheated: also gain +4 Temp Shield (hunkering down to cool). Cost: cooldown 3 turns. Upgrade I: DR +1. Upgrade II: stance lasts +1 turn.",
           "fixedDamage": 0,
           "id": "fw_bulwark_stance",
           "name": "Bulwark Stance",
@@ -607,7 +603,7 @@ window.TacticsEmbeddedDataBG3 = {
       "id": "warrior",
       "initiative": 1,
       "mechanic": {
-        "description": "Skill-bar ability (Bonus Action): gain Overclocked until end of turn (+1 Bonus Action, +4 damage on all attacks). When Overclocked ends, you gain Overheated for 2 turns (cannot use Overclock; Slowed during the first turn of Overheated).",
+        "description": "Skill-bar ability (Bonus Action): gain Overclocked until end of turn (+1 Bonus Action, +4 damage on all attacks). When Overclocked ends, you gain Overheated for 2 turns (cannot use Overclock; Weakened during the first turn of Overheated (your attacks deal -2 damage)).",
         "hook": "skill_bar",
         "id": "overclock_core",
         "name": "Overclock Core"
@@ -655,7 +651,7 @@ window.TacticsEmbeddedDataBG3 = {
       "skillBarAbilities": [
         {
           "costType": "bonus",
-          "description": "Bonus Action: Overclock your core — gain Overclocked until end of turn (+1 Bonus Action, +4 damage on all attacks). When Overclocked ends, you gain Overheated for 2 turns (cannot use Overclock; Slowed during the first turn of Overheated).",
+          "description": "Bonus Action: Overclock your core — gain Overclocked until end of turn (+1 Bonus Action, +4 damage on all attacks). When Overclocked ends, you gain Overheated for 2 turns (cannot use Overclock; Weakened during the first turn of Overheated (your attacks deal -2 damage)).",
           "effect": {
             "type": "overclock_core"
           },
@@ -864,28 +860,32 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 3,
           "costType": "action",
           "damageType": "bludgeoning",
-          "description": "Action: Fire a concussion blast at an enemy within 5 hexes. It always hits for 6 damage and pushes the target 2 hexes away. Cost: cooldown 3 turns. Upgrade I: push +1 hex. Upgrade II: +2 damage.",
-          "fixedDamage": 6,
+          "description": "Action: Fire a concussion blast at an enemy within 5 hexes. It always hits for 9 damage and knocks the target Prone for 1 turn (-2 damage on attacks). Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: Prone duration +1.",
+          "fixedDamage": 9,
           "id": "dem_concussion_blast",
           "name": "Concussion Blast",
-          "pushTarget": 2,
           "range": 5,
           "targetType": "enemy",
           "upgrades": [
             {
-              "delta": 1,
-              "effect": "push +1 hex",
-              "field": "pushTarget",
-              "tier": 1
-            },
-            {
               "delta": 2,
               "effect": "+2 damage",
               "field": "fixedDamage",
+              "tier": 1
+            },
+            {
+              "conditionId": "prone",
+              "delta": 1,
+              "effect": "Prone duration +1",
+              "field": "conditionDuration",
               "tier": 2
             }
           ],
-          "vfxStyle": "smash"
+          "vfxStyle": "smash",
+          "onHitCondition": {
+            "duration": 1,
+            "id": "prone"
+          }
         },
         {
           "cooldown": 2,
@@ -1914,7 +1914,7 @@ window.TacticsEmbeddedDataBG3 = {
       },
       "color": "#c084fc",
       "condImmunities": [
-        "slowed"
+        "prone"
       ],
       "damageReduction": 0,
       "factionId": "order",
@@ -1938,7 +1938,7 @@ window.TacticsEmbeddedDataBG3 = {
           "name": "Elemental Cycle"
         },
         {
-          "description": "You are immune to Slowed.",
+          "description": "You cannot be knocked Prone.",
           "effect": {
             "type": "cond_immunity_note"
           },
@@ -2585,10 +2585,13 @@ window.TacticsEmbeddedDataBG3 = {
       "name": "Orckin Anomaly",
       "passives": [
         {
-          "description": "You cannot be pushed or pulled.",
+          "description": "Your massive frame crushes the fallen: your attacks deal +2 damage vs Prone targets.",
           "effect": {
-            "knockbackImmune": true,
-            "type": "stat_modifiers"
+            "type": "bonus_damage_vs_condition",
+            "conditions": [
+              "prone"
+            ],
+            "fixedDamage": 2
           },
           "name": "Massive Frame"
         },
@@ -2712,19 +2715,18 @@ window.TacticsEmbeddedDataBG3 = {
         {
           "cooldown": 2,
           "costType": "action",
-          "description": "Action: Charge up to 3 hexes toward an enemy within 4 hexes, then gore it for 7 damage, push it 2 hexes, and knock it Prone for 1 turn (-2 damage on attacks). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "description": "Action: Charge up to 3 hexes toward an enemy within 4 hexes, then gore it for 9 damage, and knock it Prone for 1 turn (-2 damage on attacks). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
           "effect": {
             "chargeHexes": 3,
             "type": "charge_strike"
           },
-          "fixedDamage": 7,
+          "fixedDamage": 9,
           "id": "brb_bull_rush",
           "name": "Bull Rush",
           "onHitCondition": {
             "duration": 1,
             "id": "prone"
           },
-          "pushTarget": 2,
           "range": 4,
           "targetType": "enemy",
           "upgrades": [
@@ -2830,39 +2832,6 @@ window.TacticsEmbeddedDataBG3 = {
             }
           ],
           "vfxStyle": "heal_water"
-        },
-        {
-          "cooldown": 2,
-          "costType": "bonus",
-          "description": "Bonus Action: Hurl a javelin at an enemy within 5 hexes for 3 damage and Bleeding for 2 turns (3 damage at the start of each of its turns), then move up to 2 hexes. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: range +1.",
-          "effect": {
-            "moveHexes": 2,
-            "type": "grant_move_self"
-          },
-          "fixedDamage": 3,
-          "id": "brb_skirmish_throw",
-          "name": "Skirmish Throw",
-          "onHitCondition": {
-            "duration": 2,
-            "id": "bleeding"
-          },
-          "range": 5,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": 1,
-              "effect": "+1 range",
-              "field": "range",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "projectile"
         },
         {
           "bonusDamageWhenWounded": {
@@ -4296,18 +4265,19 @@ window.TacticsEmbeddedDataBG3 = {
     {
       "abilityPool": [
         {
-          "bonusDamageVsConditionOrWounded": {
-            "threshold": 0.5,
-            "value": 3
+          "bonusDamagePerConditionStacks": {
+            "id": "karmic_debt",
+            "value": 2
           },
           "cooldown": 2,
-          "costType": "action",
-          "description": "Action: Strike an adjacent enemy with a righteous blow. It always hits for 7 damage; +3 damage against enemies below half HP. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 7,
-          "id": "pal_righteous_blow",
-          "name": "Righteous Blow",
-          "range": 1,
+          "costType": "bonus",
+          "description": "Bonus Action: Loose a karmic arrow at an enemy within 6 hexes. It always hits for 4 damage, +2 per Karmic Debt stack on the target. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "fixedDamage": 4,
+          "id": "kar_karmic_arrow",
+          "name": "Karmic Arrow",
+          "range": 6,
           "targetType": "enemy",
+          "damageType": "piercing",
           "upgrades": [
             {
               "delta": 2,
@@ -4322,81 +4292,149 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "slash"
+          "vfxStyle": "projectile"
         },
         {
-          "cooldown": 2,
-          "costType": "bonus",
-          "description": "Bonus Action: Lay hands on an ally within 4 hexes, healing it for 8 HP. Cost: cooldown 2 turns. Upgrade I: +2 healing. Upgrade II: -1 cooldown.",
-          "effect": {
-            "healFlat": 8,
-            "type": "heal"
+          "bonusDamagePerConditionStacks": {
+            "id": "karmic_debt",
+            "value": 2
           },
-          "fixedDamage": 0,
-          "id": "pal_lay_on_hands",
-          "name": "Lay on Hands",
-          "range": 4,
-          "targetType": "ally_only",
+          "cooldown": 3,
+          "costType": "action",
+          "description": "Action: Loose a volley at every enemy carrying Karmic Debt within 6 hexes (target any enemy to aim). Each always takes 4 damage, +2 per Debt stack on it. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "effect": {
+            "type": "karmic_volley"
+          },
+          "fixedDamage": 4,
+          "id": "kar_karmic_volley",
+          "name": "Karmic Volley",
+          "range": 6,
+          "targetType": "enemy",
+          "damageType": "piercing",
           "upgrades": [
             {
               "delta": 2,
-              "effect": "+2 healing",
-              "field": "healFlat",
+              "effect": "+2 damage",
+              "field": "fixedDamage",
               "tier": 1
             },
             {
               "delta": -1,
               "effect": "-1 cooldown",
               "field": "cooldown",
+              "tier": 2
+            }
+          ],
+          "vfxStyle": "projectile"
+        },
+        {
+          "cooldown": 2,
+          "costType": "action",
+          "description": "Action: Strike an enemy within 5 hexes for 4 damage, +2 per Karmic Debt stack on the target — and the target gains 1 Karmic Debt. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "fixedDamage": 4,
+          "id": "kar_shared_burden",
+          "name": "Shared Burden",
+          "onHitCondition": {
+            "duration": 99,
+            "id": "karmic_debt",
+            "stacks": 1
+          },
+          "range": 5,
+          "targetType": "enemy",
+          "damageType": "piercing",
+          "upgrades": [
+            {
+              "delta": 2,
+              "effect": "+2 damage",
+              "field": "fixedDamage",
+              "tier": 1
+            },
+            {
+              "delta": -1,
+              "effect": "-1 cooldown",
+              "field": "cooldown",
+              "tier": 2
+            }
+          ],
+          "vfxStyle": "projectile",
+          "bonusDamagePerConditionStacks": {
+            "id": "karmic_debt",
+            "value": 2
+          }
+        },
+        {
+          "cooldown": 2,
+          "costType": "bonus",
+          "description": "Bonus Action: Move ALL Karmic Debt from the most indebted other enemy within 5 hexes onto the target enemy (max 3 stacks). Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
+          "effect": {
+            "type": "debt_transfer"
+          },
+          "fixedDamage": 0,
+          "id": "kar_debt_transfer",
+          "name": "Debt Transfer",
+          "range": 5,
+          "targetType": "enemy",
+          "upgrades": [
+            {
+              "delta": -1,
+              "effect": "-1 cooldown",
+              "field": "cooldown",
+              "tier": 1
+            },
+            {
+              "delta": 1,
+              "effect": "+1 range",
+              "field": "range",
+              "tier": 2
+            }
+          ],
+          "vfxStyle": "arcane_bolt"
+        },
+        {
+          "cooldown": 2,
+          "costType": "bonus",
+          "description": "Bonus Action: Cleanse one condition from an ally within 5 hexes; the nearest enemy within 5 hexes of you gains 1 Karmic Debt. Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
+          "effect": {
+            "type": "karmic_cleanse"
+          },
+          "fixedDamage": 0,
+          "id": "kar_karmic_cleanse",
+          "name": "Karmic Cleanse",
+          "range": 5,
+          "targetType": "ally_only",
+          "upgrades": [
+            {
+              "delta": -1,
+              "effect": "-1 cooldown",
+              "field": "cooldown",
+              "tier": 1
+            },
+            {
+              "delta": 1,
+              "effect": "+1 range",
+              "field": "range",
               "tier": 2
             }
           ],
           "vfxStyle": "heal_water"
         },
         {
-          "cooldown": 2,
-          "costType": "action",
-          "damageType": "radiant",
-          "description": "Action: Strike an adjacent enemy with radiant force. It always hits for 7 damage and Illuminates the target for 2 turns (it takes +2 damage from every attack). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 7,
-          "id": "pal_radiant_strike",
-          "name": "Radiant Strike",
-          "onHitCondition": {
-            "duration": 2,
-            "id": "illuminated"
-          },
-          "range": 1,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "slash"
-        },
-        {
-          "bonusDamageVsCondition": {
-            "id": "illuminated",
-            "value": 3
+          "bonusDamagePerConditionStacks": {
+            "id": "karmic_debt",
+            "value": 2
           },
           "cooldown": 3,
           "costType": "action",
-          "damageType": "radiant",
-          "description": "Action: Smite an adjacent enemy with divine force. It always hits for 10 damage; +3 if the target is Illuminated. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 10,
-          "id": "pal_divine_smite",
-          "name": "Divine Smite",
-          "range": 1,
+          "description": "Action: Judge an enemy within 6 hexes for 7 damage, +2 per Karmic Debt stack — then ALL its Debt is consumed. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "effect": {
+            "type": "consume_karmic_debt"
+          },
+          "fixedDamage": 7,
+          "id": "kar_retribution",
+          "name": "Retribution",
+          "range": 6,
           "targetType": "enemy",
+          "damageType": "piercing",
           "upgrades": [
             {
               "delta": 2,
@@ -4411,19 +4449,19 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "slash"
+          "vfxStyle": "projectile"
         },
         {
           "cooldown": 3,
           "costType": "bonus",
-          "description": "Bonus Action: Grant an ally within 4 hexes +6 Temp Shield. Cost: cooldown 3 turns. Upgrade I: +2 shield. Upgrade II: -1 cooldown.",
+          "description": "Bonus Action: Ward an ally within 4 hexes with +6 Temp Shield; the next enemy that damages that ally gains 2 Karmic Debt. Cost: cooldown 3 turns. Upgrade I: +2 shield. Upgrade II: -1 cooldown.",
           "effect": {
             "shieldFlat": 6,
-            "type": "grant_shield"
+            "type": "karmic_shield"
           },
           "fixedDamage": 0,
-          "id": "pal_sacred_shield",
-          "name": "Sacred Shield",
+          "id": "kar_karmic_shield",
+          "name": "Karmic Shield",
           "range": 4,
           "targetType": "ally_only",
           "upgrades": [
@@ -4443,45 +4481,25 @@ window.TacticsEmbeddedDataBG3 = {
           "vfxStyle": "buff_gold"
         },
         {
-          "aoeRadius": 1,
-          "aoeType": "burst",
-          "cooldown": 2,
-          "costType": "action",
-          "description": "Action: Sweep your two-handed sword in a wide arc, hitting all adjacent enemies. It always hits each for 6 damage. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 6,
-          "id": "pal_cleave",
-          "name": "Cleave",
-          "targetType": "self",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "slash"
-        },
-        {
+          "bonusDamageVsCondition": {
+            "id": "karmic_debt",
+            "minStacks": 3,
+            "value": 3
+          },
           "cooldown": 3,
           "costType": "action",
-          "description": "Action: Deliver a devastating avenging blow to an adjacent enemy. It always hits for 11 damage. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 11,
-          "id": "pal_avenging_blow",
-          "name": "Avenging Blow",
-          "range": 1,
+          "description": "Action: Pass judgment on an enemy within 6 hexes for 8 damage; +3 if the target carries 3 Karmic Debt. Cost: cooldown 3 turns. Upgrade I: +2 damage vs 3 Debt. Upgrade II: -1 cooldown.",
+          "fixedDamage": 8,
+          "id": "kar_judgment",
+          "name": "Judgment",
+          "range": 6,
           "targetType": "enemy",
+          "damageType": "piercing",
           "upgrades": [
             {
               "delta": 2,
-              "effect": "+2 damage",
-              "field": "fixedDamage",
+              "effect": "+2 damage vs 3 Debt",
+              "field": "bonusDamageVsConditionValue",
               "tier": 1
             },
             {
@@ -4491,94 +4509,70 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "slash"
-        },
-        {
-          "cooldown": 2,
-          "costType": "action",
-          "description": "Action: Charge up to 3 hexes toward an enemy within 4 hexes, then strike it for 7 damage and push it 1 hex. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "effect": {
-            "chargeHexes": 3,
-            "type": "charge_strike"
-          },
-          "fixedDamage": 7,
-          "id": "pal_oathbound_charge",
-          "name": "Oathbound Charge",
-          "pushTarget": 1,
-          "range": 4,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "smash"
+          "vfxStyle": "projectile"
         }
       ],
-      "baseHp": 22,
+      "baseHp": 19,
       "basicAttack": {
-        "damageType": "slashing",
-        "description": "Action: Strike an adjacent enemy with your two-handed Oathblade. It always hits for 6 damage. No cost.",
-        "fixedDamage": 6,
-        "name": "Oathblade",
-        "range": 1,
-        "vfxStyle": "slash",
-        "icon": "assets/icons/wpn_sword_2h.jpg"
+        "damageType": "piercing",
+        "description": "Action: Loose an arrow at an enemy within 6 hexes. It always hits for 4 damage, +2 per Karmic Debt stack on the target. No cost.",
+        "fixedDamage": 4,
+        "name": "Karmic Bow",
+        "range": 6,
+        "vfxStyle": "projectile",
+        "icon": "assets/icons/wpn_bow.jpg",
+        "bonusDamagePerConditionStacks": {
+          "id": "karmic_debt",
+          "value": 2
+        }
       },
       "color": "#fde047",
       "condImmunities": [],
-      "damageReduction": 1,
+      "damageReduction": 0,
       "factionId": "ascended",
-      "hpPerLevel": 4,
-      "id": "elf_paladin",
+      "hpPerLevel": 3,
+      "id": "elf_karmic_archer",
       "initiative": 2,
       "mechanic": {
-        "description": "Bonus Action: Mark one ally with your Sacred Bond. Whenever you deal damage to an enemy, the marked ally heals 2 HP — no matter the distance. The ally stays marked until you mark another.",
-        "hook": "sacred_bond",
-        "id": "sacred_bond",
-        "name": "Sacred Bond"
+        "description": "Whenever an enemy deals damage, it gains 1 Karmic Debt (max 3, lasts until the end of the arena). Your attacks deal +2 damage per Debt stack on the target.",
+        "hook": "karmic_debt",
+        "id": "karmic_debt",
+        "name": "Karmic Debt"
       },
       "movement": 5,
-      "name": "Elf Paladin",
+      "name": "Elf Karmic Archer",
       "passives": [
         {
-          "description": "Whenever you heal an ally, you heal yourself for 1 HP.",
+          "description": "Your attacks ignore Temp Shield — you strike the true self, not the shell.",
           "effect": {
-            "type": "compassion",
-            "value": 1
+            "type": "ignore_shield"
           },
-          "name": "Compassion"
+          "name": "Transcendent Focus"
         },
         {
-          "description": "Your blessed plate takes 1 less damage from attacks.",
-          "name": "Divine Armor"
+          "description": "When an enemy within 4 hexes of you damages an ally, that enemy gains 1 additional Karmic Debt.",
+          "name": "Karmic Reflection"
         }
       ],
-      "portrait": "assets/portraits/hero_elf_paladin.jpg",
+      "portrait": "assets/portraits/hero_elf_karmic_archer.jpg",
       "raceLabel": "Elf",
       "reactions": [
         {
           "cooldown": 2,
-          "description": "Reaction: When an ally within 3 hexes is damaged, strike the attacker for 4 damage (and your Sacred Bond heals the marked ally 2, as usual). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 4,
-          "id": "react_pal_sacred_retribution",
-          "name": "Sacred Retribution",
-          "protectRange": 3,
+          "description": "Reaction: When an ally within 4 hexes is damaged, the attacker takes damage equal to 2 + its Karmic Debt stacks. Cost: cooldown 2 turns. Upgrade I: +1 damage. Upgrade II: -1 cooldown.",
+          "effect": {
+            "baseDamage": 2,
+            "type": "karmic_rebound"
+          },
+          "id": "react_kar_karmic_rebound",
+          "name": "Karmic Rebound",
+          "protectRange": 4,
           "trigger": "on_ally_damaged",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "+2 damage",
-              "field": "fixedDamage",
+              "delta": 1,
+              "effect": "+1 damage",
+              "field": "effectBaseDamage",
               "tier": 1
             },
             {
@@ -4590,25 +4584,10 @@ window.TacticsEmbeddedDataBG3 = {
           ]
         }
       ],
-      "skillBarAbilities": [
-        {
-          "costType": "bonus",
-          "description": "Bonus Action: Mark one ally within 4 hexes with your Sacred Bond. Whenever you deal damage to an enemy, the marked ally heals 2 HP — no matter the distance. Marking another ally moves the bond. No cooldown.",
-          "effect": {
-            "type": "sacred_bond_mark"
-          },
-          "fixedDamage": 0,
-          "id": "skill_sacred_bond",
-          "name": "Sacred Bond",
-          "range": 4,
-          "targetType": "ally_only",
-          "upgrades": [],
-          "vfxStyle": "buff_gold"
-        }
-      ],
-      "standee": "assets/standees/hero_elf_paladin.png",
-      "starterAbility": "pal_righteous_blow",
-      "tagline": "A devotee of virtue whose every blow mends his sworn ally."
+      "skillBarAbilities": null,
+      "standee": "assets/standees/hero_elf_karmic_archer.png",
+      "starterAbility": "kar_karmic_arrow",
+      "tagline": "Every blow you strike is a debt — and she always collects."
     },
     {
       "abilityPool": [
@@ -4928,14 +4907,19 @@ window.TacticsEmbeddedDataBG3 = {
       "abilityPool": [
         {
           "cooldown": 2,
-          "costType": "bonus",
-          "description": "Bonus Action: Lash an enemy within 3 hexes with briars. It always hits for 4 damage and pulls the target 1 hex toward you. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 4,
-          "id": "wrd_briar_lash",
-          "name": "Briar Lash",
-          "pullTarget": 1,
-          "range": 3,
+          "costType": "action",
+          "description": "Action: Fire an entangling vine at an enemy within 4 hexes. It always hits for 5 damage and Ensnares the target for 2 turns. Woodfolk form only. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "fixedDamage": 5,
+          "form": "woodfolk",
+          "id": "wsh_entangling_shot",
+          "name": "Entangling Shot",
+          "onHitCondition": {
+            "duration": 2,
+            "id": "ensnared"
+          },
+          "range": 4,
           "targetType": "enemy",
+          "damageType": "piercing",
           "upgrades": [
             {
               "delta": 2,
@@ -4950,21 +4934,26 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "slash"
+          "vfxStyle": "projectile"
         },
         {
           "cooldown": 2,
           "costType": "action",
-          "description": "Action: Slam an adjacent enemy with root and thorn. It always hits for 7 damage and the target is Ensnared for 2 turns (rooted, cannot move). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: Ensnared lasts +1 turn.",
-          "fixedDamage": 7,
-          "id": "wrd_root_slam",
-          "name": "Root Slam",
+          "description": "Action: Leap up to 3 hexes to an enemy and pounce for 6 damage; it Bleeds for 2 turns (3 damage at the start of its turn). Beast form only. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "effect": {
+            "type": "leap_strike"
+          },
+          "fixedDamage": 6,
+          "form": "beast",
+          "id": "wsh_pounce",
+          "name": "Pounce",
           "onHitCondition": {
             "duration": 2,
-            "id": "ensnared"
+            "id": "bleeding"
           },
-          "range": 1,
+          "range": 3,
           "targetType": "enemy",
+          "damageType": "slashing",
           "upgrades": [
             {
               "delta": 2,
@@ -4973,59 +4962,27 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 1
             },
             {
-              "conditionId": "ensnared",
-              "delta": 1,
-              "effect": "Ensnared lasts +1 turn",
-              "field": "conditionDuration",
+              "delta": -1,
+              "effect": "-1 cooldown",
+              "field": "cooldown",
               "tier": 2
             }
           ],
           "vfxStyle": "smash"
         },
         {
-          "aoeRadius": 2,
-          "aoeType": "burst",
-          "cooldown": 2,
-          "costType": "action",
-          "description": "Action: Vines tear at all enemies within 2 hexes. It always hits each for 5 damage and they Bleed for 2 turns (3 damage at the start of their turn). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 5,
-          "id": "wrd_grasping_vines",
-          "name": "Grasping Vines",
-          "onHitCondition": {
-            "duration": 2,
-            "id": "bleeding"
-          },
-          "targetType": "self",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "slash"
-        },
-        {
-          "aoeRadius": 1,
-          "aoeType": "burst",
           "cooldown": 3,
           "costType": "action",
           "createZone": {
             "duration": 2,
             "fixedDamage": 3,
-            "type": "thorn_wall"
+            "type": "root_wall"
           },
-          "description": "Action: Grow a thorn wall (burst 1) at a hex within 4 hexes for 2 turns; enemies inside it or entering it take 3 damage. Cost: cooldown 3 turns. Upgrade I: wall lasts +1 turn. Upgrade II: +2 damage.",
+          "description": "Action: Grow a root wall (burst 1) at a hex within 4 hexes for 2 turns; enemies inside it or entering it take 3 damage. Woodfolk form only. Cost: cooldown 3 turns. Upgrade I: wall lasts +1 turn. Upgrade II: +2 damage.",
           "fixedDamage": 0,
-          "id": "wrd_thorn_wall",
-          "name": "Thorn Wall",
+          "form": "woodfolk",
+          "id": "wsh_root_wall",
+          "name": "Root Wall",
           "range": 4,
           "targetType": "any_hex",
           "upgrades": [
@@ -5042,26 +4999,32 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "buff_gold"
+          "vfxStyle": "buff_gold",
+          "aoeRadius": 1,
+          "aoeType": "burst"
         },
         {
-          "cooldown": 3,
-          "costType": "bonus",
-          "description": "Bonus Action: Heal an ally within 5 hexes for 6 HP. Cost: cooldown 3 turns. Upgrade I: +2 healing. Upgrade II: -1 cooldown.",
-          "effect": {
-            "healFlat": 6,
-            "type": "heal"
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "cooldown": 2,
+          "costType": "action",
+          "description": "Action: Loose a volley of thorns at a hex within 4 hexes. It always hits every enemy in a 1-hex burst for 4 damage and Ensnares them for 1 turn. Woodfolk form only. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "fixedDamage": 4,
+          "form": "woodfolk",
+          "id": "wsh_thorn_volley",
+          "name": "Thorn Volley",
+          "onHitCondition": {
+            "duration": 1,
+            "id": "ensnared"
           },
-          "fixedDamage": 0,
-          "id": "wrd_sylvan_mend",
-          "name": "Sylvan Mend",
-          "range": 5,
-          "targetType": "ally_only",
+          "range": 4,
+          "targetType": "any_hex",
+          "damageType": "piercing",
           "upgrades": [
             {
               "delta": 2,
-              "effect": "+2 healing",
-              "field": "healFlat",
+              "effect": "+2 damage",
+              "field": "fixedDamage",
               "tier": 1
             },
             {
@@ -5071,21 +5034,89 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "heal_water"
+          "vfxStyle": "projectile"
         },
         {
+          "cooldown": 2,
+          "costType": "action",
+          "description": "Action: Ravage an adjacent enemy for 6 damage; it Bleeds for 2 turns (3 damage at the start of its turn). Beast form only. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "fixedDamage": 6,
+          "form": "beast",
+          "id": "wsh_ravage",
+          "name": "Ravage",
+          "onHitCondition": {
+            "duration": 2,
+            "id": "bleeding"
+          },
+          "range": 1,
+          "targetType": "enemy",
+          "damageType": "slashing",
+          "upgrades": [
+            {
+              "delta": 2,
+              "effect": "+2 damage",
+              "field": "fixedDamage",
+              "tier": 1
+            },
+            {
+              "delta": -1,
+              "effect": "-1 cooldown",
+              "field": "cooldown",
+              "tier": 2
+            }
+          ],
+          "vfxStyle": "slash"
+        },
+        {
+          "aoeRadius": 3,
+          "aoeType": "burst",
+          "cooldown": 3,
+          "costType": "action",
+          "description": "Action: Roar at all enemies within 3 hexes. It always hits each for 3 damage and they become Terrified for 2 turns (-2 damage on attacks). Beast form only. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: Terrified duration +1.",
+          "fixedDamage": 3,
+          "form": "beast",
+          "id": "wsh_savage_roar",
+          "name": "Savage Roar",
+          "onHitCondition": {
+            "duration": 2,
+            "id": "terrified"
+          },
+          "targetType": "self",
+          "upgrades": [
+            {
+              "delta": 2,
+              "effect": "+2 damage",
+              "field": "fixedDamage",
+              "tier": 1
+            },
+            {
+              "conditionId": "terrified",
+              "delta": 1,
+              "effect": "Terrified duration +1",
+              "field": "conditionDuration",
+              "tier": 2
+            }
+          ],
+          "vfxStyle": "smash"
+        },
+        {
+          "applyBuff": {
+            "duration": 2,
+            "id": "beast_hide",
+            "potency": 1
+          },
           "cooldown": 3,
           "costType": "bonus",
-          "description": "Bonus Action: Grant an ally within 4 hexes +6 Temp Shield. Cost: cooldown 3 turns. Upgrade I: +2 shield. Upgrade II: -1 cooldown.",
+          "description": "Bonus Action: Harden your hide — gain +6 Temp Shield and take 1 less damage until the end of your next turn. Beast form only. Cost: cooldown 3 turns. Upgrade I: +2 shield. Upgrade II: -1 cooldown.",
           "effect": {
             "shieldFlat": 6,
             "type": "grant_shield"
           },
           "fixedDamage": 0,
-          "id": "wrd_briar_shield",
-          "name": "Briar Shield",
-          "range": 4,
-          "targetType": "ally_only",
+          "form": "beast",
+          "id": "wsh_thick_hide",
+          "name": "Thick Hide",
+          "targetType": "self",
           "upgrades": [
             {
               "delta": 2,
@@ -5103,55 +5134,23 @@ window.TacticsEmbeddedDataBG3 = {
           "vfxStyle": "buff_gold"
         },
         {
-          "applyCondition": {
-            "duration": 2,
-            "id": "thorn_armor"
-          },
           "cooldown": 3,
           "costType": "bonus",
-          "description": "Bonus Action: Grow thorn armor — melee attackers take 3 damage back until the end of your next turn. Cost: cooldown 3 turns. Upgrade I: lasts +1 turn. Upgrade II: -1 cooldown.",
-          "fixedDamage": 0,
-          "id": "wrd_thorn_armor",
-          "name": "Thorn Armor",
-          "targetType": "self",
-          "upgrades": [
-            {
-              "conditionId": "thorn_armor",
-              "delta": 1,
-              "effect": "lasts +1 turn",
-              "field": "conditionDuration",
-              "tier": 1
-            },
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "buff_gold"
-        },
-        {
-          "bonusDamageVsConditions": {
-            "ids": [
-              "ensnared",
-              "bleeding"
-            ],
-            "value": 3
+          "description": "Bonus Action: Renew yourself or an ally within 4 hexes for 6 HP. Usable in either form. Cost: cooldown 3 turns. Upgrade I: +2 healing. Upgrade II: -1 cooldown.",
+          "effect": {
+            "healFlat": 6,
+            "type": "heal"
           },
-          "cooldown": 3,
-          "costType": "action",
-          "description": "Action: Unleash the grove's ancient wrath on an adjacent enemy. It always hits for 10 damage; +3 if the target is Ensnared or Bleeding. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 10,
-          "id": "wrd_ancient_wrath",
-          "name": "Ancient Wrath",
-          "range": 1,
-          "targetType": "enemy",
+          "fixedDamage": 0,
+          "id": "wsh_wild_renewal",
+          "name": "Wild Renewal",
+          "range": 4,
+          "targetType": "ally_or_self",
           "upgrades": [
             {
               "delta": 2,
-              "effect": "+2 damage",
-              "field": "fixedDamage",
+              "effect": "+2 healing",
+              "field": "healFlat",
               "tier": 1
             },
             {
@@ -5161,80 +5160,73 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "smash"
+          "vfxStyle": "heal_water"
         }
       ],
-      "baseHp": 22,
+      "baseHp": 21,
       "basicAttack": {
-        "damageType": "bludgeoning",
-        "description": "Action: Strike an adjacent enemy with your briar maul. It always hits for 6 damage. No cost.",
+        "damageType": "piercing",
+        "description": "Action: Lash an enemy within 4 hexes with vines. It always hits for 4 damage. No cost.",
+        "fixedDamage": 4,
+        "name": "Vine Lash",
+        "range": 4,
+        "vfxStyle": "projectile",
+        "icon": "assets/icons/wpn_staff.jpg"
+      },
+      "basicAttackBeast": {
+        "damageType": "slashing",
+        "description": "Action: Bite an adjacent enemy. It always hits for 6 damage. No cost.",
         "fixedDamage": 6,
-        "name": "Briar Maul",
+        "name": "Savage Bite",
         "range": 1,
-        "vfxStyle": "smash",
-        "icon": "assets/icons/wpn_hammer.jpg"
+        "vfxStyle": "slash"
       },
       "color": "#16a34a",
       "condImmunities": [],
       "damageReduction": 0,
+      "extraStarterAbilities": [
+        "wsh_pounce"
+      ],
       "factionId": "ascended",
       "hpPerLevel": 4,
-      "id": "woodfolk_briar_warden",
+      "id": "woodfolk_wildshaper",
       "initiative": 2,
       "mechanic": {
-        "description": "At the start of your turn, all enemies within 2 hexes of you take 2 damage as the thorns close in.",
-        "hook": "on_turn_start",
-        "id": "overgrowth",
-        "name": "Overgrowth"
+        "description": "Bonus Action: Switch form — no cooldown. Woodfolk form: ranged vine attacks (range 4), control. Beast form: melee bite (range 1), +2 damage, +1 speed. Your abilities change with your form; switching heals you 2 HP (Wild Heart).",
+        "hook": "shapeshift",
+        "id": "shapeshift",
+        "name": "Shapeshift"
       },
       "movement": 5,
-      "name": "Woodfolk Briar Warden",
+      "name": "Woodfolk Wildshaper",
       "passives": [
         {
-          "description": "You regenerate 2 HP at the start of your turn, and allies within 2 hexes regenerate 1 HP.",
-          "effect": {
-            "effects": [
-              {
-                "regenPerTurn": 2,
-                "type": "stat_modifiers"
-              },
-              {
-                "healFlat": 1,
-                "radius": 2,
-                "type": "living_bark_aura"
-              }
-            ],
-            "type": "compound"
-          },
-          "name": "Living Bark"
+          "description": "When you shapeshift, you heal 2 HP (nature's renewal).",
+          "name": "Wild Heart"
         },
         {
-          "description": "You cannot be pushed or pulled.",
-          "effect": {
-            "knockbackImmune": true,
-            "type": "stat_modifiers"
-          },
-          "name": "Deep Roots"
+          "description": "Your abilities (not your basic attack) apply Bleeding for 2 turns in Beast form, or Ensnared for 1 turn in Woodfolk form.",
+          "name": "Predator's Instinct"
         }
       ],
-      "portrait": "assets/portraits/hero_woodfolk_briar_warden.jpg",
+      "portrait": "assets/portraits/hero_woodfolk_wildshaper.jpg",
       "raceLabel": "Woodfolk",
       "reactions": [
         {
           "cooldown": 2,
-          "description": "Reaction: When an enemy moves adjacent to you, it becomes Ensnared until the end of its turn (rooted, cannot move). Cost: cooldown 2 turns. Upgrade I: Ensnared lasts +1 turn. Upgrade II: -1 cooldown.",
+          "description": "Reaction: When you are damaged, shapeshift (if able) and move 2 hexes without provoking opportunity attacks. The switch heals 2 HP (Wild Heart). Cost: cooldown 2 turns. Upgrade I: move +1 hex. Upgrade II: -1 cooldown.",
           "effect": {
-            "duration": 1,
-            "type": "root_grasp"
+            "moveHexes": 2,
+            "type": "wild_reflex"
           },
-          "id": "react_wrd_root_grasp",
-          "name": "Root Grasp",
-          "trigger": "on_enemy_move_adjacent",
+          "id": "react_wsh_wild_reflex",
+          "name": "Wild Reflex",
+          "trigger": "on_damaged",
           "upgrades": [
             {
               "delta": 1,
-              "effect": "Ensnared lasts +1 turn",
-              "field": "effectDuration",
+              "effect": "move +1 hex",
+              "field": "moveHexes",
               "tier": 1
             },
             {
@@ -5246,10 +5238,24 @@ window.TacticsEmbeddedDataBG3 = {
           ]
         }
       ],
-      "skillBarAbilities": null,
-      "standee": "assets/standees/hero_woodfolk_briar_warden.png",
-      "starterAbility": "wrd_briar_lash",
-      "tagline": "The living wall — his grove heals his allies and bleeds his foes."
+      "skillBarAbilities": [
+        {
+          "costType": "bonus",
+          "description": "Bonus Action: Switch form — Woodfolk (ranged vines, range 4) or Beast (melee bite, range 1, +2 damage, +1 speed). Your basic attack and abilities change with your form. Switching heals you 2 HP (Wild Heart). No cooldown.",
+          "effect": {
+            "type": "shapeshift"
+          },
+          "fixedDamage": 0,
+          "id": "skill_shapeshift",
+          "name": "Shapeshift",
+          "targetType": "self",
+          "upgrades": [],
+          "vfxStyle": "buff_gold"
+        }
+      ],
+      "standee": "assets/standees/hero_woodfolk_wildshaper.png",
+      "starterAbility": "wsh_entangling_shot",
+      "tagline": "Two forms, one hunter — vine and fang answer the wild."
     },
     {
       "abilityPool": [
@@ -5267,37 +5273,6 @@ window.TacticsEmbeddedDataBG3 = {
           "id": "dwn_radiant_dive",
           "name": "Radiant Dive",
           "range": 4,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "smash"
-        },
-        {
-          "cooldown": 2,
-          "costType": "action",
-          "createsRadiantWell": true,
-          "damageType": "radiant",
-          "description": "Action: Leap up to 3 hexes to an enemy and slam down for 7 damage, pushing it 1 hex — and a Radiant Well opens at the landing hex. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "effect": {
-            "pushTarget": 1,
-            "type": "leap_strike"
-          },
-          "fixedDamage": 7,
-          "id": "dwn_heavenly_charge",
-          "name": "Heavenly Charge",
-          "range": 3,
           "targetType": "enemy",
           "upgrades": [
             {
@@ -5378,14 +5353,10 @@ window.TacticsEmbeddedDataBG3 = {
           },
           "cooldown": 2,
           "costType": "action",
-          "description": "Action: Strike an adjacent enemy for 7 damage; if you moved 3 or more hexes this turn, +3 damage and push it 1 hex. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "description": "Action: Strike an adjacent enemy for 7 damage; if you moved 3 or more hexes this turn, +3 damage. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
           "fixedDamage": 7,
           "id": "dwn_soaring_strike",
           "name": "Soaring Strike",
-          "pushIfMoved": {
-            "hexes": 3,
-            "push": 1
-          },
           "range": 1,
           "targetType": "enemy",
           "upgrades": [
@@ -5465,14 +5436,10 @@ window.TacticsEmbeddedDataBG3 = {
         {
           "cooldown": 3,
           "costType": "bonus",
-          "description": "Bonus Action: Pull an ally within 5 hexes up to 3 hexes toward you. Cost: cooldown 3 turns. Upgrade I: range +1. Upgrade II: -1 cooldown.",
-          "effect": {
-            "pullAlly": 3,
-            "type": "sky_hook"
-          },
+          "description": "Bonus Action: An ally within 5 hexes gains +3 movement until the end of its next turn. Cost: cooldown 3 turns. Upgrade I: range +1. Upgrade II: -1 cooldown.",
           "fixedDamage": 0,
-          "id": "dwn_sky_hook",
-          "name": "Sky Hook",
+          "id": "dwn_wings_of_dawn",
+          "name": "Wings of Dawn",
           "range": 5,
           "targetType": "ally_only",
           "upgrades": [
@@ -5489,7 +5456,12 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "buff_gold"
+          "vfxStyle": "buff_gold",
+          "applyBuff": {
+            "duration": 2,
+            "id": "dawn_wings",
+            "moveBonus": 3
+          }
         }
       ],
       "baseHp": 21,
@@ -5585,18 +5557,15 @@ window.TacticsEmbeddedDataBG3 = {
     {
       "abilityPool": [
         {
-          "cooldown": 2,
+          "cooldown": 1,
           "costType": "action",
-          "description": "Action: Slam an adjacent enemy with your shield. It always hits for 6 damage and the target is Staggered for 1 turn (cannot make opportunity attacks, loses its Bonus Action). Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "description": "Action: Lance an enemy within 6 hexes with starlight. It always hits for 6 damage and places a Star on it. Cost: cooldown 1 turn. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
           "fixedDamage": 6,
-          "id": "prg_shield_slam",
-          "name": "Shield Slam",
-          "onHitCondition": {
-            "duration": 1,
-            "id": "staggered"
-          },
-          "range": 1,
+          "id": "str_star_lance",
+          "name": "Star Lance",
+          "range": 6,
           "targetType": "enemy",
+          "damageType": "radiant",
           "upgrades": [
             {
               "delta": 2,
@@ -5611,78 +5580,93 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "smash"
-        },
-        {
-          "aoeRadius": 2,
-          "aoeType": "burst",
-          "applyCondition": {
-            "duration": 2,
-            "id": "weakened"
-          },
-          "cooldown": 2,
-          "costType": "bonus",
-          "description": "Bonus Action: Pulse aversion outward — enemies within 2 hexes are Weakened for 2 turns (they deal -2 damage). Cost: cooldown 2 turns. Upgrade I: lasts +1 turn. Upgrade II: -1 cooldown.",
-          "fixedDamage": 0,
-          "id": "prg_aversion_pulse",
-          "name": "Aversion Pulse",
-          "targetType": "self",
-          "upgrades": [
-            {
-              "conditionId": "weakened",
-              "delta": 1,
-              "effect": "lasts +1 turn",
-              "field": "conditionDuration",
-              "tier": 1
-            },
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "buff_gold"
-        },
-        {
-          "cooldown": 2,
-          "costType": "bonus",
-          "description": "Bonus Action: Raise your mental bulwark and gain +6 Temp Shield (this stacks above your Mental Shield's 8). Cost: cooldown 2 turns. Upgrade I: +2 shield. Upgrade II: -1 cooldown.",
-          "effect": {
-            "shieldFlat": 6,
-            "type": "add_shield_self"
-          },
-          "fixedDamage": 0,
-          "id": "prg_mental_bulwark",
-          "name": "Mental Bulwark",
-          "targetType": "self",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 shield",
-              "field": "shieldFlat",
-              "tier": 1
-            },
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "buff_gold"
+          "vfxStyle": "arcane_bolt"
         },
         {
           "cooldown": 2,
           "costType": "action",
-          "description": "Action: Leap up to 4 hexes to an ally and grant them +4 Temp Shield. Cost: cooldown 2 turns. Upgrade I: +2 shield. Upgrade II: -1 cooldown.",
+          "description": "Action: Strike an enemy within 6 hexes and the nearest other enemy within 6 hexes. Each always takes 4 damage and gains a Star. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "extraTargets": 1,
+          "fixedDamage": 4,
+          "id": "str_twin_star",
+          "name": "Twin Star",
+          "range": 6,
+          "targetType": "enemy",
+          "damageType": "radiant",
+          "upgrades": [
+            {
+              "delta": 2,
+              "effect": "+2 damage",
+              "field": "fixedDamage",
+              "tier": 1
+            },
+            {
+              "delta": -1,
+              "effect": "-1 cooldown",
+              "field": "cooldown",
+              "tier": 2
+            }
+          ],
+          "vfxStyle": "arcane_bolt"
+        },
+        {
+          "bonusDamageVsCondition": {
+            "id": "starred",
+            "value": 3
+          },
+          "cooldown": 3,
+          "costType": "action",
+          "description": "Action: Call a meteor down on an enemy within 6 hexes. It always hits for 7 damage; +3 if the target is Starred, and its Star detonates for 4 more (up to 14 total). Cost: cooldown 3 turns. Upgrade I: +2 damage vs Starred. Upgrade II: -1 cooldown.",
           "effect": {
-            "shieldFlat": 4,
-            "type": "guardians_leap"
+            "type": "detonate_target_star"
+          },
+          "fixedDamage": 7,
+          "id": "str_meteor",
+          "name": "Meteor",
+          "range": 6,
+          "targetType": "enemy",
+          "damageType": "radiant",
+          "upgrades": [
+            {
+              "delta": 2,
+              "effect": "+2 damage vs Starred",
+              "field": "bonusDamageVsConditionValue",
+              "tier": 1
+            },
+            {
+              "delta": -1,
+              "effect": "-1 cooldown",
+              "field": "cooldown",
+              "tier": 2
+            }
+          ],
+          "vfxStyle": "arcane_bolt"
+        },
+        {
+          "cooldown": 2,
+          "costType": "bonus",
+          "description": "Bonus Action: Detonate all current Stars immediately (each starred enemy takes 4 damage) and reset. Cost: cooldown 2 turns.",
+          "effect": {
+            "type": "starfall"
           },
           "fixedDamage": 0,
-          "id": "prg_guardians_leap",
-          "name": "Guardian's Leap",
+          "id": "str_starfall",
+          "name": "Starfall",
+          "targetType": "self",
+          "upgrades": [],
+          "vfxStyle": "arcane_bolt"
+        },
+        {
+          "cooldown": 2,
+          "costType": "bonus",
+          "description": "Bonus Action: Ward an ally within 4 hexes with starlight. They gain 4 Temp Shield. Cost: cooldown 2 turns. Upgrade I: +2 shield. Upgrade II: -1 cooldown.",
+          "effect": {
+            "shieldFlat": 4,
+            "type": "grant_shield"
+          },
+          "fixedDamage": 0,
+          "id": "str_starlight_ward",
+          "name": "Starlight Ward",
           "range": 4,
           "targetType": "ally_only",
           "upgrades": [
@@ -5699,48 +5683,20 @@ window.TacticsEmbeddedDataBG3 = {
               "tier": 2
             }
           ],
-          "vfxStyle": "teleport"
+          "vfxStyle": "buff_gold"
         },
         {
-          "cooldown": 3,
+          "aoeRadius": 1,
+          "aoeType": "burst",
+          "cooldown": 2,
           "costType": "action",
-          "description": "Action: Lure an enemy within 2 hexes with your presence. It always hits for 7 damage and pulls the target 2 hexes toward you. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 7,
-          "id": "prg_lure",
-          "name": "Lure",
-          "pullTarget": 2,
-          "range": 2,
-          "targetType": "enemy",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 damage",
-              "field": "fixedDamage",
-              "tier": 1
-            },
-            {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "slash"
-        },
-        {
-          "bonusDamageVsCondition": {
-            "id": "weakened",
-            "value": 3
-          },
-          "cooldown": 3,
-          "costType": "action",
-          "damageType": "psychic",
-          "description": "Action: Break an adjacent enemy's mind. It always hits for 8 damage; +3 if the target is Weakened. Cost: cooldown 3 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
-          "fixedDamage": 8,
-          "id": "prg_mind_break",
-          "name": "Mind Break",
-          "range": 1,
-          "targetType": "enemy",
+          "description": "Action: Burst nova light at a hex within 5 hexes. It always hits for 5 damage to every enemy in a 1-hex burst and places a Star on each. Cost: cooldown 2 turns. Upgrade I: +2 damage. Upgrade II: -1 cooldown.",
+          "fixedDamage": 5,
+          "id": "str_nova_burst",
+          "name": "Nova Burst",
+          "range": 5,
+          "targetType": "any_hex",
+          "damageType": "radiant",
           "upgrades": [
             {
               "delta": 2,
@@ -5758,119 +5714,87 @@ window.TacticsEmbeddedDataBG3 = {
           "vfxStyle": "arcane_bolt"
         },
         {
-          "cooldown": 3,
+          "cooldown": 2,
           "costType": "bonus",
-          "description": "Bonus Action: All allies within 3 hexes gain +4 Temp Shield. Cost: cooldown 3 turns. Upgrade I: +2 shield. Upgrade II: -1 cooldown.",
+          "description": "Bonus Action: Chart a Star onto an enemy within 6 hexes (no damage). A free Star — it accelerates the detonation. Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: +1 range.",
           "effect": {
-            "radius": 3,
-            "shieldFlat": 4,
-            "type": "mass_shield"
+            "type": "star_map"
           },
           "fixedDamage": 0,
-          "id": "prg_sanctuary",
-          "name": "Sanctuary",
-          "targetType": "self",
+          "id": "str_star_map",
+          "name": "Star Map",
+          "range": 6,
+          "targetType": "enemy",
           "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 shield",
-              "field": "shieldFlat",
-              "tier": 1
-            },
             {
               "delta": -1,
               "effect": "-1 cooldown",
               "field": "cooldown",
-              "tier": 2
-            }
-          ],
-          "vfxStyle": "buff_gold"
-        },
-        {
-          "cooldown": 3,
-          "costType": "bonus",
-          "description": "Bonus Action: Take the Aegis Stand — until your next turn, enemies within 3 hexes deal -2 damage, and you gain +4 Temp Shield. Cost: cooldown 3 turns. Upgrade I: +2 shield. Upgrade II: -1 cooldown.",
-          "effect": {
-            "shieldFlat": 4,
-            "type": "aegis_stand"
-          },
-          "fixedDamage": 0,
-          "id": "prg_aegis_stand",
-          "name": "Aegis Stand",
-          "targetType": "self",
-          "upgrades": [
-            {
-              "delta": 2,
-              "effect": "+2 shield",
-              "field": "shieldFlat",
               "tier": 1
             },
             {
-              "delta": -1,
-              "effect": "-1 cooldown",
-              "field": "cooldown",
+              "delta": 1,
+              "effect": "+1 range",
+              "field": "range",
               "tier": 2
             }
           ],
-          "vfxStyle": "buff_gold"
+          "vfxStyle": "arcane_bolt"
         }
       ],
-      "baseHp": 16,
+      "baseHp": 19,
       "basicAttack": {
-        "damageType": "psychic",
-        "description": "Action: Strike an adjacent enemy with your aegis blade. It always hits for 5 damage. No cost.",
-        "fixedDamage": 5,
-        "name": "Aegis Blade",
-        "range": 1,
-        "vfxStyle": "slash",
-        "icon": "assets/icons/wpn_sword_1h.jpg"
+        "damageType": "radiant",
+        "description": "Action: Hurl a bolt of astral light at an enemy within 6 hexes. It always hits for 4 damage. No cost.",
+        "fixedDamage": 4,
+        "name": "Astral Bolt",
+        "range": 6,
+        "vfxStyle": "arcane_bolt",
+        "icon": "assets/icons/wpn_staff.jpg"
       },
-      "color": "#60a5fa",
+      "color": "#fbbf24",
       "condImmunities": [],
-      "damageReduction": 1,
+      "damageReduction": 0,
       "factionId": "ascended",
-      "hpPerLevel": 4,
-      "id": "aetherborn_paragon",
-      "ignoreBlockedTiles": true,
-      "ignoreDifficultTerrain": true,
+      "hpPerLevel": 3,
+      "id": "aetherborn_starcaller",
       "initiative": 2,
       "mechanic": {
-        "description": "At the start of your turn, your Temp Shield is restored to 8 (if lower). Damage your shield absorbs is stored as Aegis Charge (max 12, resets each arena) — release it with Psychic Discharge.",
-        "hook": "on_turn_start",
-        "id": "mental_shield",
-        "name": "Mental Shield"
+        "description": "Whenever you deal damage to an enemy, place a Star on it (max 1 Star per enemy, max 3 Stars on the board). When a 3rd Star is placed, ALL Stars detonate: each starred enemy takes 4 damage and the Stars are removed.",
+        "hook": "constellation",
+        "id": "constellation",
+        "name": "Constellation"
       },
       "movement": 5,
-      "name": "Aetherborn Paragon",
+      "name": "Aetherborn Starcaller",
       "passives": [
         {
-          "description": "You levitate instead of walking — you ignore obstacles and difficult terrain when moving, and never provoke opportunity attacks.",
-          "effect": {
-            "type": "never_provokes_oa"
-          },
-          "name": "Levitation"
+          "description": "The first time each arena you would be knocked out, you survive at 1 HP and all Stars detonate.",
+          "name": "Written in Stars"
         },
         {
-          "description": "Your mind shields your body: you take 1 less damage from attacks.",
-          "name": "Mental Fortress"
+          "description": "Allies within 3 hexes of a starred enemy deal +1 damage (the stars guide them).",
+          "name": "Guiding Light"
         }
       ],
-      "portrait": "assets/portraits/hero_aetherborn_paragon.jpg",
+      "portrait": "assets/portraits/hero_aetherborn_starcaller.jpg",
       "raceLabel": "Aetherborn",
       "reactions": [
         {
           "cooldown": 2,
-          "description": "Reaction: When an ally within 3 hexes is attacked, reduce the damage by 4 (your shield catches the blow). Cost: cooldown 2 turns. Upgrade I: reduce +2 damage. Upgrade II: -1 cooldown.",
-          "id": "react_prg_mental_aegis",
-          "name": "Mental Aegis",
-          "protectRange": 3,
-          "reduceDamage": 4,
+          "description": "Reaction: When an enemy within 5 hexes damages an ally, place a Star on it. Cost: cooldown 2 turns. Upgrade I: -1 cooldown. Upgrade II: -1 cooldown.",
+          "effect": {
+            "type": "falling_star"
+          },
+          "id": "react_str_falling_star",
+          "name": "Falling Star",
+          "protectRange": 5,
           "trigger": "on_ally_damaged",
           "upgrades": [
             {
-              "delta": 2,
-              "effect": "reduce +2 damage",
-              "field": "reduceDamage",
+              "delta": -1,
+              "effect": "-1 cooldown",
+              "field": "cooldown",
               "tier": 1
             },
             {
@@ -5882,25 +5806,10 @@ window.TacticsEmbeddedDataBG3 = {
           ]
         }
       ],
-      "skillBarAbilities": [
-        {
-          "costType": "bonus",
-          "description": "Bonus Action: Release ALL stored Aegis Charge as damage to one enemy within 5 hexes. Stored energy resets to 0. No cooldown. (Requires stored charge.)",
-          "effect": {
-            "type": "psychic_discharge"
-          },
-          "fixedDamage": 0,
-          "id": "skill_psychic_discharge",
-          "name": "Psychic Discharge",
-          "range": 5,
-          "targetType": "enemy",
-          "upgrades": [],
-          "vfxStyle": "arcane_bolt"
-        }
-      ],
-      "standee": "assets/standees/hero_aetherborn_paragon.png",
-      "starterAbility": "prg_shield_slam",
-      "tagline": "A mind like a shield — his presence alone turns blows aside."
+      "skillBarAbilities": null,
+      "standee": "assets/standees/hero_aetherborn_starcaller.png",
+      "starterAbility": "str_star_lance",
+      "tagline": "She writes constellations in the sky — and they fall."
     }
   ],
   "factions": [
@@ -11032,13 +10941,13 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 2,
           "costType": "action",
           "damageType": "piercing",
-          "description": "Snaps at the tendons for 8 piercing damage — always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 2.",
+          "description": "Snaps at the tendons for 8 piercing damage — always hits, and the target Bleeds for 2 turns on hit (3 damage at the start of each of its turns). Cooldown 2.",
           "fixedDamage": 5,
           "id": "en_warg_hamstring",
           "name": "Hamstring Snap",
           "onHitCondition": {
             "duration": 2,
-            "id": "slowed"
+            "id": "bleeding"
           },
           "vfxStyle": "slash_bleed"
         }
@@ -11323,13 +11232,13 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 3,
           "costType": "action",
           "damageType": "piercing",
-          "description": "Root-binding arrow for 8 piercing damage — always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 3.",
+          "description": "Root-binding arrow for 8 piercing damage — always hits, and Ensnares the target for 1 turn (cannot move). Cooldown 3.",
           "fixedDamage": 5,
           "id": "en_sylvan_pin_arrow",
           "name": "Root-Bind Arrow",
           "onHitCondition": {
-            "duration": 2,
-            "id": "slowed"
+            "duration": 1,
+            "id": "ensnared"
           },
           "vfxStyle": "arrow_shot"
         }
@@ -11398,12 +11307,12 @@ window.TacticsEmbeddedDataBG3 = {
         {
           "applyCondition": {
             "duration": 2,
-            "id": "slowed"
+            "id": "poisoned"
           },
           "cooldown": 2,
           "costType": "action",
           "damageType": "shadow",
-          "description": "Bolt of meteor-blight at range 6 for 8 shadow damage — always hits, and Slows the target for 2 turns (-1 movement). Cooldown 2.",
+          "description": "Bolt of meteor-blight at range 6 for 8 shadow damage — always hits, and Poisons the target for 2 turns (2 damage at the start of each of their turns, and -2 damage dealt). Cooldown 2.",
           "fixedDamage": 5,
           "id": "en_shaman_curse",
           "name": "Meteor-Blight Bolt",
@@ -11591,13 +11500,13 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 2,
           "costType": "action",
           "damageType": "cold",
-          "description": "Rakes the victim with freezing spectral claws at range 6 for 8 cold damage — always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 2.",
+          "description": "Rakes the victim with freezing spectral claws at range 6 for 8 cold damage — always hits, and Weakens the target for 2 turns (-2 damage dealt). Cooldown 2.",
           "fixedDamage": 5,
           "id": "en_revenant_chill_touch",
           "name": "Grave-Chill Touch",
           "onHitCondition": {
             "duration": 2,
-            "id": "slowed"
+            "id": "weakened"
           },
           "range": 6,
           "targetType": "enemy",
@@ -11836,14 +11745,17 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 2,
           "costType": "bonus",
           "damageType": "arcane",
-          "description": "Singularity grasp at range 6 for 8 arcane damage — always hits — and pulls the target 2 hexes closer. Cooldown 2.",
+          "description": "Singularity grasp at range 6 for 8 arcane damage — always hits — and Ensnares the target for 1 turn (gravity pins it in place). Cooldown 2.",
           "fixedDamage": 5,
-          "id": "en_boss_gravity_pull",
+          "id": "en_boss_singularity_grasp",
           "name": "Singularity Grasp",
-          "pullTarget": 2,
           "range": 6,
           "targetType": "enemy",
-          "vfxStyle": "aoe_void"
+          "vfxStyle": "aoe_void",
+          "applyCondition": {
+            "duration": 1,
+            "id": "ensnared"
+          }
         },
         {
           "applyCondition": {
@@ -11881,12 +11793,12 @@ window.TacticsEmbeddedDataBG3 = {
           "aoeType": "burst",
           "applyCondition": {
             "duration": 2,
-            "id": "slowed"
+            "id": "burning"
           },
           "cooldown": 3,
           "costType": "action",
           "damageType": "arcane",
-          "description": "Calls down a shard of the fallen star at range 6 for 10 arcane damage in a 1-hex burst — always hits — and Slows survivors for 2 turns (-1 movement). Cooldown 3.",
+          "description": "Calls down a shard of the fallen star at range 6 for 10 arcane damage in a 1-hex burst — always hits — and Burns survivors for 2 turns (3 damage at the start of each of their turns). Cooldown 3.",
           "fixedDamage": 7,
           "id": "en_boss_starfall",
           "name": "Starfall Cataclysm",
@@ -11946,13 +11858,13 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 2,
           "costType": "action",
           "damageType": "piercing",
-          "description": "Fires a spray of quills at range 4 for 5 damage — always hits — and Slows the target for 2 turns. Cooldown 2.",
+          "description": "Fires a spray of quills at range 4 for 5 damage — always hits — and the target Bleeds for 2 turns (3 damage at the start of each of its turns). Cooldown 2.",
           "fixedDamage": 5,
           "id": "en_quillbeast_volley",
           "name": "Quill Volley",
           "onHitCondition": {
             "duration": 2,
-            "id": "slowed"
+            "id": "bleeding"
           },
           "range": 4,
           "targetType": "enemy",
@@ -12018,13 +11930,13 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 2,
           "costType": "action",
           "damageType": "slashing",
-          "description": "Leaps at a target within 2 hexes for 7 damage — always hits — and Slows it for 1 turn. Cooldown 2.",
+          "description": "Leaps at a target within 2 hexes for 7 damage — always hits — and knocks it Prone for 1 turn (-2 damage on attacks). Cooldown 2.",
           "fixedDamage": 7,
           "id": "en_panther_pounce",
           "name": "Shadow Pounce",
           "onHitCondition": {
             "duration": 1,
-            "id": "slowed"
+            "id": "prone"
           },
           "range": 2,
           "targetType": "enemy",
@@ -12478,14 +12390,17 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 2,
           "costType": "action",
           "damageType": "arcane",
-          "description": "Drags the target 2 hexes closer with a gravity well at range 5 for 4 damage — always hits. Cooldown 3.",
-          "fixedDamage": 4,
+          "description": "Crushes the target in a gravity well at range 5 for 6 damage — always hits — and Ensnares it for 1 turn (cannot move). Cooldown 3.",
+          "fixedDamage": 6,
           "id": "en_inquisitor_gravity",
           "name": "Gravity Well",
-          "pullTarget": 2,
           "range": 5,
           "targetType": "enemy",
-          "vfxStyle": "aoe_void"
+          "vfxStyle": "aoe_void",
+          "applyCondition": {
+            "duration": 1,
+            "id": "ensnared"
+          }
         }
       ],
       "baseHp": 16,
@@ -12628,13 +12543,13 @@ window.TacticsEmbeddedDataBG3 = {
           "cooldown": 2,
           "costType": "action",
           "damageType": "slashing",
-          "description": "Slashes the tendons for 5 damage — always hits — and Slows the target for 2 turns on hit. Cooldown 2.",
+          "description": "Slashes the tendons for 5 damage — always hits — and the target Bleeds for 2 turns on hit (3 damage at the start of each of its turns). Cooldown 2.",
           "fixedDamage": 5,
           "id": "en_charger_hamstring",
           "name": "Hamstring",
           "onHitCondition": {
             "duration": 2,
-            "id": "slowed"
+            "id": "bleeding"
           },
           "vfxStyle": "slash_bleed"
         }
@@ -12703,13 +12618,13 @@ window.TacticsEmbeddedDataBG3 = {
           "aoeRadius": 1,
           "aoeType": "burst",
           "applyCondition": {
-            "duration": 2,
-            "id": "slowed"
+            "duration": 1,
+            "id": "ensnared"
           },
           "cooldown": 2,
           "costType": "action",
           "damageType": "arcane",
-          "description": "Collapses a void pocket in a 1-hex burst at range 5 for 6 damage — always hits — and Slows survivors for 2 turns. Cooldown 3.",
+          "description": "Collapses a void pocket in a 1-hex burst at range 5 for 6 damage — always hits — and Ensnares survivors for 1 turn (cannot move). Cooldown 3.",
           "fixedDamage": 6,
           "id": "en_spitter_collapse",
           "name": "Collapse",

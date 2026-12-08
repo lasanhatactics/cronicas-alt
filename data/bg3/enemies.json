@@ -19,13 +19,13 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "piercing",
-        "description": "Snaps at the tendons for 8 piercing damage \u2014 always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 2.",
+        "description": "Snaps at the tendons for 8 piercing damage \u2014 always hits, and the target Bleeds for 2 turns on hit (3 damage at the start of each of its turns). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_warg_hamstring",
         "name": "Hamstring Snap",
         "onHitCondition": {
           "duration": 2,
-          "id": "slowed"
+          "id": "bleeding"
         },
         "vfxStyle": "slash_bleed"
       }
@@ -310,13 +310,13 @@
         "cooldown": 3,
         "costType": "action",
         "damageType": "piercing",
-        "description": "Root-binding arrow for 8 piercing damage \u2014 always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 3.",
+        "description": "Root-binding arrow for 8 piercing damage \u2014 always hits, and Ensnares the target for 1 turn (cannot move). Cooldown 3.",
         "fixedDamage": 5,
         "id": "en_sylvan_pin_arrow",
         "name": "Root-Bind Arrow",
         "onHitCondition": {
-          "duration": 2,
-          "id": "slowed"
+          "duration": 1,
+          "id": "ensnared"
         },
         "vfxStyle": "arrow_shot"
       }
@@ -385,12 +385,12 @@
       {
         "applyCondition": {
           "duration": 2,
-          "id": "slowed"
+          "id": "poisoned"
         },
         "cooldown": 2,
         "costType": "action",
         "damageType": "shadow",
-        "description": "Bolt of meteor-blight at range 6 for 8 shadow damage \u2014 always hits, and Slows the target for 2 turns (-1 movement). Cooldown 2.",
+        "description": "Bolt of meteor-blight at range 6 for 8 shadow damage \u2014 always hits, and Poisons the target for 2 turns (2 damage at the start of each of their turns, and -2 damage dealt). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_shaman_curse",
         "name": "Meteor-Blight Bolt",
@@ -578,13 +578,13 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "cold",
-        "description": "Rakes the victim with freezing spectral claws at range 6 for 8 cold damage \u2014 always hits, and Slows the target for 2 turns on hit (-1 movement). Cooldown 2.",
+        "description": "Rakes the victim with freezing spectral claws at range 6 for 8 cold damage \u2014 always hits, and Weakens the target for 2 turns (-2 damage dealt). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_revenant_chill_touch",
         "name": "Grave-Chill Touch",
         "onHitCondition": {
           "duration": 2,
-          "id": "slowed"
+          "id": "weakened"
         },
         "range": 6,
         "targetType": "enemy",
@@ -823,14 +823,17 @@
         "cooldown": 2,
         "costType": "bonus",
         "damageType": "arcane",
-        "description": "Singularity grasp at range 6 for 8 arcane damage \u2014 always hits \u2014 and pulls the target 2 hexes closer. Cooldown 2.",
+        "description": "Singularity grasp at range 6 for 8 arcane damage \u2014 always hits \u2014 and Ensnares the target for 1 turn (gravity pins it in place). Cooldown 2.",
         "fixedDamage": 5,
-        "id": "en_boss_gravity_pull",
+        "id": "en_boss_singularity_grasp",
         "name": "Singularity Grasp",
-        "pullTarget": 2,
         "range": 6,
         "targetType": "enemy",
-        "vfxStyle": "aoe_void"
+        "vfxStyle": "aoe_void",
+        "applyCondition": {
+          "duration": 1,
+          "id": "ensnared"
+        }
       },
       {
         "applyCondition": {
@@ -868,12 +871,12 @@
         "aoeType": "burst",
         "applyCondition": {
           "duration": 2,
-          "id": "slowed"
+          "id": "burning"
         },
         "cooldown": 3,
         "costType": "action",
         "damageType": "arcane",
-        "description": "Calls down a shard of the fallen star at range 6 for 10 arcane damage in a 1-hex burst \u2014 always hits \u2014 and Slows survivors for 2 turns (-1 movement). Cooldown 3.",
+        "description": "Calls down a shard of the fallen star at range 6 for 10 arcane damage in a 1-hex burst \u2014 always hits \u2014 and Burns survivors for 2 turns (3 damage at the start of each of their turns). Cooldown 3.",
         "fixedDamage": 7,
         "id": "en_boss_starfall",
         "name": "Starfall Cataclysm",
@@ -933,13 +936,13 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "piercing",
-        "description": "Fires a spray of quills at range 4 for 5 damage \u2014 always hits \u2014 and Slows the target for 2 turns. Cooldown 2.",
+        "description": "Fires a spray of quills at range 4 for 5 damage \u2014 always hits \u2014 and the target Bleeds for 2 turns (3 damage at the start of each of its turns). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_quillbeast_volley",
         "name": "Quill Volley",
         "onHitCondition": {
           "duration": 2,
-          "id": "slowed"
+          "id": "bleeding"
         },
         "range": 4,
         "targetType": "enemy",
@@ -1005,13 +1008,13 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "slashing",
-        "description": "Leaps at a target within 2 hexes for 7 damage \u2014 always hits \u2014 and Slows it for 1 turn. Cooldown 2.",
+        "description": "Leaps at a target within 2 hexes for 7 damage \u2014 always hits \u2014 and knocks it Prone for 1 turn (-2 damage on attacks). Cooldown 2.",
         "fixedDamage": 7,
         "id": "en_panther_pounce",
         "name": "Shadow Pounce",
         "onHitCondition": {
           "duration": 1,
-          "id": "slowed"
+          "id": "prone"
         },
         "range": 2,
         "targetType": "enemy",
@@ -1465,14 +1468,17 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "arcane",
-        "description": "Drags the target 2 hexes closer with a gravity well at range 5 for 4 damage \u2014 always hits. Cooldown 3.",
-        "fixedDamage": 4,
+        "description": "Crushes the target in a gravity well at range 5 for 6 damage \u2014 always hits \u2014 and Ensnares it for 1 turn (cannot move). Cooldown 3.",
+        "fixedDamage": 6,
         "id": "en_inquisitor_gravity",
         "name": "Gravity Well",
-        "pullTarget": 2,
         "range": 5,
         "targetType": "enemy",
-        "vfxStyle": "aoe_void"
+        "vfxStyle": "aoe_void",
+        "applyCondition": {
+          "duration": 1,
+          "id": "ensnared"
+        }
       }
     ],
     "baseHp": 16,
@@ -1615,13 +1621,13 @@
         "cooldown": 2,
         "costType": "action",
         "damageType": "slashing",
-        "description": "Slashes the tendons for 5 damage \u2014 always hits \u2014 and Slows the target for 2 turns on hit. Cooldown 2.",
+        "description": "Slashes the tendons for 5 damage \u2014 always hits \u2014 and the target Bleeds for 2 turns on hit (3 damage at the start of each of its turns). Cooldown 2.",
         "fixedDamage": 5,
         "id": "en_charger_hamstring",
         "name": "Hamstring",
         "onHitCondition": {
           "duration": 2,
-          "id": "slowed"
+          "id": "bleeding"
         },
         "vfxStyle": "slash_bleed"
       }
@@ -1690,13 +1696,13 @@
         "aoeRadius": 1,
         "aoeType": "burst",
         "applyCondition": {
-          "duration": 2,
-          "id": "slowed"
+          "duration": 1,
+          "id": "ensnared"
         },
         "cooldown": 2,
         "costType": "action",
         "damageType": "arcane",
-        "description": "Collapses a void pocket in a 1-hex burst at range 5 for 6 damage \u2014 always hits \u2014 and Slows survivors for 2 turns. Cooldown 3.",
+        "description": "Collapses a void pocket in a 1-hex burst at range 5 for 6 damage \u2014 always hits \u2014 and Ensnares survivors for 1 turn (cannot move). Cooldown 3.",
         "fixedDamage": 6,
         "id": "en_spitter_collapse",
         "name": "Collapse",

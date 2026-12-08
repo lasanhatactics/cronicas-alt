@@ -243,14 +243,6 @@
       owner: 'Artificer',
       describe: c => `Exposed (${c.duration} turn${c.duration === 1 ? '' : 's'}): takes +2 damage from every attack!`
     },
-    slowed: {
-      name: 'Slowed',
-      icon: '🐌',
-      isDebuff: true,
-      color: '#38bdf8',
-      owner: 'Artificer',
-      describe: c => `Slowed (${c.duration} turn${c.duration === 1 ? '' : 's'}): -2 hexes of Movement!`
-    },
     hex_curse: {
       name: 'Hex Curse',
       icon: '🔮',
@@ -336,7 +328,7 @@
       icon: '⚔️',
       isDebuff: false,
       color: '#facc15',
-      describe: c => `Cutting Perimeter (${c.duration} turn${c.duration === 1 ? '' : 's'}): automatically wounds adjacent enemies for 9 slashing and slows movement!`
+      describe: c => `Cutting Perimeter (${c.duration} turn${c.duration === 1 ? '' : 's'}): automatically wounds adjacent enemies for 9 slashing and hamstrings them!`
     },
     raging: {
       name: 'Raging',
@@ -411,6 +403,35 @@
       owner: 'Demolisher',
       describe: c => `Burning (${c.duration} turn${c.duration === 1 ? '' : 's'}): loses 3 HP at the start of their turn!`
     },
+    // v3.5 Ascended: Karmic Debt (Karmic Archer) — stacks 1-3; her attacks
+    // deal +2 damage per stack. Karmic Shield — the next enemy that
+    // damages the marked ally gains 2 Karmic Debt (consumed on trigger).
+    // Starred (Starcaller) — a Constellation mark: when the 3rd Star is
+    // placed, all Stars detonate for 4 each.
+    karmic_debt: {
+      name: 'Karmic Debt',
+      icon: '⚖️',
+      isDebuff: true,
+      color: '#fde047',
+      owner: 'Karmic Archer',
+      describe: c => `Karmic Debt (${c.stacks || 1} stack${(c.stacks || 1) === 1 ? '' : 's'}, max 3): the Karmic Archer's attacks deal +2 damage per stack!`
+    },
+    karmic_shield: {
+      name: 'Karmic Shield',
+      icon: '🛡️',
+      isDebuff: false,
+      color: '#fde047',
+      owner: 'Karmic Archer',
+      describe: () => `Karmic Shield: the next enemy that damages this ally gains 2 Karmic Debt!`
+    },
+    starred: {
+      name: 'Starred',
+      icon: '⭐',
+      isDebuff: true,
+      color: '#fbbf24',
+      owner: 'Starcaller',
+      describe: c => `Starred: part of the Starcaller's Constellation — when the 3rd Star is placed, all Stars detonate for 4 damage each!`
+    },
     taunted: {
       name: 'Taunted',
       icon: '😤',
@@ -457,7 +478,7 @@
       isDebuff: true,
       color: '#ef4444',
       owner: 'Warrior',
-      describe: c => `Overheated (${c.duration} turn${c.duration === 1 ? '' : 's'}): cannot use Overclock. Slowed during the first turn of Overheated!`
+      describe: c => `Overheated (${c.duration} turn${c.duration === 1 ? '' : 's'}): cannot use Overclock. Weakened during the first turn of Overheated!`
     },
     reaction_denied: {
       name: 'Reaction Denied',
@@ -494,12 +515,12 @@
       describe: () => `Swiftness: +2 movement until the end of the arena!`
     },
     bulwark_stance: {
-      name: 'Bulwark Stance (DR 2, Immovable)',
+      name: 'Bulwark Stance (DR 2)',
       icon: '🛡️',
       isDebuff: false,
       color: '#94a3b8',
       owner: 'Warrior',
-      describe: () => `Bulwark Stance: DR 2 and cannot be moved until your next turn!`
+      describe: () => `Bulwark Stance: DR 2 until your next turn!`
     },
     // --- v3.5 Impure conditions (2026-12-07, IMPURE_DESIGN.md §1) ---
     terrified: {
@@ -630,6 +651,14 @@
       owner: 'Elf Oracle',
       describe: c => `Temporal Echo (${c.duration} turn${c.duration === 1 ? '' : 's'}): +${c.moveBonus || 3} movement!`
     },
+    dawn_wings: {
+      name: 'Wings of Dawn (+3 Movement)',
+      icon: '🪽',
+      isDebuff: false,
+      color: '#fde047',
+      owner: 'Aetherborn Dawnwing',
+      describe: c => `Wings of Dawn (${c.duration} turn${c.duration === 1 ? '' : 's'}): +${c.moveBonus || 3} movement!`
+    },
     aegis_stand: {
       name: 'Aegis Stand (nearby enemies -2 Damage)',
       icon: '🛡️',
@@ -676,6 +705,7 @@
     // effect toggles Radiance (allies heal 2) / Wrath (enemies take 3)
     // at the start of their turn (see applyZonesOnEnterOrStart).
     thorn_wall: { name: 'Thorn Wall', icon: '🌵', color: 'rgba(22, 163, 74, 0.34)', stroke: '#16a34a' },
+    root_wall: { name: 'Root Wall', icon: '🌿', color: 'rgba(22, 163, 74, 0.34)', stroke: '#16a34a' },
     radiant_well: { name: 'Radiant Well', icon: '☀️', color: 'rgba(253, 224, 71, 0.30)', stroke: '#fde047' }
   };
 
@@ -796,8 +826,6 @@
         case 'aoeRadius': copy.aoeRadius = (copy.aoeRadius || 0) + (up.delta || 0); break;
         case 'chainCount': copy.chainCount = (copy.chainCount || 1) + (up.delta || 0); break;
         case 'chargesPerArena': copy.chargesPerArena = (copy.chargesPerArena || 0) + (up.delta || 0); break;
-        case 'pullTarget': copy.pullTarget = (copy.pullTarget || 0) + (up.delta || 0); break;
-        case 'pushTarget': copy.pushTarget = (copy.pushTarget || 0) + (up.delta || 0); break;
         case 'moveHexes':
           // v3.5 Impure: Stalker Shadow Step T2 (+1 move hexes). Applies to
           // the ability's own moveHexes and to an effect's moveHexes.
@@ -862,6 +890,11 @@
           // reduction grows by delta.
           copy.reduceDamage = (copy.reduceDamage || 0) + (up.delta || 0);
           break;
+        case 'effectBaseDamage':
+          // v3.5 Ascended: Karmic Rebound upgrades — the reaction's base
+          // damage (2 + Debt stacks) grows by delta.
+          if (copy.effect?.baseDamage !== undefined) copy.effect = { ...copy.effect, baseDamage: copy.effect.baseDamage + (up.delta || 0) };
+          break;
         case 'woundedThreshold':
           copy.requiresSelfWounded = up.value;
           if (copy.bonusDamageWhenWounded) copy.bonusDamageWhenWounded = { ...copy.bonusDamageWhenWounded, threshold: up.value };
@@ -894,6 +927,11 @@
       ? [...heroData.learnedAbilities]
       : [hero.starterAbility].filter(Boolean);
     if (!learnedIds.includes(hero.starterAbility) && hero.starterAbility) learnedIds.unshift(hero.starterAbility);
+    // v3.5 Ascended: extra starters (Wildshaper Pounce, the Beast-form
+    // starter) are always learned, like the main starter.
+    for (const extra of hero.extraStarterAbilities || []) {
+      if (!learnedIds.includes(extra)) learnedIds.push(extra);
+    }
     const poolById = {};
     for (const a of hero.abilityPool || []) poolById[a.id] = a;
     const learnedAbilities = learnedIds
@@ -915,11 +953,21 @@
       fixedDamage: ba.fixedDamage,
       hpCost: ba.hpCost || 0,
       damageType: ba.damageType,
+      // v3.5 Ascended: the Karmic Archer's basic carries her per-Debt
+      // bonus (computePassiveBonus reads it per target).
+      bonusDamagePerConditionStacks: ba.bonusDamagePerConditionStacks || undefined,
       icon: ba.icon || undefined,
       vfxStyle: ba.vfxStyle || (isRanged ? 'projectile' : 'slash'),
       description: ba.description || `Action: ${ba.name} — always hits for ${ba.fixedDamage} damage. No cost.`
     };
     const actions = [basicAttackAction];
+    // v3.5 Ascended: Wildshaper — two form basics (Vine Lash / Savage
+    // Bite). The alternate basic rides on the derived data so Shapeshift
+    // can swap it (see doShapeshift); the unit starts in Woodfolk form.
+    const formBasics = hero.basicAttackBeast ? {
+      woodfolk: { name: ba.name, range: ba.range || 1, fixedDamage: ba.fixedDamage, damageType: ba.damageType, description: ba.description || '', vfxStyle: ba.vfxStyle || 'slash', icon: ba.icon || undefined, speed: hero.movement || 5 },
+      beast: { name: hero.basicAttackBeast.name, range: hero.basicAttackBeast.range || 1, fixedDamage: hero.basicAttackBeast.fixedDamage, damageType: hero.basicAttackBeast.damageType, description: hero.basicAttackBeast.description || '', vfxStyle: hero.basicAttackBeast.vfxStyle || 'slash', icon: hero.basicAttackBeast.icon || undefined, speed: (hero.movement || 5) + 1 }
+    } : null;
     // ALT redesign: skill-bar mechanic abilities (Overclock Core, Master
     // Brewer, Siege Mode) — always on the bar, never in the level-up pool.
     const skillBarAbilities = (hero.skillBarAbilities || []).map(a => ({ ...a, isSkillBar: true, sourceLabel: hero.name }));
@@ -976,6 +1024,7 @@
       fixedDamage: ba.fixedDamage,
       damageType: ba.damageType,
       basicAttack: basicAttackAction,
+      formBasics,
       abilities: allAbilities,
       abilityPool: (hero.abilityPool || []).map(a => ({ ...a })),
       learnedAbilities: learnedIds.slice(),
@@ -1004,6 +1053,8 @@
     const hero = db ? getHeroById(db, heroData.heroId) : null;
     if (!hero) return [];
     const learned = new Set(heroData.learnedAbilities && heroData.learnedAbilities.length ? heroData.learnedAbilities : [hero.starterAbility].filter(Boolean));
+    // v3.5 Ascended: extra starters (Wildshaper Pounce) are always learned.
+    for (const extra of hero.extraStarterAbilities || []) learned.add(extra);
     const tiers = heroData.abilityTiers || {};
     const options = [];
     for (const a of hero.abilityPool || []) {
@@ -1058,9 +1109,11 @@
     }
     if (kind === 'upgrade') {
       // ALT (2026-12-06): reactions are always "learned" — only pool
-      // abilities need the learned check.
+      // abilities need the learned check. v3.5 Ascended: extra starters
+      // (Wildshaper Pounce) count as learned too.
       const isReaction = !(hero.abilityPool || []).some(a => a.id === abilityId);
-      if (!isReaction && !heroData.learnedAbilities.includes(abilityId)) return { ok: false, reason: 'Ability not learned yet.' };
+      const isExtraStarter = (hero.extraStarterAbilities || []).includes(abilityId);
+      if (!isReaction && !isExtraStarter && !heroData.learnedAbilities.includes(abilityId)) return { ok: false, reason: 'Ability not learned yet.' };
       const cur = heroData.abilityTiers[abilityId] || 0;
       if (cur >= 2) return { ok: false, reason: 'Already at max tier (+2).' };
       heroData.abilityTiers[abilityId] = cur + 1;
@@ -1144,10 +1197,9 @@
       condImmunities: derived.condImmunities || [],
       resistTypes: derived.resistTypes || [],
       regenPerTurn: derived.regenPerTurn || 0,
-      // v3.5 Impure: Massive Frame is a {type:'stat_modifiers',
-      // knockbackImmune:true} passive — wire it onto the unit so
-      // pushTargetBackward / pullTargetToward / addOrRefreshCondition
-      // (Prone) can consult unit.knockbackImmune.
+      // v3.5 Impure: a {type:'stat_modifiers', knockbackImmune:true}
+      // passive (e.g. Massive Frame) — wire it onto the unit so
+      // addOrRefreshCondition (Prone) can consult unit.knockbackImmune.
       knockbackImmune: (derived.passives || []).some(p => {
         const effs = p?.effect?.type === 'compound' && Array.isArray(p.effect.effects) ? p.effect.effects : [p?.effect];
         return effs.some(e => e?.type === 'stat_modifiers' && e.knockbackImmune);
@@ -1160,6 +1212,10 @@
       concentration: null,
       charges,
       abilities: derived.abilities,
+      // v3.5 Ascended: Wildshaper — starts in Woodfolk form; Shapeshift
+      // swaps _form (and the basic attack) between the two form basics.
+      _form: derived.formBasics ? 'woodfolk' : undefined,
+      _formBasics: derived.formBasics || undefined,
       abilityPool: derived.abilityPool,
       learnedAbilities: derived.learnedAbilities,
       abilityTiers: derived.abilityTiers,
@@ -1304,6 +1360,65 @@
     return ill;
   }
 
+  // v3.5 — ELITE TITLES (2026-12-08): an elite is no longer just +10 HP.
+  // Each elite rolls ONE title that changes how you fight it. Titles reuse
+  // only passive/ability systems already wired in the engine (thorns, DR,
+  // auras, lifesteal, regen, apply-condition-on-hit, standard abilities) —
+  // no new hooks, and NO Slow/push/pull anywhere. The title is picked at
+  // instantiation (seeded Math.random in tests, so it varies run to run),
+  // shown in the unit's badge and passives, and stored on eliteTitle so
+  // the UI/tests can read it.
+  const ELITE_TITLES = [
+    {
+      id: 'thorned', name: 'Thorned',
+      description: 'Thorns: melee attackers that damage it take 3 damage back.',
+      passive: { name: 'Thorned Hide', description: 'Melee attackers that damage this elite take 3 damage back.', effect: { type: 'thorns', value: 3 } }
+    },
+    {
+      id: 'bulwark', name: 'Bulwark',
+      description: 'Ironclad: reduces physical damage taken by 1.',
+      passive: { name: 'Ironclad', description: 'Reduces physical damage taken by 1.', effect: { type: 'damage_reduction', value: 1, damageKinds: ['melee', 'ranged'] } }
+    },
+    {
+      id: 'warlord', name: 'Warlord',
+      description: 'Warlord aura: allies within 3 hexes deal +1 damage.',
+      passive: { name: 'Warlord Aura', description: 'Allies within 3 hexes deal +1 damage.', effect: { type: 'aura_stat_bonus', damageBonus: 1, radius: 3, target: 'allies' } }
+    },
+    {
+      id: 'withering', name: 'Withering',
+      description: 'Withering aura: heroes within 2 hexes deal −1 damage.',
+      passive: { name: 'Withering Aura', description: 'Heroes within 2 hexes deal −1 damage.', effect: { type: 'aura_damage_penalty', damagePenalty: 1, radius: 2, target: 'enemies' } }
+    },
+    {
+      id: 'bloodthirsty', name: 'Bloodthirsty',
+      description: 'Bloodthirsty: heals 2 HP whenever it deals damage.',
+      passive: { name: 'Bloodthirsty', description: 'Heals 2 HP whenever it deals damage.', effect: { type: 'lifesteal_on_hit', healFlat: 2 } }
+    },
+    {
+      id: 'venomous', name: 'Venomous',
+      description: 'Venomous: every hit Poisons the target for 2 turns (−2 damage dealt).',
+      passive: { name: 'Venomous', description: 'Every hit Poisons the target for 2 turns (−2 damage dealt).', effect: { type: 'apply_condition_on_hit', conditionId: 'poisoned', duration: 2 } }
+    },
+    {
+      id: 'regenerating', name: 'Regenerating',
+      description: 'Regenerating: restores 2 HP at the start of its turn.',
+      passive: { name: 'Regenerating', description: 'Restores 2 HP at the start of its turn.', effect: { type: 'stat_modifiers', regenPerTurn: 2 } },
+      regenPerTurn: 2
+    },
+    {
+      id: 'hexing', name: 'Hexing',
+      description: 'Hexing: casts Hex Bolt (range 5, 5 shadow damage, Weakens 2 turns).',
+      ability: {
+        id: 'elite_hex_bolt', name: 'Hex Bolt',
+        costType: 'action', cooldown: 2, range: 5, targetType: 'enemy',
+        fixedDamage: 5, damageType: 'shadow',
+        applyCondition: { id: 'weakened', duration: 2 },
+        description: 'Hurls a hexing bolt at range 5 for 5 shadow damage — always hits — and Weakens the target for 2 turns (−2 damage dealt). Cooldown 2.',
+        vfxStyle: 'aoe_void'
+      }
+    }
+  ];
+
   function instantiateEnemyForArena(template, level, idx, pos, isElite, hpScale = 1.0) {
     const rawHp = template.baseHp + template.hpPerLevel * (level - 1) + (isElite && !template.isMiniBoss && !template.isBoss ? 10 : 0);
     const maxHp = Math.max(10, Math.round(rawHp * hpScale));
@@ -1328,6 +1443,13 @@
       description: `Creature attack — always hits for ${fixedDamage} damage.`
     };
     const abilities = [basic, ...(template.abilities || []).map(x => ({ ...x }))];
+    // v3.5 elite titles: one random title per elite (bosses/mini-bosses
+    // keep their scripted kits). The title's ability joins the kit (the
+    // enemy AI already uses action specials and bonus abilities).
+    const eliteTitle = (isElite && !template.isMiniBoss && !template.isBoss)
+      ? ELITE_TITLES[Math.floor(Math.random() * ELITE_TITLES.length)]
+      : null;
+    if (eliteTitle?.ability) abilities.push({ ...eliteTitle.ability });
     // ALT balance (2026-12-06): Opportunity Attacks are AUTOMATIC, not a
     // reaction — no OA reaction is attached to enemies anymore.
     const reactions = [
@@ -1344,7 +1466,7 @@
       ? `FINAL BOSS • Lv ${level}`
       : template.isMiniBoss
       ? `MINI-BOSS • Lv ${level}`
-      : `${isElite ? 'ELITE • ' : ''}Lv ${level}`;
+      : `${isElite ? `ELITE • ${eliteTitle ? eliteTitle.name + ' • ' : ''}` : ''}Lv ${level}`;
     return {
       uid: `enemy_${idx}`,
       isBG3: true,
@@ -1359,6 +1481,8 @@
       ringColor: template.isBoss ? '#facc15' : isElite ? '#fb7185' : '#64748b',
       level,
       isElite: !!isElite || !!template.isMiniBoss || !!template.isBoss,
+      eliteTitle: eliteTitle ? eliteTitle.id : null,
+      eliteTitleName: eliteTitle ? eliteTitle.name : null,
       isMiniBoss: !!template.isMiniBoss,
       isBoss: !!template.isBoss,
       q: pos.q,
@@ -1372,6 +1496,7 @@
       knockbackImmune: !!template.knockbackImmune,
       ignoreDifficultTerrain: !!template.ignoreDifficultTerrain,
       baseSpeed: spd,
+      regenPerTurn: (template.regenPerTurn || 0) + (eliteTitle?.regenPerTurn || 0),
       sightRange: 11,
       initiative: template.isBoss ? 3 : template.isMiniBoss ? 2 : 1,
       movLeft: spd,
@@ -1394,6 +1519,7 @@
       reactions,
       passives: [
         ...(template.passives || []),
+        ...(eliteTitle?.passive ? [eliteTitle.passive] : []),
         ...reactions.filter(r => r.id !== 'react_opportunity').map(r => ({
           name: r.name,
           description: r.description || 'Special creature reaction.'
@@ -1837,8 +1963,9 @@
       existing.duration = Math.max(existing.duration, duration);
       if (condSpec.spellName) existing.spellName = condSpec.spellName;
       // ALT redesign: stacking conditions (Demolished, Overloaded) keep a
-      // stack count (max 3); re-applying adds 1 stack.
-      if (condSpec.id === 'demolished' || condSpec.id === 'overloaded') {
+      // stack count (max 3); re-applying adds 1 stack. v3.5 Ascended:
+      // Karmic Debt stacks the same way (max 3).
+      if (condSpec.id === 'demolished' || condSpec.id === 'overloaded' || condSpec.id === 'karmic_debt') {
         existing.stacks = Math.min(3, (existing.stacks || 1) + (condSpec.stacks || 1));
       }
       if (condSpec.taunterUid) existing.taunterUid = condSpec.taunterUid;
@@ -1848,7 +1975,7 @@
     } else {
       const rec = { id: condSpec.id, potency, duration, spellName: condSpec.spellName || null };
       if (condSpec.taunterUid) rec.taunterUid = condSpec.taunterUid;
-      if (condSpec.id === 'demolished' || condSpec.id === 'overloaded') rec.stacks = condSpec.stacks || 1;
+      if (condSpec.id === 'demolished' || condSpec.id === 'overloaded' || condSpec.id === 'karmic_debt') rec.stacks = condSpec.stacks || 1;
       if (condSpec.damageBonus !== undefined) rec.damageBonus = condSpec.damageBonus;
       if (condSpec.moveBonus !== undefined) rec.moveBonus = condSpec.moveBonus;
       if (condSpec.doomCount !== undefined) rec.doomCount = condSpec.doomCount;
@@ -2004,7 +2131,6 @@
     if (getCondition(unit, 'hasted')) spd += 2;
     if (getCondition(unit, 'raging')) spd += 1;
     if (getCondition(unit, 'hamstrung')) spd -= 1;
-    if (getCondition(unit, 'slowed')) spd -= 2; // ALT redesign: Slowed is -2 movement
     const adrenal = getCondition(unit, 'adrenal');
     if (adrenal) spd += adrenal.moveBonus || 2;
     const swift = getCondition(unit, 'swiftness');
@@ -2012,6 +2138,9 @@
     // v3.5 Ascended: Temporal Echo (Oracle) — +moveBonus movement.
     const temporalEcho = getCondition(unit, 'temporal_echo');
     if (temporalEcho) spd += temporalEcho.moveBonus || 3;
+    // v3.5 Ascended: Wings of Dawn (Dawnwing) — +moveBonus movement.
+    const dawnWings = getCondition(unit, 'dawn_wings');
+    if (dawnWings) spd += dawnWings.moveBonus || 3;
     if (getCondition(unit, 'ensnared')) return 0; // ALT redesign: Ensnared cannot move
     return Math.max(1, spd);
   }
@@ -2080,8 +2209,6 @@
       ability.effect?.type === 'war_banner' ||
       ability.effect?.type === 'call_beast' ||
       ability.effect?.type === 'revive_ally' ||
-      ability.effect?.type === 'pull_enemy' ||
-      ability.effect?.type === 'iron_challenge' ||
       ability.effect?.type === 'cleanse_allies' ||
       ability.effect?.type === 'second_wind' ||
       ability.effect?.type === 'teleport_and_hide' ||
@@ -2093,6 +2220,10 @@
       ability.effect?.type === 'sacred_bond_mark' ||
       ability.effect?.type === 'attune_well' ||
       ability.effect?.type === 'psychic_discharge' ||
+      ability.effect?.type === 'shapeshift' ||
+      ability.effect?.type === 'debt_transfer' ||
+      ability.effect?.type === 'karmic_cleanse' ||
+      ability.effect?.type === 'karmic_shield' ||
       ability.effect?.type === 'guardians_leap' ||
       ability.effect?.type === 'aegis_stand' ||
       ability.effect?.type === 'add_shield_self' ||
@@ -2125,7 +2256,7 @@
       ? ability.overheatedBonus.bonusDamage : 0;
     let mod = passiveFlat + passiveFixed + overloadFixed + hawkeyeFixed + blessedFixed + hexFixed + markFixed + overheatedBonusFixed - weakenedPenalty(caster);
     // v3.5 Ascended: Soaring Strike — +value if the caster moved >= hexes
-    // this turn (the push is applied in runAttackTargetLoop).
+    // this turn.
     if (ability.bonusDamageIfMoved && (caster.walkedThisTurn || 0) >= (ability.bonusDamageIfMoved.hexes || 3)) {
       mod += ability.bonusDamageIfMoved.value || 0;
     }
@@ -2320,13 +2451,33 @@
           }
         }
       }
+      // v3.5 Ascended: Falling Star (Starcaller reaction) — when an enemy
+      // within 5 hexes of her damages an ally, place a Star on the
+      // attacker. Same prompt/fire convention as Mental Aegis above
+      // (findSpecificReactionToFire — heroes must approve/arm it first).
+      if (state?.units && options.attacker && options.attacker.team !== target.team) {
+        const fsProtector = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
+          (u.reactions || []).some(r => r.effect?.type === 'falling_star' && r.trigger === 'on_ally_damaged' && Hex.hexDistance(u, options.attacker) <= (r.protectRange || 5) && isReactionUsableNow(u, r, state)));
+        if (fsProtector) {
+          const fr = fsProtector.reactions.find(r => r.effect?.type === 'falling_star');
+          const fired = findSpecificReactionToFire(fsProtector, fr.id, state, { expectedDamage: amount, attacker: options.attacker, ally: target });
+          if (fired) {
+            spendReactionCost(fsProtector, fr);
+            placeStar(state, fsProtector, options.attacker, vfxEvents);
+            if (state) state.logs.push(`⭐ ${fr.name}! ${fsProtector.name} charts a Star onto ${options.attacker.name} for striking ${target.name}!`);
+          }
+        }
+      }
     }
 
     if (amount <= 0) return { dealt: 0 };
 
     const hadAgathys = target.shield > 0 && !!getCondition(target, 'agathys');
     let remaining = amount;
-    if (target.shield > 0) {
+    // v3.5 Ascended: Transcendent Focus (Karmic Archer passive) — her
+    // attacks ignore Temp Shield entirely (the shield is not even touched).
+    const ignoreShield = options.attacker && passiveEffectsOfType(options.attacker, 'ignore_shield').length > 0;
+    if (target.shield > 0 && !ignoreShield) {
       const absorbed = Math.min(target.shield, remaining);
       target.shield -= absorbed;
       remaining -= absorbed;
@@ -2352,6 +2503,18 @@
       // The killing damage type is passed so Deathless Hunger can check its
       // radiant/fire exception (preventedByDamageTypes).
       if (dispatchMechanic(state, 'on_drop_to_zero', { unit: target, damageType: options.damageType, vfxEvents })) {
+        return { dealt: amount };
+      }
+      // v3.5 Ascended: Written in Stars (Starcaller passive) — the first
+      // time each arena she would be knocked out, she survives at 1 HP
+      // and all Stars detonate.
+      if (hasMechanic(target, 'constellation') && !target.mechanicUsedOnce?.written_in_stars) {
+        target.mechanicUsedOnce = target.mechanicUsedOnce || {};
+        target.mechanicUsedOnce.written_in_stars = true;
+        target.hp = 1;
+        if (state) state.logs.push(`⭐ Written in Stars! ${target.name} refuses to fall at 1 HP — and her Stars detonate!`);
+        if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: 'WRITTEN IN STARS!', color: '#fbbf24' });
+        detonateAllStars(state, target, vfxEvents);
         return { dealt: amount };
       }
       if (target.undyingOnce && !target.undyingUsed) {
@@ -2396,6 +2559,36 @@
       // attack loop's options). DoT ticks never feed (no attacker).
       if (!options.isDot && options.attacker.team !== target.team && hasMechanic(options.attacker, 'impending_doom') && getCondition(target, 'impending_doom')) {
         feedDoom(state, options.attacker, target, 1 + (options.doomFeedExtra || 0));
+      }
+      // v3.5 Ascended: Constellation (Starcaller) — damaging an enemy
+      // places a Star on it (max 1 per enemy, max 3 on the board); the
+      // 3rd Star detonates them all. Same convention as Doom feeding:
+      // only HP damage counts (remaining > 0), DoT and detonation damage
+      // never place Stars (no recursion).
+      if (!options.isDot && !options.isStarDetonation && options.attacker.team !== target.team && hasMechanic(options.attacker, 'constellation') && !target.dead && !target.knockedOut) {
+        placeStar(state, options.attacker, target, vfxEvents);
+      }
+      // v3.5 Ascended: Karmic Debt (Karmic Archer) — whenever an ENEMY
+      // deals damage that actually lands on HP, it gains 1 Karmic Debt
+      // (max 3, lasts until the end of the arena). Karmic Reflection:
+      // an enemy within 4 hexes of her that damages an ALLY gains 1
+      // extra Debt (2 total). Karmic Shield: the next enemy that damages
+      // a shield-marked ally gains 2 Debt and the mark is consumed.
+      // Same convention as Doom feeding above: only HP damage counts
+      // (remaining > 0); DoT, detonation and reaction damage never grant
+      // Debt.
+      if (!options.isDot && !options.isReactionDmg && options.attacker.team === 'enemies' && !target.dead && !target.knockedOut) {
+        const archer = state?.units?.find(u => u.team === 'heroes' && !u.dead && !u.knockedOut && hasMechanic(u, 'karmic_debt'));
+        if (archer) {
+          let n = 1;
+          if (target.team === 'heroes' && target.uid !== archer.uid && Hex.hexDistance(archer, options.attacker) <= 4) n = 2;
+          gainKarmicDebt(state, options.attacker, n, vfxEvents);
+        }
+        if (getCondition(target, 'karmic_shield')) {
+          target.conditions = (target.conditions || []).filter(c => c.id !== 'karmic_shield');
+          gainKarmicDebt(state, options.attacker, 2, vfxEvents);
+          if (state) state.logs.push(`⚖️ Karmic Shield! ${options.attacker.name} struck a shielded ally and gains 2 Karmic Debt!`);
+        }
       }
       // Phantasmal Killer — whenever the bearer deals damage to someone,
       // the bearer takes 4 damage (no attack = no damage). The recoil is
@@ -2476,7 +2669,7 @@
       // already looked up (its approval was consumed there — see
       // pendingCounterReact above).
       const anyDmgReact = !meleeReact ? (findReactionToFire(target, 'on_damaged', state, { expectedDamage: amount, attacker: options.attacker }) || pendingCounterReact) : null;
-      const retReact = meleeReact || (anyDmgReact && (anyDmgReact.damageDice || anyDmgReact.fixedDamage !== undefined || anyDmgReact.applyConditionToAttacker || anyDmgReact.effect?.type === 'mirror_swap') ? anyDmgReact : null);
+      const retReact = meleeReact || (anyDmgReact && (anyDmgReact.damageDice || anyDmgReact.fixedDamage !== undefined || anyDmgReact.applyConditionToAttacker || anyDmgReact.effect?.type === 'mirror_swap' || anyDmgReact.effect?.type === 'wild_reflex') ? anyDmgReact : null);
 
       if (retReact) {
         spendReactionCost(target, retReact);
@@ -2495,6 +2688,16 @@
           if (retReact.overloadStacksToAttacker) {
             applyOverloadStack(state, options.attacker, retReact.overloadStacksToAttacker, target, vfxEvents);
           }
+        } else if (retReact.effect?.type === 'wild_reflex') {
+          // v3.5 Ascended: Wild Reflex (Wildshaper) — when damaged, she
+          // shapeshifts (if able) and moves 2 hexes away from the
+          // attacker without provoking OAs (off-turn movement never
+          // provokes). The shapeshift heals 2 (Wild Heart). If she has
+          // nowhere to retreat to, the shapeshift still happens.
+          const shifted = doShapeshift(state, target, vfxEvents);
+          const slipped = moveAwayFromEnemy(state, target, options.attacker, retReact.effect.moveHexes || 2, vfxEvents);
+          if (state) state.logs.push(`🌿 ${retReact.name}! ${target.name} ${shifted ? 'shapeshifted and ' : ''}slipped away from ${options.attacker.name}${slipped ? '' : ' (nowhere to run)'}!`);
+          if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: '🌿 WILD REFLEX!', color: '#16a34a' });
         } else if (retReact.effect?.type === 'mirror_swap') {
           // v3.5 Ascended: Mirror Swap (Trickster) — he retreats up to 3
           // hexes (off-turn movement never provokes OAs) and his Illusion
@@ -2574,6 +2777,27 @@
               if (state) state.logs.push(`🛡️ ${ir.name}! ${interceptor.name} intercepted ${options.attacker.name} for ${rRes.dealt} damage!`);
               if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `↺ INTERCEPT -${rRes.dealt}!`, color: '#facc15' });
             }
+          }
+        }
+      }
+      // v3.5 Ascended: Karmic Rebound — when an enemy damages an ALLY
+      // within 4 hexes of the Karmic Archer, the attacker takes 2 + its
+      // Karmic Debt stacks (3-5). The Debt is counted AFTER the
+      // triggering attack's Debt gain, so the minimum is 3. Always
+      // prompts (Use/Save) like every reaction.
+      if (state?.units) {
+        const rebounder = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
+          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.effect?.type === 'karmic_rebound' && Hex.hexDistance(u, target) <= (r.protectRange || 4) && isReactionUsableNow(u, r, state)));
+        if (rebounder) {
+          const kr = rebounder.reactions.find(r => r.trigger === 'on_ally_damaged' && r.effect?.type === 'karmic_rebound' && isReactionUsableNow(rebounder, r, state));
+          const fired = findSpecificReactionToFire(rebounder, kr.id, state, { expectedDamage: amount, attacker: options.attacker, ally: target });
+          if (fired) {
+            spendReactionCost(rebounder, kr);
+            const debt = karmicDebtStacks(options.attacker);
+            const rebDmg = (kr.effect.baseDamage || 2) + debt;
+            const rRes = applyDamageToUnit(state, options.attacker, rebDmg, { attacker: rebounder, damageType: 'radiant', isReactionDmg: true, vfxEvents });
+            if (state) state.logs.push(`⚖️ ${kr.name}! ${rebounder.name} rebounded ${options.attacker.name} for ${rRes.dealt} damage (${kr.effect.baseDamage || 2} + ${debt} Debt)!`);
+            if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `↺ REBOUND -${rRes.dealt}!`, color: '#fde047' });
           }
         }
       }
@@ -2716,6 +2940,72 @@
       if (vfxEvents) vfxEvents.push({ type: 'heal', q: u.q, r: u.r, text: `+${hg} FEAST 🍖!`, color: '#a78bfa' });
     }
   }
+  // v3.5 Ascended — Karmic Debt (Karmic Archer mechanic): an enemy gains
+  // n Debt stacks (max 3, duration 99 = until the end of the arena).
+  // Returns the enemy's total stacks after the gain (0 if it could not
+  // gain — e.g. a debuff-immune target).
+  function gainKarmicDebt(state, enemy, n, vfxEvents) {
+    if (!enemy || enemy.dead || enemy.knockedOut || !n) return 0;
+    const before = (getCondition(enemy, 'karmic_debt')?.stacks || 0);
+    addOrRefreshCondition(enemy, { id: 'karmic_debt', duration: 99, stacks: n });
+    const after = (getCondition(enemy, 'karmic_debt')?.stacks || 0);
+    if (after > before) {
+      if (state) state.logs.push(`⚖️ ${enemy.name} gains ${after - before} Karmic Debt (${after}/3)!`);
+      if (vfxEvents) vfxEvents.push({ type: 'hit', q: enemy.q, r: enemy.r, text: `+${after - before} DEBT!`, color: '#fde047' });
+    }
+    return after;
+  }
+  function karmicDebtStacks(unit) {
+    return (getCondition(unit, 'karmic_debt')?.stacks || 0);
+  }
+  // v3.5 Ascended — Constellation (Starcaller mechanic): place a Star on
+  // an enemy (max 1 per enemy, max 3 on the board). When the 3rd Star is
+  // placed, ALL Stars detonate at once (4 damage each) and reset.
+  // Detonation damage is isDot + isStarDetonation so it never places
+  // Stars itself (no recursion) and never triggers thorns/reactions.
+  function countStars(state) {
+    if (!state?.units) return 0;
+    return state.units.filter(u => u.team !== 'heroes' && !u.dead && !u.knockedOut && getCondition(u, 'starred')).length;
+  }
+  function placeStar(state, starcaller, target, vfxEvents) {
+    if (!state || !starcaller || !target || target.dead || target.knockedOut) return false;
+    if (target.team === starcaller.team) return false;
+    if (getCondition(target, 'starred')) return false;
+    if (countStars(state) >= 3) return false;
+    addOrRefreshCondition(target, { id: 'starred', duration: 99 });
+    starcaller._starsPlaced = (starcaller._starsPlaced || 0) + 1;
+    if (state) state.logs.push(`⭐ ${starcaller.name} charts a Star onto ${target.name} (${countStars(state)}/3)!`);
+    if (vfxEvents) vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: '⭐ STAR!', color: '#fbbf24' });
+    if (countStars(state) >= 3) detonateAllStars(state, starcaller, vfxEvents);
+    return true;
+  }
+  function detonateAllStars(state, starcaller, vfxEvents) {
+    if (!state?.units) return 0;
+    const starred = state.units.filter(u => u.team !== 'heroes' && !u.dead && !u.knockedOut && getCondition(u, 'starred'));
+    if (!starred.length) return 0;
+    let n = 0;
+    for (const enemy of starred) {
+      enemy.conditions = (enemy.conditions || []).filter(c => c.id !== 'starred');
+      const res = applyDamageToUnit(state, enemy, 4, { attacker: starcaller, damageType: 'radiant', isDot: true, isStarDetonation: true, vfxEvents });
+      starcaller._detonationDamage = (starcaller._detonationDamage || 0) + (res.dealt || 0);
+      n++;
+      if (state) state.logs.push(`⭐ Constellation detonates! ${enemy.name} takes ${res.dealt} star damage!`);
+      if (vfxEvents) vfxEvents.push({ type: 'hit', q: enemy.q, r: enemy.r, text: `-${res.dealt} CONSTELLATION!`, color: '#fbbf24' });
+    }
+    starcaller._detonations = (starcaller._detonations || 0) + 1;
+    checkArenaEnd(state);
+    return n;
+  }
+  function detonateTargetStar(state, starcaller, target, vfxEvents) {
+    if (!state || !starcaller || !target || !getCondition(target, 'starred')) return 0;
+    target.conditions = (target.conditions || []).filter(c => c.id !== 'starred');
+    const res = applyDamageToUnit(state, target, 4, { attacker: starcaller, damageType: 'radiant', isDot: true, isStarDetonation: true, vfxEvents });
+    starcaller._detonationDamage = (starcaller._detonationDamage || 0) + (res.dealt || 0);
+    if (state) state.logs.push(`⭐ ${target.name}'s Star detonates for ${res.dealt} damage!`);
+    if (vfxEvents) vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: `-${res.dealt} STAR!`, color: '#fbbf24' });
+    checkArenaEnd(state);
+    return res.dealt || 0;
+  }
   // v3.5 Impure — Death Feast (Ghoulkin Fleshweaver): when ANY unit dies
   // (ally or enemy, pet or hero — but NOT a downed hero, which is not dead),
   // every living hero unit with mechanic 'blood_magic' (Fleshweaver) heals 4.
@@ -2735,6 +3025,55 @@
         const hg = healUnit(state, u, eff.value || eff.healFlat || 0, u);
         if (hg > 0 && state) state.logs.push(`🩸 Death Feast! ${u.name} feeds on the death and recovers +${hg} HP!`);
       }
+    }
+  }
+
+  // v3.5 Ascended — Shapeshift (Wildshaper mechanic): swap between
+  // Woodfolk form (ranged vines, range 4, speed 5) and Beast form (melee
+  // bite, range 1, +2 basic damage, speed 6). The basic attack fields,
+  // weapon and speed are swapped from the derived form basics; the
+  // speed applies from the next turn (beginUnitTurn resets movLeft from
+  // baseSpeed). Wild Heart: shapeshifting heals 2 HP.
+  function doShapeshift(state, caster, vfxEvents) {
+    if (!caster || !caster._formBasics) return false;
+    const next = caster._form === 'beast' ? 'woodfolk' : 'beast';
+    const fb = caster._formBasics[next];
+    if (!fb) return false;
+    caster._form = next;
+    caster.weapon = { name: fb.name, ranged: fb.range > 1 };
+    caster.weaponRange = fb.range;
+    caster.fixedDamage = fb.fixedDamage;
+    caster.damageType = fb.damageType;
+    caster.baseSpeed = fb.speed;
+    // The unit's basic attack action mirrors the new form (the skill bar
+    // and tooltips read it from here).
+    const basic = (caster.abilities || []).find(a => a.isBasicAttack);
+    if (basic) {
+      basic.name = fb.name;
+      basic.range = fb.range;
+      basic.fixedDamage = fb.fixedDamage;
+      basic.damageType = fb.damageType;
+      basic.description = fb.description;
+      basic.vfxStyle = fb.vfxStyle;
+      if (fb.icon) basic.icon = fb.icon;
+    }
+    const healed = healUnit(state, caster, 2, caster);
+    if (state) state.logs.push(`🌿 ${caster.name} shapeshifts into ${next === 'beast' ? 'Beast' : 'Woodfolk'} form${healed > 0 ? ` (+${healed} HP Wild Heart)` : ''}!`);
+    if (vfxEvents) vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: next === 'beast' ? 'BEAST FORM!' : 'WOODFOLK FORM!', color: '#16a34a' });
+    return true;
+  }
+  // v3.5 Ascended — Predator's Instinct (Wildshaper passive): her ABILITIES
+  // (not the basic attack) apply Bleeding (2 turns) in Beast form or
+  // Ensnared (1 turn) in Woodfolk form. Called from the attack loop and
+  // the leap handler, after the ability's own on-hit condition.
+  function applyPredatorInstinct(state, caster, target, ability) {
+    if (!caster || !target || !ability || ability.isBasicAttack) return;
+    if (!hasMechanic(caster, 'shapeshift')) return;
+    if (target.dead || target.knockedOut || target.team === caster.team) return;
+    if (caster._form === 'beast') {
+      addOrRefreshCondition(target, { id: 'bleeding', duration: 2 });
+    } else {
+      addOrRefreshCondition(target, { id: 'ensnared', duration: 1 });
     }
   }
 
@@ -2918,6 +3257,23 @@
     if (ability.id === 'skill_psychic_discharge' && (caster._aegisCharge || 0) <= 0) {
       return { ok: false, reason: 'No Aegis Charge stored yet — your shield must absorb damage first!' };
     }
+    // v3.5 Ascended: Wildshaper — form abilities only work in their form
+    // (a Beast ability cannot be used while in Woodfolk form and vice
+    // versa; shared abilities have no form field). The shapeshift
+    // skill-bar ability itself has no form restriction. Guarded on
+    // state?.units: the test driver calls canUseAbility with the
+    // arguments swapped (canUseAbility(st, hero, ab)), which makes
+    // state the hero object — never throw on that call.
+    if (caster._formBasics && ability.form && caster._form !== ability.form) {
+      return { ok: false, reason: `That ability only works in ${ability.form === 'beast' ? 'Beast' : 'Woodfolk'} form — shapeshift first!` };
+    }
+    // v3.5 Ascended: Karmic Volley / Debt Transfer need at least one
+    // enemy carrying Karmic Debt — with no Debt the volley would hit
+    // nothing and the transfer would have no source.
+    if (state?.units && (ability.effect?.type === 'karmic_volley' || ability.effect?.type === 'debt_transfer')) {
+      const hasDebt = state.units.some(u => u.team === 'enemies' && !u.dead && !u.knockedOut && getCondition(u, 'karmic_debt'));
+      if (!hasDebt) return { ok: false, reason: 'No enemy carries Karmic Debt yet!' };
+    }
     // v3.5 Ascended: Decoy's Call needs a living Illusion on the field.
     if (ability.effect?.type === 'decoy_call' && !findTricksterIllusion(state, caster)) {
       return { ok: false, reason: 'No Illusion on the field to move!' };
@@ -3082,53 +3438,6 @@
     applyZonesOnEnterOrStart(state, unit, vfxEvents, true);
   }
 
-  function pushTargetBackward(state, pusher, target, steps, vfxEvents) {
-    // v3 Dwarf Stoneform: ignore the first forced movement each round.
-    if (hasMechanic(target, 'dwarf_stoneform') && target._stoneformRound !== (state?.round || 1)) {
-      target._stoneformRound = state?.round || 1;
-      if (state) state.logs.push(`🪨 Stoneform! ${target.name} ignored the forced movement!`);
-      if (vfxEvents) vfxEvents.push({ type: 'miss', q: target.q, r: target.r, text: 'STONEFORM!', color: '#fde047' });
-      return;
-    }
-    if (getCondition(target, 'bulwark_stance')) {
-      if (state) state.logs.push(`🛡️ Bulwark Stance! ${target.name} cannot be moved!`);
-      if (vfxEvents) vfxEvents.push({ type: 'miss', q: target.q, r: target.r, text: 'BULWARK!', color: '#fde047' });
-      return;
-    }
-    if (target.knockbackImmune || hasMechanic(target, 'ignore_push')) {
-      if (state) state.logs.push(`🪨 Forged beneath the Mountain! ${target.name} is immune to Shove!`);
-      if (vfxEvents) vfxEvents.push({ type: 'miss', q: target.q, r: target.r, text: 'IMMUNE TO SHOVE!', color: '#fde047' });
-      return;
-    }
-    const dq = Math.sign(target.q - pusher.q);
-    const dr = Math.sign(target.r - pusher.r);
-    if (dq === 0 && dr === 0) return;
-
-    const colDmg = 3; // ALT fixed collision damage (was 1d4)
-    for (let s = 0; s < steps; s++) {
-      const nq = target.q + dq;
-      const nr = target.r + dr;
-      const nt = state.board.tiles.get(Hex.hexKey(nq, nr));
-      if (!nt || nt.blocked || getUnitAt(state, nq, nr, true)) {
-        const col = applyDamageToUnit(state, target, colDmg, { damageType: 'bludgeoning', attacker: pusher, vfxEvents });
-        const obsLabel = nt?.terrain === 'tree'
-          ? 'on the tree trunk'
-          : nt?.terrain === 'wall'
-          ? 'on the barricade'
-          : nt?.terrain === 'water'
-          ? 'on the rocky riverbank'
-          : 'on the obstacle';
-        state.logs.push(`💥 ${target.name} slammed ${obsLabel}, taking ${col.dealt} impact damage!`);
-        vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: `-${col.dealt} COLLISION`, color: '#fb923c' });
-        break;
-      }
-      target.q = nq;
-      target.r = nr;
-      applySurfaceOrHazardOnEnter(state, target, nt, vfxEvents);
-      if (target.knockedOut) break;
-    }
-    recomputeFogOfWar(state);
-  }
 
   // v3 Oracle Foreseen Paths: the save target loop, extracted from
   // executeAbility so a failed save can PAUSE for the player's reroll
@@ -3286,6 +3595,11 @@
             // ALT redesign: Warrior Overclocked payoff conditions.
             if (ability.overclockedApplyCondition && getCondition(caster, 'overclocked')) addOrRefreshCondition(target, ability.overclockedApplyCondition);
           }
+          // v3.5 Ascended: Predator's Instinct (Wildshaper passive) — her
+          // ABILITIES (not the basic attack) apply Bleeding (2 turns) in
+          // Beast form or Ensnared (1 turn) in Woodfolk form. Splash hits
+          // are excluded, like the other on-hit conditions above.
+          if (!isSplashHit && !ability.isBasicAttack) applyPredatorInstinct(state, caster, target, ability);
           // v3.5 Impure: passive on-hit effects (Hunter's Mark, Unstable Surge).
           applyOnHitPassives(state, caster, target, vfxEvents);
           // ALT redesign: Overload stacks (Chain Lightning, Storm Burst).
@@ -3316,14 +3630,6 @@
                 if (state) state.logs.push(`🔥 Overheated Whirlwind! ${adj.name} took ${sRes.dealt} heat damage!`);
               }
             }
-          }
-          if (ability.pushHexes) pushTargetBackward(state, caster, target, ability.pushHexes, vfxEvents);
-          if (ability.pushTarget && !target.knockedOut) pushTargetBackward(state, caster, target, ability.pushTarget, vfxEvents);
-          if (ability.pullTarget && !target.knockedOut) pullTargetToward(state, caster, target, ability.pullTarget, vfxEvents);
-          // v3.5 Ascended: Soaring Strike — push 1 hex when the caster
-          // moved 3+ hexes this turn (the +3 damage rides on the spec).
-          if (ability.pushIfMoved && !target.knockedOut && (caster.walkedThisTurn || 0) >= (ability.pushIfMoved.hexes || 3)) {
-            pushTargetBackward(state, caster, target, ability.pushIfMoved.push || 1, vfxEvents);
           }
           if (ability.chainTarget && !target.knockedOut) {
             // ALT redesign: Chain Lightning chains to up to chainCount
@@ -3737,7 +4043,11 @@
       // attack loop, so the damage is resolved here first via the standard
       // loop (conditions, splash, healOnKill, on-hit passives included),
       // then the side effect runs.
-      if ((eff.type === 'commanding_strike' || eff.type === 'leech' || eff.type === 'tracking_shot' || eff.type === 'grant_move_self') && (ability.fixedDamage || 0) > 0) {
+      // v3.5 Ascended: detonate_target_star (Starcaller Meteor/Comet),
+      // karmic_volley and consume_karmic_debt (Karmic Archer Volley /
+      // Retribution) are damage-first too — their side effects run after
+      // the hit lands.
+      if ((eff.type === 'commanding_strike' || eff.type === 'leech' || eff.type === 'tracking_shot' || eff.type === 'grant_move_self' || eff.type === 'karmic_volley' || eff.type === 'consume_karmic_debt' || eff.type === 'detonate_target_star') && (ability.fixedDamage || 0) > 0) {
         const dmgTarget = getUnitAt(state, targetHex.q, targetHex.r);
         const dmgHitUnits = [];
         for (const h of preview.hexes) {
@@ -3747,6 +4057,16 @@
         // v3.5 Impure: single-target splashDamage — add enemies adjacent
         // to the primary target as splash targets.
         addSplashTargets(state, caster, ability, dmgHitUnits, dmgTarget);
+        // v3.5 Ascended: Karmic Volley — the volley hits EVERY enemy
+        // carrying Karmic Debt within 6 (the single target chosen is only
+        // the aim point). Each target's per-stack bonus is computed by
+        // computePassiveBonus against its own Debt stacks.
+        if (eff.type === 'karmic_volley') {
+          dmgHitUnits.length = 0;
+          for (const u of state.units || []) {
+            if (u.team !== caster.team && !u.dead && !u.knockedOut && getCondition(u, 'karmic_debt') && Hex.hexDistance(caster, u) <= 6) dmgHitUnits.push(u);
+          }
+        }
         let dmgFirstBanner = '';
         if (dmgHitUnits.length > 0) {
           const wasStealthed = !!getCondition(caster, 'stealth');
@@ -3761,6 +4081,22 @@
           if (lh > 0) {
             state.logs.push(`🩸 ${caster.name} leeched +${lh} HP from ${dmgTarget?.name || 'the target'}!`);
             vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${lh} LEECH`, color: '#22c55e' });
+          }
+        } else if (eff.type === 'consume_karmic_debt') {
+          // v3.5 Ascended: Retribution — after the hit, ALL Karmic Debt
+          // on the target is consumed (removed); the per-stack bonus was
+          // already baked into the hit via computePassiveBonus.
+          if (dmgTarget && !dmgTarget.dead && !dmgTarget.knockedOut && getCondition(dmgTarget, 'karmic_debt')) {
+            const spent = karmicDebtStacks(dmgTarget);
+            dmgTarget.conditions = (dmgTarget.conditions || []).filter(c => c.id !== 'karmic_debt');
+            if (state) state.logs.push(`⚖️ Retribution! ${spent} Karmic Debt consumed from ${dmgTarget.name}!`);
+            if (vfxEvents) vfxEvents.push({ type: 'hit', q: dmgTarget.q, r: dmgTarget.r, text: `DEBT PAID!`, color: '#fde047' });
+          }
+        } else if (eff.type === 'detonate_target_star') {
+          // v3.5 Ascended: Meteor / Comet — after the hit, if the target
+          // is Starred, its Star detonates for 4 more damage.
+          if (dmgTarget && !dmgTarget.dead && !dmgTarget.knockedOut && getCondition(dmgTarget, 'starred')) {
+            detonateTargetStar(state, caster, dmgTarget, vfxEvents);
           }
         } else if (eff.type === 'tracking_shot') {
           if (dmgTarget && !dmgTarget.knockedOut && !dmgTarget.dead && getCondition(dmgTarget, 'beast_marked')) {
@@ -4049,10 +4385,14 @@
             recomputeFogOfWar(state);
           }
           const raw = (ability.fixedDamage || 0) + (eff.bonusDamageFlat || 0);
-          const rHit = applyDamageToUnit(state, target, raw, { attacker: caster, damageType: 'radiant', vfxEvents });
+          const rHit = applyDamageToUnit(state, target, raw, { attacker: caster, damageType: ability.damageType || 'radiant', vfxEvents });
           if (eff.knockProne) addOrRefreshCondition(target, { id: 'prone', duration: 1 });
-          // v3.5 Ascended: Heavenly Charge pushes the target 1 hex.
-          if (eff.pushTarget && !target.knockedOut && !target.dead) pushTargetBackward(state, caster, target, eff.pushTarget, vfxEvents);
+          // v3.5 Ascended: leaps bypass the normal attack loop, so apply
+          // the ability's on-hit condition here (Pounce: Bleeding 2) plus
+          // Predator's Instinct for the Wildshaper (Beast: Bleeding 2 —
+          // same condition, so it just refreshes the duration).
+          if (ability.onHitCondition && !target.knockedOut && !target.dead) addOrRefreshCondition(target, withTaunter(caster, ability.onHitCondition));
+          if (!target.knockedOut && !target.dead) applyPredatorInstinct(state, caster, target, ability);
           // v3.5 Ascended: Skyfall — a leap creates a Radiant Well at the
           // landing hex (one at a time; a new leap replaces the old Well).
           if (ability.createsRadiantWell) {
@@ -4310,32 +4650,6 @@
         caster.maxMovThisTurn = (caster.maxMovThisTurn || 0) + gm;
         state.logs.push(`💨 ${caster.name} gained +${gm} movement with ${ability.name}!`);
         vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${gm} MOV!`, color: '#4ade80' });
-      } else if (eff.type === 'pull_enemy') {
-        // v3.5 Impure: Lure — pull an enemy toward the caster. (For
-        // damaging abilities the pullTarget field is already applied by
-        // the attack loop; this effect type covers the damage-0 case.)
-        const peTarget = getUnitAt(state, targetHex.q, targetHex.r);
-        if (peTarget && peTarget.team !== caster.team) {
-          const pePull = eff.pullTarget || ability.pullTarget || 2;
-          const peMoved = pullTargetToward(state, caster, peTarget, pePull, vfxEvents);
-          state.logs.push(`🪝 ${caster.name} lured ${peTarget.name} ${peMoved} hex(es) closer with ${ability.name}!`);
-          vfxEvents.push({ type: 'hit', q: peTarget.q, r: peTarget.r, text: 'LURED!', color: '#38bdf8' });
-        }
-      } else if (eff.type === 'iron_challenge') {
-        // ALT redesign: Iron Challenge — pull 1 hex (2 while Overclocked);
-        // if the enemy ends adjacent, it Bleeds.
-        const pullHexes = (ability.pullTarget || 1) + (getCondition(caster, 'overclocked') ? 1 : 0);
-        const ironTarget = getUnitAt(state, targetHex.q, targetHex.r);
-        if (ironTarget && ironTarget.team !== caster.team) {
-          const moved = pullTargetToward(state, caster, ironTarget, pullHexes, vfxEvents);
-          if (Hex.hexDistance(caster, ironTarget) <= 1) {
-            addOrRefreshCondition(ironTarget, { id: 'bleeding', duration: 2 });
-            state.logs.push(`⛓️ ${caster.name} dragged ${ironTarget.name} adjacent with Iron Challenge — it Bleeds!`);
-          } else {
-            state.logs.push(`⛓️ ${caster.name} pulled ${ironTarget.name} ${moved} hex(es) with Iron Challenge!`);
-          }
-          vfxEvents.push({ type: 'hit', q: ironTarget.q, r: ironTarget.r, text: 'PULLED!', color: '#38bdf8' });
-        }
       } else if (eff.type === 'charge_strike') {
         // ALT balance (2026-12-06): Charge — move up to chargeHexes (3)
         // toward the target, stopping adjacent, then strike with the
@@ -4356,10 +4670,6 @@
                 : ability.onHitCondition;
               condName = addOrRefreshCondition(chTarget, condSpec);
             }
-            // v3.5 Ascended: Oathbound Charge pushes the target — the
-            // pushTarget field was data-only before, so Bull Rush's
-            // documented push 2 now works too.
-            if (ability.pushTarget && !chTarget.knockedOut && !chTarget.dead) pushTargetBackward(state, caster, chTarget, ability.pushTarget, vfxEvents);
             if (ability.overclockedApplyCondition && getCondition(caster, 'overclocked')) {
               addOrRefreshCondition(chTarget, ability.overclockedApplyCondition);
             }
@@ -4424,15 +4734,6 @@
           vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: 'SWAPPED!', color: '#4ade80' });
         } else {
           state.logs.push(`🌿 ${caster.name} had no ally to swap with for ${ability.name}.`);
-        }
-      } else if (eff.type === 'sky_hook') {
-        const ally = getUnitAt(state, targetHex.q, targetHex.r, false);
-        if (ally && ally.team === caster.team && ally.uid !== caster.uid) {
-          const pulled = pullTargetToward(state, caster, ally, eff.pullAlly || 3, vfxEvents);
-          state.logs.push(`🪝 ${caster.name} pulled ${ally.name} ${pulled} hex(es) closer with ${ability.name}!`);
-          vfxEvents.push({ type: 'heal', q: ally.q, r: ally.r, text: 'PULLED!', color: '#38bdf8' });
-        } else {
-          state.logs.push(`🪝 ${caster.name} had no ally to pull with ${ability.name}.`);
         }
       } else if (eff.type === 'grave_mist') {
         // Fallback if the applyBuff branch is ever removed: mist hides you.
@@ -4507,6 +4808,86 @@
           vfxEvents.push({ type: 'hit', q: pdTarget.q, r: pdTarget.r, text: `-${pdRes.dealt} DISCHARGE!`, color: '#60a5fa' });
           impacts.push({ uid: pdTarget.uid, q: pdTarget.q, r: pdTarget.r, isHit: true, isCrit: false });
           checkArenaEnd(state);
+        }
+      } else if (eff.type === 'shapeshift') {
+        // v3.5 Ascended: Shapeshift (Wildshaper skill bar, Bonus, no
+        // cooldown) — switch between Woodfolk and Beast form. The Bonus
+        // action itself is the once-per-turn limit.
+        doShapeshift(state, caster, vfxEvents);
+      } else if (eff.type === 'debt_transfer') {
+        // v3.5 Ascended: Debt Transfer — move ALL Karmic Debt from the
+        // most indebted OTHER enemy within 5 of the caster onto the
+        // targeted enemy (capped at 3 on the target). The target is the
+        // enemy to RECEIVE the Debt.
+        const targetUnit = getUnitAt(state, targetHex.q, targetHex.r);
+        if (targetUnit && targetUnit.team !== caster.team && !targetUnit.dead && !targetUnit.knockedOut) {
+          let source = null;
+          let best = 0;
+          for (const u of state.units || []) {
+            if (u.uid === targetUnit.uid || u.team !== 'enemies' || u.dead || u.knockedOut) continue;
+            if (Hex.hexDistance(caster, u) > 5) continue;
+            const s = karmicDebtStacks(u);
+            if (s > best) { best = s; source = u; }
+          }
+          if (source) {
+            source.conditions = (source.conditions || []).filter(c => c.id !== 'karmic_debt');
+            const after = gainKarmicDebt(state, targetUnit, best, vfxEvents);
+            if (state) state.logs.push(`⚖️ Debt Transfer! ${best} Karmic Debt moves from ${source.name} to ${targetUnit.name} (${after}/3)!`);
+          } else {
+            if (state) state.logs.push(`⚖️ Debt Transfer fizzles — no other enemy within 5 carries Karmic Debt!`);
+          }
+        }
+      } else if (eff.type === 'karmic_cleanse') {
+        // v3.5 Ascended: Karmic Cleanse — remove a condition from an ally
+        // within 5; the nearest enemy within 5 of the caster gains 1
+        // Karmic Debt. The Debt lands whenever the ability is used on a
+        // valid ally (even if the ally had nothing to cleanse); 'downed'
+        // is never cleansed.
+        const ally = getUnitAt(state, targetHex.q, targetHex.r, true);
+        if (ally && ally.team === caster.team && !ally.dead && !ally.knockedOut) {
+          const removable = (ally.conditions || []).filter(c => c.id !== 'downed');
+          if (removable.length) {
+            const removed = removable[0];
+            ally.conditions = ally.conditions.filter(c => c.id !== removed.id);
+            if (state) state.logs.push(`⚖️ Karmic Cleanse! ${caster.name} cleansed ${removed.id} from ${ally.name}!`);
+            vfxEvents.push({ type: 'heal', q: ally.q, r: ally.r, text: `CLEANSED!`, color: '#fde047' });
+          } else {
+            if (state) state.logs.push(`⚖️ Karmic Cleanse! ${ally.name} had no condition to cleanse — but the karma still lands!`);
+          }
+          let nearest = null;
+          let bestD = Infinity;
+          for (const u of state.units || []) {
+            if (u.team !== 'enemies' || u.dead || u.knockedOut) continue;
+            const d = Hex.hexDistance(caster, u);
+            if (d <= 5 && d < bestD) { bestD = d; nearest = u; }
+          }
+          if (nearest) gainKarmicDebt(state, nearest, 1, vfxEvents);
+        }
+      } else if (eff.type === 'karmic_shield') {
+        // v3.5 Ascended: Karmic Shield — an ally within 4 gains +6 Temp
+        // Shield and a Karmic Shield mark; the next enemy that damages
+        // that ally gains 2 Karmic Debt (the mark is consumed on trigger,
+        // see applyDamageToUnit).
+        const ally = getUnitAt(state, targetHex.q, targetHex.r, true) || caster;
+        ally.shield = Math.max(ally.shield || 0, eff.shieldFlat || 6);
+        addOrRefreshCondition(ally, { id: 'karmic_shield', duration: 99 });
+        if (state) state.logs.push(`⚖️ ${caster.name} shielded ${ally.name} with ${ability.name} (+${eff.shieldFlat || 6} Temp Shield, Karmic Shield)!`);
+        vfxEvents.push({ type: 'heal', q: ally.q, r: ally.r, text: `+${eff.shieldFlat || 6}🛡️ KARMA!`, color: '#fde047' });
+      } else if (eff.type === 'starfall') {
+        // v3.5 Ascended: Starfall — manual cash-in: detonate all current
+        // Stars immediately (4 each) and reset.
+        const n = detonateAllStars(state, caster, vfxEvents);
+        if (n > 0) {
+          state.logs.push(`⭐ ${caster.name} calls down the Starfall — ${n} Star${n === 1 ? '' : 's'} detonate!`);
+        } else {
+          state.logs.push(`⭐ ${caster.name} calls down the Starfall — but no Stars are on the board!`);
+        }
+      } else if (eff.type === 'star_map') {
+        // v3.5 Ascended: Star Map — place a Star on an enemy with no
+        // damage (a free Star; a 3rd Star detonates them all).
+        const smTarget = getUnitAt(state, targetHex.q, targetHex.r);
+        if (smTarget && smTarget.team !== caster.team && !smTarget.dead && !smTarget.knockedOut) {
+          placeStar(state, caster, smTarget, vfxEvents);
         }
       } else if (eff.type === 'decoy_call') {
         // v3.5 Ascended: Decoy's Call — move the Trickster's Illusion up
@@ -4663,21 +5044,6 @@
     // enemies adjacent to the primary target as splash targets.
     addSplashTargets(state, caster, ability, hitUnits, getUnitAt(state, targetHex.q, targetHex.r));
 
-    // v3.5 Impure: Lure — a damage-0 ability with only a top-level
-    // pullTarget and no effect type. Pull the target toward the caster
-    // WITHOUT dealing damage (the attack loop below would floor 0 damage
-    // to a 1-damage hit).
-    if (!ability.effect && (ability.fixedDamage || 0) === 0 && ability.pullTarget) {
-      const lureTarget = getUnitAt(state, targetHex.q, targetHex.r);
-      if (lureTarget && lureTarget.team !== caster.team) {
-        const lureMoved = pullTargetToward(state, caster, lureTarget, ability.pullTarget, vfxEvents);
-        state.logs.push(`🪝 ${caster.name} lured ${lureTarget.name} ${lureMoved} hex(es) closer with ${ability.name}!`);
-        vfxEvents.push({ type: 'hit', q: lureTarget.q, r: lureTarget.r, text: 'LURED!', color: '#38bdf8' });
-      }
-      checkArenaEnd(state);
-      return { ok: true, vfxEvents, anim: buildAbilityAnim(caster, ability, originHex, targetHex, preview.hexes, vfxStyle, `🪝 ${ability.name}`, impacts, vfxEvents) };
-    }
-
     let firstBanner = '';
     const hadOverload = !!getCondition(caster, 'arcane_overload');
 
@@ -4699,7 +5065,6 @@
         state.logs.push(`🦅 ${caster.name} → ${ability.name} on ${target.name}: ${res.dealt} damage!`);
         vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: `-${res.dealt}`, color: '#38bdf8' });
         impacts.push({ uid: target.uid, q: target.q, r: target.r, isHit: true });
-        if (aSpec.mod > 0 && getCondition(caster, 'arcane_overload') && !target.knockedOut) pushTargetBackward(state, caster, target, 1, vfxEvents);
         if (ability.onHitCondition) addOrRefreshCondition(target, withTaunter(caster, ability.onHitCondition));
         if (ability.applyCondition) addOrRefreshCondition(target, withTaunter(caster, ability.applyCondition));
         // v3.5 Impure: passive on-hit effects (Hunter's Mark, Unstable Surge).
@@ -5055,12 +5420,12 @@
     if (getCondition(unit, 'demolished')) {
       unit.conditions = unit.conditions.filter(c => c.id !== 'demolished');
     }
-    // ALT redesign: Overheated — Slowed during the first turn of Overheated.
+    // ALT redesign: Overheated — Weakened during the first turn of Overheated.
     const overheatedCond = getCondition(unit, 'overheated');
     if (overheatedCond && overheatedCond.firstTurn) {
       overheatedCond.firstTurn = false;
-      addOrRefreshCondition(unit, { id: 'slowed', duration: 1 });
-      if (state) state.logs.push(`🌡️ ${unit.name} is Overheated and Slowed while the core cools!`);
+      addOrRefreshCondition(unit, { id: 'weakened', duration: 1 });
+      if (state) state.logs.push(`🌡️ ${unit.name} is Overheated and Weakened while the core cools!`);
     }
     const curTile = state.board.tiles.get(Hex.hexKey(unit.q, unit.r));
     if (!unit.knockedOut && curTile?.surface === 'fire') {
@@ -5256,7 +5621,7 @@
       }
       unit.conditions = unit.conditions.filter(c => c.duration > 0);
       // ALT redesign: when Overclocked ends, the Warrior gains Overheated
-      // for 2 turns (Slowed during the first turn of Overheated).
+      // for 2 turns (Weakened during the first turn of Overheated).
       if (hadOverclocked && !getCondition(unit, 'overclocked')) {
         addOrRefreshCondition(unit, { id: 'overheated', duration: 2 });
         const oh = getCondition(unit, 'overheated');
@@ -5763,7 +6128,7 @@
     }
   }
 
-  // 7 EXPANDED Arena-Shaped Tactical Arenas (15×13 hexes!) Low-Magic: FORESTS, HILLS and CAVES!
+  // 12 EXPANDED Arena-Shaped Tactical Arenas (15×13 hexes!) Low-Magic: FORESTS, HILLS and CAVES!
   const BG3_ARENA_LAYOUTS = [
     {
       id: 'floresta_emboscada',
@@ -5960,6 +6325,171 @@
         { t: 'tree', p: [[-6, -1], [-3, -4], [0, -5], [0, 5], [6, 4], [-6, 5], [6, -2]] },
         { t: 'bush', p: [[-4, -3], [-4, 3], [-1, -1], [0, 2], [3, 0], [-3, 1], [3, -1]] },
         { t: 'rubble', p: [[1, 0], [3, -3], [-3, 2], [1, 3], [-1, -3]] }
+      ],
+      halfCols: 7,
+      halfRows: 6
+    },
+    {
+      // v3.5 (2026-12-08): a ruined ring-fort — low walls form a broken
+      // circle around an open plaza, with a single 1-hex gate north and
+      // south. Ranged fire crosses the low walls, but melee must funnel
+      // through the gates or flank all the way around the outside.
+      id: 'anfiteatro_ruinas',
+      name: 'Ruined Amphitheatre',
+      tacticalTag: 'Expanded Ruins (15×13) • Ring Fort, Two Gates & Open Plaza',
+      mapBg: 'assets/maps/map_ruins.jpg',
+      subBiome: 'hills',
+      wilderness: false,
+      heroSpawns: [
+        [-1, 5],
+        [0, 5],
+        [1, 5]
+      ],
+      enemySpawns: [
+        [0, -5],
+        [-2, -4],
+        [2, -4],
+        [-3, -5],
+        [3, -5]
+      ],
+      features: [
+        { t: 'wall', p: [[-4, -3], [-3, -3], [-2, -3], [-1, -3], [1, -3], [2, -3], [3, -3], [4, -3], [-4, 3], [-3, 3], [-2, 3], [-1, 3], [1, 3], [2, 3], [3, 3], [4, 3], [-5, -2], [-5, -1], [-5, 0], [-5, 1], [-5, 2], [5, -2], [5, -1], [5, 0], [5, 1], [5, 2]] },
+        { t: 'pillar', p: [[-5, -3], [5, -3], [-5, 3], [5, 3], [-2, 0], [2, 0], [-6, -5], [6, -5], [-6, 5], [6, 5]] },
+        { t: 'rubble', p: [[-1, -1], [1, 1], [-1, 1], [1, -1], [-3, -5], [3, -5]] },
+        { t: 'bush', p: [[-3, 1], [3, -1], [-6, 0], [6, 0], [0, -5], [0, 5]] }
+      ],
+      halfCols: 7,
+      halfRows: 6
+    },
+    {
+      // v3.5 (2026-12-08): two water channels split the board into three
+      // land strips; the only dry crossings are the fords — west channel
+      // at rows 0 and 4, east channel at rows -4 and 0. Melee must commit
+      // to a ford; ranged fights across the water.
+      id: 'delta_tres_ilhas',
+      name: 'Three-Ford Delta',
+      tacticalTag: 'Expanded Hills (15×13) • Twin Channels, Three Fords',
+      mapBg: 'assets/maps/map_wilderness.jpg',
+      subBiome: 'hills',
+      wilderness: true,
+      heroSpawns: [
+        [-6, 0],
+        [-6, -1],
+        [-6, 1]
+      ],
+      enemySpawns: [
+        [6, 0],
+        [5, -2],
+        [5, 2],
+        [6, -3],
+        [6, 3]
+      ],
+      features: [
+        { t: 'water', p: [[-2, -6], [-2, -5], [-2, -4], [-2, -3], [-2, -2], [-2, -1], [-2, 1], [-2, 2], [-2, 3], [-2, 5], [-2, 6], [2, -6], [2, -5], [2, -3], [2, -2], [2, -1], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6]] },
+        { t: 'pillar', p: [[0, -4], [0, 4], [-1, -2], [1, 2], [-4, -5], [4, 5]] },
+        { t: 'tree', p: [[-5, -4], [-4, 3], [4, -3], [5, 4], [-6, 5], [6, -5]] },
+        { t: 'bush', p: [[-3, 1], [3, -1], [-1, 3], [1, -3], [-4, -1], [4, 1]] },
+        { t: 'rubble', p: [[-2, 0], [2, 0], [-2, 4], [2, -4], [0, -1], [0, 1]] }
+      ],
+      halfCols: 7,
+      halfRows: 6
+    },
+    {
+      // v3.5 (2026-12-08): dense tree walls carve three horizontal lanes;
+      // the lanes connect only through gaps at columns -4, 0 and 4, plus a
+      // walled central gate at (0,0). Diagonal SW → NE advance — pick a
+      // lane, or pay to switch lanes mid-fight.
+      id: 'bosque_corredores',
+      name: 'Hedge Maze',
+      tacticalTag: 'Expanded Forest (15×13) • Three Lanes, Gated Crossings',
+      mapBg: 'assets/maps/map_forest.jpg',
+      subBiome: 'forest',
+      wilderness: true,
+      heroSpawns: [
+        [-6, 5],
+        [-5, 5],
+        [-6, 4]
+      ],
+      enemySpawns: [
+        [6, -5],
+        [5, -5],
+        [6, -4],
+        [4, -4],
+        [5, -3]
+      ],
+      features: [
+        { t: 'tree', p: [[-6, -2], [-5, -2], [-3, -2], [-2, -2], [-1, -2], [1, -2], [2, -2], [3, -2], [5, -2], [6, -2], [-6, 2], [-5, 2], [-3, 2], [-2, 2], [-1, 2], [1, 2], [2, 2], [3, 2], [5, 2], [6, 2]] },
+        { t: 'wall', p: [[0, -1], [0, 1]] },
+        { t: 'pillar', p: [[-3, 0], [3, 0], [-6, -5], [6, 5]] },
+        { t: 'bush', p: [[-5, -4], [5, 4], [-2, 5], [2, -5], [-6, 0], [6, 0]] },
+        { t: 'rubble', p: [[-1, -4], [1, 4], [0, -5], [0, 5], [-4, 0], [4, 0]] }
+      ],
+      halfCols: 7,
+      halfRows: 6
+    },
+    {
+      // v3.5 (2026-12-08): two solid pillar peaks (west and east) leave a
+      // narrow saddle at the centre column; ponds pinch the north and
+      // south edges. Diagonal SW → NE advance — through the saddle, or
+      // around a peak.
+      id: 'pico_duplo',
+      name: 'Twin Peaks Saddle',
+      tacticalTag: 'Expanded Hills (15×13) • Twin Peaks, Saddle Pass & Ponds',
+      mapBg: 'assets/maps/map_hills.jpg',
+      subBiome: 'hills',
+      wilderness: true,
+      heroSpawns: [
+        [-6, 4],
+        [-6, 5],
+        [-5, 5]
+      ],
+      enemySpawns: [
+        [6, -4],
+        [5, -5],
+        [6, -5],
+        [4, -4],
+        [5, -3]
+      ],
+      features: [
+        { t: 'pillar', p: [[-3, -2], [-3, -1], [-3, 0], [-3, 1], [-2, -1], [-2, 0], [-4, 0], [-2, 1], [3, -2], [3, -1], [3, 0], [3, 1], [2, -1], [2, 0], [4, 0], [2, 1]] },
+        { t: 'water', p: [[0, -5], [-1, -5], [1, -5], [0, 5], [1, 5], [-1, 5]] },
+        { t: 'wall', p: [[-1, -3], [1, -3], [-1, 3], [1, 3]] },
+        { t: 'tree', p: [[-6, -4], [6, 4], [-5, -2], [5, 2]] },
+        { t: 'bush', p: [[-4, 3], [4, -3], [0, -1], [0, 1]] },
+        { t: 'rubble', p: [[-1, 0], [1, 0], [0, -2], [0, 2], [-6, 0], [6, 0]] }
+      ],
+      halfCols: 7,
+      halfRows: 6
+    },
+    {
+      // v3.5 (2026-12-08): a cross of low walls quarters the board; the
+      // only crossing between quadrants is the 1-hex central plaza (0,0)
+      // or the long way around the wall ends. Diagonal SW → NE advance —
+      // the plaza is the chokepoint, the edges are the flank.
+      id: 'encruzilhada',
+      name: 'Crossroads',
+      tacticalTag: 'Expanded Hills (15×13) • Walled Cross, Central Plaza',
+      mapBg: 'assets/maps/map_order.jpg',
+      subBiome: 'hills',
+      wilderness: false,
+      heroSpawns: [
+        [-6, 5],
+        [-5, 5],
+        [-6, 4]
+      ],
+      enemySpawns: [
+        [6, -5],
+        [5, -5],
+        [6, -4],
+        [4, -4],
+        [5, -3]
+      ],
+      features: [
+        { t: 'wall', p: [[0, -5], [0, -4], [0, -3], [0, -2], [0, -1], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [-6, 0], [-5, 0], [-4, 0], [-3, 0], [-2, 0], [-1, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0]] },
+        { t: 'pillar', p: [[-1, -1], [1, -1], [-1, 1], [1, 1], [-6, -5], [6, 5]] },
+        { t: 'tree', p: [[-4, -4], [4, 4], [-4, 4], [4, -4]] },
+        { t: 'bush', p: [[-2, 3], [2, -3], [-3, -2], [3, 2]] },
+        { t: 'rubble', p: [[-2, -2], [2, 2], [-5, 2], [5, -2]] }
       ],
       halfCols: 7,
       halfRows: 6
@@ -6244,18 +6774,57 @@
     };
     const mk = (tpl, front, hpScale, isElite) => ({ tpl, front, hpScale, ...(isElite ? { isElite: true } : {}) });
     const waveScale = objective?.waveInitScale || 0.92;
-    // Composition: 2 front + 1 back/archer, + healer at Lv>=4, + extra
-    // front at Lv>=8; the first front is Elite at Lv>=2.
-    const specs = [
-      mk(pick('front'), true, 0.98, arenaLevel >= 2),
-      mk(pick('front'), true, 0.95),
-      mk(pick(['archer', 'back']), false, 0.95)
+    // v3.5 encounter variety (2026-12-08): every run rolls BOTH a warband
+    // SIZE and a COMPOSITION (formation), so no two arenas field the same
+    // fight. Difficulty swing is capped: opening warband is 3–6 enemies
+    // (Lv1 max 4, Lv≥4 max 5, Lv≥8 max 6 — the old fixed count was 3–5),
+    // at most 1 elite below Lv6, and a 2nd elite only at Lv≥6 in a 5+
+    // warband (30%). Formations with a healer only roll at Lv≥4.
+    const FORMATIONS = [
+      { id: 'warband', label: 'Warband', roles: ['front', 'front', 'archer'] },
+      { id: 'skirmish', label: 'Skirmish Line', roles: ['front', 'front', 'front', 'archer'] },
+      { id: 'ambush', label: 'Ambush Pack', roles: ['front', 'front', 'back', 'back'] },
+      { id: 'coven', label: 'Hexer Coven', roles: ['front', 'back', 'archer', 'healer'] },
+      { id: 'brutes', label: 'Brute Squad', roles: ['front', 'front', 'front', 'front'] },
+      { id: 'hunters', label: 'Hunter Pack', roles: ['front', 'archer', 'archer'] }
     ];
-    if (arenaLevel >= 4) {
-      const healer = pick('healer');
-      if (healer) specs.push(mk(healer, false, 0.95));
+    const maxSize = arenaLevel >= 8 ? 6 : arenaLevel >= 4 ? 5 : 4;
+    const availFormations = FORMATIONS.filter(f => arenaLevel >= 4 || !f.roles.includes('healer'));
+    const formation = availFormations[Math.floor(Math.random() * availFormations.length)] || FORMATIONS[0];
+    const roles = [...formation.roles];
+    const sizeRoll = Math.random();
+    const sizeDelta = sizeRoll < 0.25 ? -1 : sizeRoll < 0.75 ? 0 : 1;
+    const targetSize = Math.max(3, Math.min(maxSize, roles.length + sizeDelta));
+    while (roles.length > targetSize) {
+      // Trim a duplicated role (prefer a spare front); never drop the last front.
+      const frontCount = roles.filter(r => r === 'front').length;
+      let idx = -1;
+      for (let i = roles.length - 1; i >= 0; i--) {
+        if (roles[i] === 'front' && frontCount > 1) { idx = i; break; }
+      }
+      if (idx < 0) {
+        for (let i = roles.length - 1; i >= 0; i--) {
+          if (roles[i] !== 'front') { idx = i; break; }
+        }
+      }
+      if (idx < 0) idx = roles.length - 1;
+      roles.splice(idx, 1);
     }
-    if (arenaLevel >= 8) specs.push(mk(pick('front'), true, 0.95));
+    while (roles.length < targetSize) {
+      const fronts = roles.filter(r => r === 'front').length;
+      roles.push(fronts < 3 ? 'front' : (Math.random() < 0.5 ? 'archer' : 'back'));
+    }
+    // Elites: 1 at Lv≥2 (as before, on the first front); a 2nd only at
+    // Lv≥6 in a 5+ warband, on a later front.
+    const eliteCount = arenaLevel < 2 ? 0
+      : (arenaLevel >= 6 && roles.length >= 5 && Math.random() < 0.3 ? 2 : 1);
+    const frontIdx = roles.map((r, i) => (r === 'front' ? i : -1)).filter(i => i >= 0);
+    const eliteIdx = new Set(frontIdx.slice(0, eliteCount));
+    const specs = roles.map((role, i) => {
+      const tpl = pick(role === 'archer' || role === 'back' ? ['archer', 'back'] : role);
+      return mk(tpl, role === 'front', eliteIdx.has(i) && i === frontIdx[0] ? 0.98 : 0.95, eliteIdx.has(i));
+    });
+    const formationLabel = `${factionName} ${formation.label}`;
     if (objective?.type === 'waves') {
       return {
         formationLabel: `Opening Wave (1/${objective.totalWaves}) — ${factionName}`,
@@ -6263,7 +6832,7 @@
         specs: specs.slice(0, 3).map(x => ({ ...x, hpScale: waveScale }))
       };
     }
-    return { formationLabel: `${factionName} Warband`, enemyFactionId: factionId, specs };
+    return { formationLabel, enemyFactionId: factionId, specs };
   }
 
   function expandAndSortEnemySpawns(board, heroSpawns, baseSpawns, totalNeeded) {
@@ -6579,7 +7148,7 @@
   // computePassiveBonus returns extra FIXED damage for an attack; it is
   // wired into getAbilityRollSummarySpec (display + fixed attacks) and the
   // auto-hit branch of executeAbility.
-  const DEBUFF_CONDITIONS = ['sundered', 'slowed', 'bleeding', 'exposed', 'illuminated', 'hexed', 'hex_curse', 'poisoned', 'paralyzed', 'ensnared', 'hamstrung', 'prone', 'blinded', 'weakened', 'burning', 'taunted', 'corroded', 'demolished', 'asleep', 'overloaded', 'overheated', 'reaction_denied', 'terrified', 'irradiated', 'staggered', 'beast_marked', 'diseased', 'withered', 'hunted', 'impending_doom', 'phantasmal_killer']; // ALT: no 'frightened' — it maps to Weakened on application
+  const DEBUFF_CONDITIONS = ['sundered', 'bleeding', 'exposed', 'illuminated', 'hexed', 'hex_curse', 'poisoned', 'paralyzed', 'ensnared', 'hamstrung', 'prone', 'blinded', 'weakened', 'burning', 'taunted', 'corroded', 'demolished', 'asleep', 'overloaded', 'overheated', 'reaction_denied', 'terrified', 'irradiated', 'staggered', 'beast_marked', 'diseased', 'withered', 'hunted', 'impending_doom', 'phantasmal_killer', 'karmic_debt', 'starred']; // ALT: no 'frightened' — it maps to Weakened on application
   function isDebuffed(unit) {
     return !!unit?.conditions?.some(c => DEBUFF_CONDITIONS.includes(c.id));
   }
@@ -6625,8 +7194,23 @@
     let fixed = 0;
     const lvl = caster.level || 1;
     // ALT redesign: ability-level payoff bonuses (data-driven).
-    if (ability?.bonusDamageVsCondition && getCondition(target, ability.bonusDamageVsCondition.id)) {
+    // (minStacks variants are handled by the block below, not here.)
+    if (ability?.bonusDamageVsCondition && !ability.bonusDamageVsCondition.minStacks && getCondition(target, ability.bonusDamageVsCondition.id)) {
       fixed += ability.bonusDamageVsCondition.value || 0;
+    }
+    // v3.5 Ascended: bonusDamageVsCondition.minStacks — +value only when
+    // the target carries at least minStacks of the condition (Judgment:
+    // +3 at 3 Debt).
+    if (ability?.bonusDamageVsCondition?.minStacks) {
+      const cond = getCondition(target, ability.bonusDamageVsCondition.id);
+      if (cond && (cond.stacks || 1) >= ability.bonusDamageVsCondition.minStacks) fixed += ability.bonusDamageVsCondition.value || 0;
+    }
+    // v3.5 Ascended: bonusDamagePerConditionStacks — +value per stack of
+    // the condition on the target (Karmic Archer: +2 per Karmic Debt
+    // stack, on the basic attack and every damaging ability).
+    if (ability?.bonusDamagePerConditionStacks) {
+      const cond = getCondition(target, ability.bonusDamagePerConditionStacks.id);
+      if (cond) fixed += (ability.bonusDamagePerConditionStacks.value || 0) * (cond.stacks || 1);
     }
     // v3.5 Ascended: Ancient Wrath — +value vs any of several conditions
     // (Ensnared OR Bleeding).
@@ -6748,6 +7332,16 @@
       if ((caster.walkedThisTurn || 0) >= 3 && !caster._momentumUsed) flat += eff.value || 2;
     }
     flat += auraDamageBonus(state, caster);
+    // v3.5 Ascended: Guiding Light (Starcaller passive) — allies within 3
+    // hexes of a starred enemy deal +1 damage (the stars guide them).
+    // The Starcaller herself counts if she is in range.
+    if (state && caster.team === 'heroes') {
+      const hasStarcaller = state.units.some(u => u.team === 'heroes' && !u.dead && !u.knockedOut && hasMechanic(u, 'constellation'));
+      if (hasStarcaller) {
+        const nearStarred = state.units.some(u => u.team !== caster.team && !u.dead && !u.knockedOut && getCondition(u, 'starred') && Hex.hexDistance(caster, u) <= 3);
+        if (nearStarred) flat += 1;
+      }
+    }
     flat -= auraDamagePenaltyOn(state, caster);
     return flat;
   }
@@ -6755,42 +7349,6 @@
   // Pull a unit toward the puller by up to `hexes` hexes (Sparkbearer
   // magnetism, tendril hooks, sky hooks). Applies the pulled-damage /
   // cannot-move tree rules when the puller is a Sparkbearer.
-  function pullTargetToward(state, puller, target, hexes, vfxEvents) {
-    if (!state || !target || target.knockedOut || target.dead || !hexes) return 0;
-    // ALT redesign: Bulwark Stance — cannot be moved.
-    if (getCondition(target, 'bulwark_stance')) {
-      if (state) state.logs.push(`🛡️ Bulwark Stance! ${target.name} cannot be moved!`);
-      return 0;
-    }
-    // v3 Dwarf Stoneform: ignore the first forced movement (push or pull)
-    // each round (tracked per round; the dwarf's knockback immunity covers
-    // later ones).
-    if (hasMechanic(target, 'dwarf_stoneform') && target._stoneformRound !== (state.round || 1)) {
-      target._stoneformRound = state.round || 1;
-      if (state) state.logs.push(`🪨 Stoneform! ${target.name} ignored the forced pull!`);
-      return 0;
-    }
-    // v3.5 Impure: knockback immunity (Massive Frame) fully blocks pulls
-    // as well as pushes.
-    if (target.knockbackImmune || hasMechanic(target, 'ignore_push')) {
-      if (state) state.logs.push(`🪨 Forged beneath the Mountain! ${target.name} is immune to the pull!`);
-      return 0;
-    }
-    let moved = 0;
-    for (let i = 0; i < hexes; i++) {
-      const dq = Math.sign(puller.q - target.q);
-      const dr = Math.sign(puller.r - target.r);
-      if (dq === 0 && dr === 0) break;
-      const nq = target.q + dq;
-      const nr = target.r + dr;
-      const nt = state.board.tiles.get(Hex.hexKey(nq, nr));
-      if (!nt || nt.blocked || getUnitAt(state, nq, nr, true)) break;
-      target.q = nq; target.r = nr; moved++;
-      if (target.knockedOut || target.dead) break;
-    }
-    if (moved > 0) recomputeFogOfWar(state);
-    return moved;
-  }
   // Oracle Foreseen Paths: 2 charges per arena (4 with the Fate Mastery
   // tree rule). Lazy-init so units built before this fix still get charges.
   // Elf Aether Field: allies within 3 hexes of an Elf ignore difficult terrain.
@@ -6920,7 +7478,7 @@
   // the 6 enemy-faction mechanics (Pack Hunt, Purifying Light, Meteor
   // Corruption, Deathless Hunger, Feral Adaptation, Salvage Discipline),
   // plus per-enemy mechanics (v3.5: Corpse-Bloom Death Burst, hook
-  // 'on_death'), plus two generic stubs (revive_once, ignore_push). Deleted v3 handlers:
+  // 'on_death'), plus the generic revive_once stub. Deleted v3 handlers:
   // zone_control, rage_on_damage, rise_again (superseded by Deathless Hunger),
   // ambush, overclock (generic), orckin_crater_adaptation,
   // fleshweaver_adaptive_organs, ghoulkin_adaptive_feast,
@@ -6939,7 +7497,6 @@
       if (ctx.vfxEvents) ctx.vfxEvents.push({ type: 'heal', q: u.q, r: u.r, text: 'REVIVE ONCE! 1 HP', color: '#fde047' });
       return true;
     },
-    ignore_push() { return true; }, // consulted via hasMechanic in pushTargetBackward
     // ALT redesign: Demolish — each damaging attack applies 1 stack of
     // Demolished (max 3) to the target.
     demolish(state, ctx) {
@@ -7078,12 +7635,19 @@
     },
     // ---- Stubs: these mechanics are handled inline at their trigger point
     // (see the call sites), so dispatch is a no-op rather than a warning. ----
-    // Dwarf Stoneform is checked in pushTargetBackward / pullTargetToward /
-    // addOrRefreshCondition (it must answer "ignore this?" synchronously).
+    // Dwarf Stoneform is checked in addOrRefreshCondition (it must
+    // answer "ignore this?" synchronously).
     dwarf_stoneform() { return false; },
     // Natural Beasts Pack Hunt: +2 vs flanked, +2 after moving 4+ hexes —
     // computed in computePassiveBonus, not here.
     natural_beasts_pack_hunt() { return false; },
+    // v3.5 Ascended: Karmic Debt and Shapeshift are handled inline
+    // (Debt gain in applyDamageToUnit; Shapeshift in executeAbility);
+    // Constellation is handled inline (star placement in
+    // applyDamageToUnit). Stubs so dispatch never warns.
+    karmic_debt() { return false; },
+    shapeshift() { return false; },
+    constellation() { return false; },
     // Unnatural Beasts Meteor Corruption: blighted hexes are left behind
     // inline in executeMove (on_move) and damage on entry in
     // applySurfaceOrHazardOnEnter.
@@ -7302,6 +7866,9 @@
             } else if (Hex.hexDistance(protector, enemy) > 1) continue;
           }
           if (r.interceptStrike && !canReachAdjacentWithin(state, protector, enemy, 5)) continue;
+          // v3.5 Ascended: Karmic Rebound only answers when the damaged
+          // ally is within protectRange (4) of the Karmic Archer.
+          if (r.effect?.type === 'karmic_rebound' && Hex.hexDistance(protector, hero) > (r.protectRange || 4)) continue;
           const key = keyFor(protector, r);
           if (declined[key] || protector._reactionApprovedId === r.id) continue;
           return { unitUid: protector.uid, unitName: protector.name, reactionId: r.id, reactionName: r.name, description: r.description || '', trigger: 'on_ally_damaged', attackerUid: enemy.uid, attackerName: enemy.name, key };

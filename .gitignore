@@ -29,3 +29,4 @@ harness*.js
 
 # Raw art sources (kept local, never committed — same as Impure)
 assets/raw_ascended/
+assets/raw_enemies/
