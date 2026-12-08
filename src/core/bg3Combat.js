@@ -438,7 +438,7 @@
       isDebuff: true,
       color: '#facc15',
       owner: 'Guardian',
-      describe: c => `Taunted (${c.duration} turn${c.duration === 1 ? '' : 's'}): must attack the Guardian if able!`
+      describe: c => `Taunted (${c.duration} turn${c.duration === 1 ? '' : 's'}): must attack its taunter if able!`
     },
     corroded: {
       name: 'Corroded (+2 Physical Damage Taken)',
@@ -660,12 +660,12 @@
       describe: c => `Wings of Dawn (${c.duration} turn${c.duration === 1 ? '' : 's'}): +${c.moveBonus || 3} movement!`
     },
     aegis_stand: {
-      name: 'Aegis Stand (nearby enemies -2 Damage)',
+      name: 'Bulwark Stance (nearby enemies -2 Damage)',
       icon: '🛡️',
       isDebuff: false,
       color: '#60a5fa',
-      owner: 'Aetherborn Paragon',
-      describe: c => `Aegis Stand (${c.duration} turn${c.duration === 1 ? '' : 's'}): enemies within 3 hexes deal -2 damage!`
+      owner: 'Aetherborn Challenger',
+      describe: c => `Bulwark Stance (${c.duration} turn${c.duration === 1 ? '' : 's'}): enemies within 3 hexes deal -2 damage!`
     },
     sacred_bond: {
       name: 'Sacred Bond',
@@ -2243,6 +2243,7 @@
       ability.effect?.type === 'guardians_leap' ||
       ability.effect?.type === 'aegis_stand' ||
       ability.effect?.type === 'add_shield_self' ||
+      ability.effect?.type === 'rally_shield' ||
       ability.effect?.type === 'vanish' ||
       (ability.createZone && !ability.fixedDamage)
     ) {
@@ -2664,6 +2665,24 @@
       }
     }
 
+    // v3.5 Ascended: Daredevil (Challenger passive) — when a TAUNTED enemy
+    // damages him, gain 2 Temp Shield (the dare pays him back). Only when
+    // damage actually landed on HP (remaining > 0), only while he is still
+    // alive, and only if the attacker was taunted BY HIM (taunterUid matches
+    // — the Guardian's taunts do not feed the Challenger's shield). Reaction
+    // damage never triggers it. Additive shield (stacks with Shield Wall).
+    if (remaining > 0 && target.hp > 0 && options.attacker && !options.isReactionDmg) {
+      const atkTaunt = getCondition(options.attacker, 'taunted');
+      if (atkTaunt && atkTaunt.taunterUid === target.uid) {
+        for (const eff of passiveEffectsOfType(target, 'daredevil')) {
+          const shVal = eff.value || 2;
+          target.shield = (target.shield || 0) + shVal;
+          if (state) state.logs.push(`😤 Daredevil! ${target.name} gained +${shVal} Temp Shield from ${options.attacker.name}'s taunted blow!`);
+          if (vfxEvents) vfxEvents.push({ type: 'heal', q: target.q, r: target.r, text: `+${shVal}🛡️ DAREDEVIL!`, color: '#facc15' });
+        }
+      }
+    }
+
     // v3.5 Ascended: Thorn Armor (Briar Warden) — while the condition is
     // active, melee attackers take 3 damage back. Same shape as Thorns
     // above (melee only, only when damage actually landed on HP, reaction
@@ -2796,6 +2815,39 @@
               const rRes = applyDamageToUnit(state, options.attacker, ir.fixedDamage, { attacker: interceptor, damageType: ir.damageType || 'slashing', isReactionDmg: true, vfxEvents });
               if (state) state.logs.push(`🛡️ ${ir.name}! ${interceptor.name} intercepted ${options.attacker.name} for ${rRes.dealt} damage!`);
               if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `↺ INTERCEPT -${rRes.dealt}!`, color: '#facc15' });
+            }
+          }
+        }
+      }
+      // v3.5 Ascended: Stand Fast (Challenger reaction) — when an enemy
+      // damages an ALLY within 4 hexes, the Challenger teleports adjacent
+      // to the attacker (no attack — the point is positioning: he is now
+      // next to the attacker and can hit it on his own turn). Always
+      // prompts (Use/Save) like every reaction. Teleport is his own
+      // movement (not a push/pull). The prompt gate below only offers it
+      // when a free hex is adjacent to the attacker.
+      if (state?.units) {
+        const stander = state.units.find(u => u.team === target.team && u.uid !== target.uid && !u.knockedOut && !u.dead &&
+          (u.reactions || []).some(r => r.trigger === 'on_ally_damaged' && r.teleportIntercept && Hex.hexDistance(u, target) <= (r.protectRange || 4) && isReactionUsableNow(u, r, state)));
+        if (stander) {
+          const sr = stander.reactions.find(r => r.trigger === 'on_ally_damaged' && r.teleportIntercept && isReactionUsableNow(stander, r, state));
+          const fired = findSpecificReactionToFire(stander, sr.id, state, { expectedDamage: amount, attacker: options.attacker, ally: target });
+          if (fired) {
+            spendReactionCost(stander, sr);
+            // Teleport to the nearest free hex adjacent to the attacker
+            // (same selection as Guardian's Leap: nearest free neighbour).
+            let dest = null;
+            for (const n of Hex.hexNeighbors(options.attacker)) {
+              const t = state.board.tiles.get(Hex.hexKey(n.q, n.r));
+              if (t && !t.blocked && !getUnitAt(state, n.q, n.r, true)) {
+                if (!dest || Hex.hexDistance(stander, n) < Hex.hexDistance(stander, dest)) dest = n;
+              }
+            }
+            if (dest && !stander.knockedOut && !stander.dead) {
+              stander.q = dest.q; stander.r = dest.r;
+              recomputeFogOfWar(state);
+              if (state) state.logs.push(`🛡️ ${sr.name}! ${stander.name} teleported beside ${options.attacker.name}!`);
+              if (vfxEvents) vfxEvents.push({ type: 'hit', q: options.attacker.q, r: options.attacker.r, text: `↺ STAND FAST!`, color: '#facc15' });
             }
           }
         }
@@ -4964,13 +5016,13 @@
           vfxEvents.push({ type: 'heal', q: glAlly.q, r: glAlly.r, text: `+${eff.shieldFlat || 0}🛡️`, color: '#60a5fa' });
         }
       } else if (eff.type === 'aegis_stand') {
-        // v3.5 Ascended: Aegis Stand — +4 Temp Shield (adds) and the
-        // Aegis Stand condition for 2 turns: enemies within 3 hexes deal
-        // -2 damage (see auraDamagePenaltyOn).
+        // v3.5 Ascended: Aegis Stand / Bulwark Stance — +shieldFlat Temp
+        // Shield (adds) and the Aegis Stand condition for 2 turns: enemies
+        // within 3 hexes deal -2 damage (see auraDamagePenaltyOn).
         caster.shield = (caster.shield || 0) + (eff.shieldFlat || 0);
         addOrRefreshCondition(caster, { id: 'aegis_stand', duration: 2 });
-        state.logs.push(`🛡️ ${caster.name} took the Aegis Stand (+${eff.shieldFlat || 0} Temp Shield; nearby enemies deal -2 damage)!`);
-        vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: 'AEGIS STAND!', color: '#60a5fa' });
+        state.logs.push(`🛡️ ${caster.name} took ${ability.name} (+${eff.shieldFlat || 0} Temp Shield; nearby enemies deal -2 damage)!`);
+        vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: 'BULWARK!', color: '#60a5fa' });
       } else if (eff.type === 'add_shield_self') {
         // v3.5 Ascended: Mental Bulwark — ADD shield (stacks above the
         // Mental Shield mechanic's refresh-to-8 — the design explicitly
@@ -4978,6 +5030,21 @@
         caster.shield = (caster.shield || 0) + (eff.shieldFlat || 0);
         state.logs.push(`🧠 ${caster.name} raised his Mental Bulwark (+${eff.shieldFlat || 0} Temp Shield)!`);
         vfxEvents.push({ type: 'heal', q: caster.q, r: caster.r, text: `+${eff.shieldFlat || 0}🛡️`, color: '#60a5fa' });
+      } else if (eff.type === 'rally_shield') {
+        // v3.5 Ascended: Rally (Challenger) — all allies within range
+        // hexes of the caster (including the caster) gain shieldFlat Temp
+        // Shield (ADDITIVE — stacks with Daredevil and Shield Wall).
+        const rRange = eff.range || ability.range || 3;
+        const rShield = eff.shieldFlat || 2;
+        let rN = 0;
+        for (const al of (state.units || [])) {
+          if (al.team !== caster.team || al.dead || al.knockedOut) continue;
+          if (Hex.hexDistance(caster, al) > rRange) continue;
+          al.shield = (al.shield || 0) + rShield;
+          rN++;
+          vfxEvents.push({ type: 'heal', q: al.q, r: al.r, text: `+${rShield}🛡️ RALLY!`, color: '#60a5fa' });
+        }
+        if (state) state.logs.push(`🚩 ${caster.name} rallied the party with ${ability.name} (+${rShield} Temp Shield to ${rN} ${rN === 1 ? 'ally' : 'allies'} within ${rRange} hexes)!`);
       } else if (eff.type === 'vanish') {
         // v3.5 Ascended: Vanish — Disengaged (no OAs) + moveHexes of
         // movement this turn.
@@ -7894,6 +7961,15 @@
             } else if (Hex.hexDistance(protector, enemy) > 1) continue;
           }
           if (r.interceptStrike && !canReachAdjacentWithin(state, protector, enemy, 5)) continue;
+          // v3.5 Ascended: Stand Fast (Challenger) only answers when the
+          // damaged ally is within protectRange (4) and a free hex is
+          // adjacent to the attacker (otherwise the teleport has nowhere
+          // to go).
+          if (r.teleportIntercept) {
+            if (Hex.hexDistance(protector, hero) > (r.protectRange || 4)) continue;
+            const hasFree = Hex.hexNeighbors(enemy).some(n => { const t = state.board.tiles.get(Hex.hexKey(n.q, n.r)); return t && !t.blocked && !getUnitAt(state, n.q, n.r, true); });
+            if (!hasFree) continue;
+          }
           // v3.5 Ascended: Karmic Rebound only answers when the damaged
           // ally is within protectRange (4) of the Karmic Archer.
           if (r.effect?.type === 'karmic_rebound' && Hex.hexDistance(protector, hero) > (r.protectRange || 4)) continue;
