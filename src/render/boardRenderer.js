@@ -232,14 +232,21 @@
 
     // v3 issue #13: primary image if it loaded (or is still loading),
     // otherwise the unit's fallback image (same race as Warrior).
+    // v3.5 Ascended: Wildshaper — use the Beast-form art when she is in
+    // Beast form; fall back to the Woodfolk art if the Beast art is
+    // missing or broken, then to the generic fallback.
     _getUnitImage(unit, kind) {
-      const primary = kind === 'standee' ? unit.standee : unit.portrait;
-      const fallback = kind === 'standee' ? unit.standeeFallback : unit.portraitFallback;
-      const broken = this._brokenImages && this._brokenImages.has(primary);
-      const img = this._getImage(primary);
-      if (broken && fallback) return this._getImage(fallback);
-      if (img && img.complete && img.naturalWidth === 0 && fallback) return this._getImage(fallback);
-      return img;
+      const beast = unit._form === 'beast' ? (kind === 'standee' ? unit.beastStandee : unit.beastPortrait) : null;
+      const normal = kind === 'standee' ? unit.standee : unit.portrait;
+      const generic = kind === 'standee' ? unit.standeeFallback : unit.portraitFallback;
+      const chain = [beast, normal, generic].filter(Boolean);
+      for (const path of chain) {
+        if (this._brokenImages && this._brokenImages.has(path)) continue;
+        const img = this._getImage(path);
+        if (img && img.complete && img.naturalWidth === 0) continue;
+        if (img) return img;
+      }
+      return this._getImage(chain[chain.length - 1]);
     }
 
     spawnFloatingEvents(events) {

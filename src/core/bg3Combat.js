@@ -430,7 +430,7 @@
       isDebuff: true,
       color: '#fbbf24',
       owner: 'Starcaller',
-      describe: c => `Starred: part of the Starcaller's Constellation — when the 3rd Star is placed, all Stars detonate for 4 damage each!`
+      describe: c => `Starred (${c.stacks || 1} stack${(c.stacks || 1) === 1 ? '' : 's'}, max 3): part of the Starcaller's Constellation — Stars stack on one enemy; when 3 total Stars are on the board, all detonate for 4 damage each!`
     },
     taunted: {
       name: 'Taunted',
@@ -787,14 +787,20 @@
         portrait: hero.portrait,
         standee: hero.standee,
         portraitFallback: 'assets/portraits/hero_artificer.jpg',
-        standeeFallback: 'assets/standees/hero_artificer.png'
+        standeeFallback: 'assets/standees/hero_artificer.png',
+        // v3.5 Ascended: Wildshaper — Beast-form art (used when _form
+        // === 'beast'); undefined for every other hero.
+        beastPortrait: hero.beastPortrait || undefined,
+        beastStandee: hero.beastStandee || undefined
       };
     }
     return {
       portrait: 'assets/portraits/hero_artificer.jpg',
       standee: 'assets/standees/hero_artificer.png',
       portraitFallback: 'assets/portraits/hero_artificer.jpg',
-      standeeFallback: 'assets/standees/hero_artificer.png'
+      standeeFallback: 'assets/standees/hero_artificer.png',
+      beastPortrait: undefined,
+      beastStandee: undefined
     };
   }
 
@@ -1012,6 +1018,10 @@
       standee: visuals.standee,
       portraitFallback: visuals.portraitFallback,
       standeeFallback: visuals.standeeFallback,
+      // v3.5 Ascended: Wildshaper — Beast-form art (used when _form
+      // === 'beast'); undefined for every other hero.
+      beastPortrait: visuals.beastPortrait || undefined,
+      beastStandee: visuals.beastStandee || undefined,
       color: hero.color,
       ringColor: hero.color,
       maxHp,
@@ -1156,6 +1166,10 @@
       standee: visuals.standee,
       portraitFallback: visuals.portraitFallback,
       standeeFallback: visuals.standeeFallback,
+      // v3.5 Ascended: Wildshaper — Beast-form art (used when _form
+      // === 'beast'); undefined for every other hero.
+      beastPortrait: visuals.beastPortrait || undefined,
+      beastStandee: visuals.beastStandee || undefined,
       color: hero.color,
       ringColor: hero.color,
       level: heroData.level || 1,
@@ -1964,8 +1978,10 @@
       if (condSpec.spellName) existing.spellName = condSpec.spellName;
       // ALT redesign: stacking conditions (Demolished, Overloaded) keep a
       // stack count (max 3); re-applying adds 1 stack. v3.5 Ascended:
-      // Karmic Debt stacks the same way (max 3).
-      if (condSpec.id === 'demolished' || condSpec.id === 'overloaded' || condSpec.id === 'karmic_debt') {
+      // Karmic Debt stacks the same way (max 3). v3.5 Ascended: Starred
+      // stacks the same way (max 3 on one enemy) so the Starcaller can
+      // detonate by stacking Stars on a single target.
+      if (condSpec.id === 'demolished' || condSpec.id === 'overloaded' || condSpec.id === 'karmic_debt' || condSpec.id === 'starred') {
         existing.stacks = Math.min(3, (existing.stacks || 1) + (condSpec.stacks || 1));
       }
       if (condSpec.taunterUid) existing.taunterUid = condSpec.taunterUid;
@@ -1975,7 +1991,7 @@
     } else {
       const rec = { id: condSpec.id, potency, duration, spellName: condSpec.spellName || null };
       if (condSpec.taunterUid) rec.taunterUid = condSpec.taunterUid;
-      if (condSpec.id === 'demolished' || condSpec.id === 'overloaded' || condSpec.id === 'karmic_debt') rec.stacks = condSpec.stacks || 1;
+      if (condSpec.id === 'demolished' || condSpec.id === 'overloaded' || condSpec.id === 'karmic_debt' || condSpec.id === 'starred') rec.stacks = condSpec.stacks || 1;
       if (condSpec.damageBonus !== undefined) rec.damageBonus = condSpec.damageBonus;
       if (condSpec.moveBonus !== undefined) rec.moveBonus = condSpec.moveBonus;
       if (condSpec.doomCount !== undefined) rec.doomCount = condSpec.doomCount;
@@ -2561,11 +2577,15 @@
         feedDoom(state, options.attacker, target, 1 + (options.doomFeedExtra || 0));
       }
       // v3.5 Ascended: Constellation (Starcaller) — damaging an enemy
-      // places a Star on it (max 1 per enemy, max 3 on the board); the
-      // 3rd Star detonates them all. Same convention as Doom feeding:
-      // only HP damage counts (remaining > 0), DoT and detonation damage
-      // never place Stars (no recursion).
-      if (!options.isDot && !options.isStarDetonation && options.attacker.team !== target.team && hasMechanic(options.attacker, 'constellation') && !target.dead && !target.knockedOut) {
+      // places a Star on it (Stars stack up to 3 on one enemy, max 3
+      // total on the board); the 3rd Star detonates them all. Same
+      // convention as Doom feeding: only HP damage counts (remaining > 0),
+      // DoT and detonation damage never place Stars (no recursion).
+      // Exception: an ability whose effect CONSUMES a Star (Meteor's
+      // detonate_target_star) does not place one from its own hit — otherwise
+      // Meteor could never net-consume a Star, and at 2 stacks its own hit
+      // would trigger the full detonation instead of a single Star.
+      if (!options.isDot && !options.isStarDetonation && options.attacker.team !== target.team && hasMechanic(options.attacker, 'constellation') && !target.dead && !target.knockedOut && options.ability?.effect?.type !== 'detonate_target_star') {
         placeStar(state, options.attacker, target, vfxEvents);
       }
       // v3.5 Ascended: Karmic Debt (Karmic Archer) — whenever an ENEMY
@@ -2959,20 +2979,22 @@
     return (getCondition(unit, 'karmic_debt')?.stacks || 0);
   }
   // v3.5 Ascended — Constellation (Starcaller mechanic): place a Star on
-  // an enemy (max 1 per enemy, max 3 on the board). When the 3rd Star is
-  // placed, ALL Stars detonate at once (4 damage each) and reset.
-  // Detonation damage is isDot + isStarDetonation so it never places
-  // Stars itself (no recursion) and never triggers thorns/reactions.
+  // an enemy. Stars STACK up to 3 on one enemy (max 3 total on the board).
+  // When the 3rd Star is placed, ALL Stars detonate at once (4 damage per
+  // Star) and reset. Detonation damage is isDot + isStarDetonation so it
+  // never places Stars itself (no recursion) and never triggers
+  // thorns/reactions.
   function countStars(state) {
     if (!state?.units) return 0;
-    return state.units.filter(u => u.team !== 'heroes' && !u.dead && !u.knockedOut && getCondition(u, 'starred')).length;
+    return state.units
+      .filter(u => u.team !== 'heroes' && !u.dead && !u.knockedOut && getCondition(u, 'starred'))
+      .reduce((n, u) => n + ((getCondition(u, 'starred')?.stacks) || 1), 0);
   }
   function placeStar(state, starcaller, target, vfxEvents) {
     if (!state || !starcaller || !target || target.dead || target.knockedOut) return false;
     if (target.team === starcaller.team) return false;
-    if (getCondition(target, 'starred')) return false;
     if (countStars(state) >= 3) return false;
-    addOrRefreshCondition(target, { id: 'starred', duration: 99 });
+    addOrRefreshCondition(target, { id: 'starred', duration: 99, stacks: 1 });
     starcaller._starsPlaced = (starcaller._starsPlaced || 0) + 1;
     if (state) state.logs.push(`⭐ ${starcaller.name} charts a Star onto ${target.name} (${countStars(state)}/3)!`);
     if (vfxEvents) vfxEvents.push({ type: 'hit', q: target.q, r: target.r, text: '⭐ STAR!', color: '#fbbf24' });
@@ -2985,11 +3007,12 @@
     if (!starred.length) return 0;
     let n = 0;
     for (const enemy of starred) {
+      const stacks = (getCondition(enemy, 'starred')?.stacks) || 1;
       enemy.conditions = (enemy.conditions || []).filter(c => c.id !== 'starred');
-      const res = applyDamageToUnit(state, enemy, 4, { attacker: starcaller, damageType: 'radiant', isDot: true, isStarDetonation: true, vfxEvents });
+      const res = applyDamageToUnit(state, enemy, 4 * stacks, { attacker: starcaller, damageType: 'radiant', isDot: true, isStarDetonation: true, vfxEvents });
       starcaller._detonationDamage = (starcaller._detonationDamage || 0) + (res.dealt || 0);
-      n++;
-      if (state) state.logs.push(`⭐ Constellation detonates! ${enemy.name} takes ${res.dealt} star damage!`);
+      n += stacks;
+      if (state) state.logs.push(`⭐ Constellation detonates! ${enemy.name} takes ${res.dealt} star damage (${stacks} Star${stacks === 1 ? '' : 's'})!`);
       if (vfxEvents) vfxEvents.push({ type: 'hit', q: enemy.q, r: enemy.r, text: `-${res.dealt} CONSTELLATION!`, color: '#fbbf24' });
     }
     starcaller._detonations = (starcaller._detonations || 0) + 1;
@@ -2998,7 +3021,12 @@
   }
   function detonateTargetStar(state, starcaller, target, vfxEvents) {
     if (!state || !starcaller || !target || !getCondition(target, 'starred')) return 0;
-    target.conditions = (target.conditions || []).filter(c => c.id !== 'starred');
+    const stacks = (getCondition(target, 'starred')?.stacks) || 1;
+    if (stacks <= 1) {
+      target.conditions = (target.conditions || []).filter(c => c.id !== 'starred');
+    } else {
+      getCondition(target, 'starred').stacks = stacks - 1;
+    }
     const res = applyDamageToUnit(state, target, 4, { attacker: starcaller, damageType: 'radiant', isDot: true, isStarDetonation: true, vfxEvents });
     starcaller._detonationDamage = (starcaller._detonationDamage || 0) + (res.dealt || 0);
     if (state) state.logs.push(`⭐ ${target.name}'s Star detonates for ${res.dealt} damage!`);
@@ -3489,7 +3517,7 @@
         const targetWasAlive = !target.dead && !target.knockedOut;
         // v3.5 Ascended: Doomcall feeds Impending Doom +1 extra (2 total
         // with the hit itself — see the feed hook in applyDamageToUnit).
-        const res = applyDamageToUnit(state, target, raw, { attacker: caster, damageType: spec.damageType, doomFeedExtra: ability.doomFeedExtra || 0, vfxEvents });
+        const res = applyDamageToUnit(state, target, raw, { attacker: caster, damageType: spec.damageType, doomFeedExtra: ability.doomFeedExtra || 0, vfxEvents, ability });
         // v3.5 Impure: healOnKill — after the ability's damage kills the
         // target, heal the caster (Devour: heal 6 on a kill).
         if ((target.dead || target.knockedOut) && ability.healOnKill && !caster.knockedOut) {

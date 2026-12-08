@@ -144,6 +144,15 @@
     return (db && db.heroes || []).find(h => h.id === heroId) || (db && db.heroes || [])[0] || null;
   }
 
+  // v3.5 Ascended: Wildshaper — the portrait shown for a unit follows her
+  // current form (Beast-form portrait when _form === 'beast'); every other
+  // unit just uses its own portrait.
+  function unitPortraitPath(unit) {
+    if (!unit) return '';
+    if (unit._form === 'beast' && unit.beastPortrait) return unit.beastPortrait;
+    return unit.portrait;
+  }
+
   // A party draft is one ready-made hero: { name, heroId, level,
   // learnedAbilities: [starterId], abilityTiers: {} }. The basic attack
   // IS the hero's fixed starting weapon — no equipment selection.
@@ -587,6 +596,10 @@
         if (def && def.portrait) {
           u.portrait = def.portrait;
           u.standee = def.standee;
+          // v3.5 Ascended: Wildshaper — carry the Beast-form art onto the
+          // unit so the renderer and portrait displays can swap by _form.
+          u.beastPortrait = def.beastPortrait || undefined;
+          u.beastStandee = def.beastStandee || undefined;
           u.portraitFallback = 'assets/portraits/hero_artificer.jpg';
           u.standeeFallback = 'assets/standees/hero_artificer.png';
         }
@@ -709,7 +722,7 @@
           data-tip-title="${escapeAttr(u.name)} (${escapeAttr(u.subtitle)})"
           data-tip-body="Initiative: ${u.initiative} • HP: ${u.hp}/${u.maxHp} • Basic: ${u.fixedDamage || 0} (always hits)">
           <div class="turn-portrait-wrap">
-            <img src="${u.portrait}" alt="${u.name}" data-fallback="${u.portraitFallback || 'assets/portraits/hero_artificer.jpg'}">
+            <img src="${unitPortraitPath(u)}" alt="${u.name}" data-fallback="${u.portraitFallback || 'assets/portraits/hero_artificer.jpg'}">
             <span class="turn-step-badge">${entry.isCurrent ? 'NOW' : `${entry.orderNum}`}</span>
           </div>
           <div>
@@ -851,7 +864,7 @@
 
     el.innerHTML = `
       <div class="unit-card-header">
-        <img src="${unit.portrait}" alt="${unit.name}" data-fallback="${unit.portraitFallback || 'assets/portraits/hero_artificer.jpg'}" style="border-color:${unit.isSummon ? '#4ade80' : unit.team === 'heroes' ? 'var(--cyan)' : 'var(--crimson)'}">
+        <img src="${unitPortraitPath(unit)}" alt="${unit.name}" data-fallback="${unit.portraitFallback || 'assets/portraits/hero_artificer.jpg'}" style="border-color:${unit.isSummon ? '#4ade80' : unit.team === 'heroes' ? 'var(--cyan)' : 'var(--crimson)'}">
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
             <strong style="font-size:0.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${unit.name}</strong>
