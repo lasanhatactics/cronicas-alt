@@ -1568,13 +1568,18 @@
     return true;
   }
   // An attack counts as RANGED for OA purposes (trigger 2) when it is made
-  // from beyond reach: basic attacks use the weapon's range (> 2 = ranged);
-  // abilities use their effective range (> 2 = ranged). Move-then-strike
-  // abilities (Intercept, Charge) strike adjacent, so they are melee.
-  function isRangedAttackForOA(caster, ability) {
+  // from beyond reach. Basic attacks use the weapon's range (> 2 = ranged).
+  // Abilities are judged by the ACTUAL distance to the target hex, not
+  // their max range — a range-3 lash used on an adjacent enemy is a
+  // melee-range use and must not provoke (Briar Lash bug, 2026-12-07: the
+  // old max-range check made every Briar Lash provoke, even point-blank).
+  // Move-then-strike abilities (Intercept, Charge) strike adjacent, so
+  // they are melee.
+  function isRangedAttackForOA(caster, ability, targetHex) {
     if (!ability) return false;
     if (ability.effect?.type === 'charge_strike') return false;
     if (ability.isBasicAttack) return (caster.weaponRange || 1) > 2;
+    if (targetHex) return Hex.hexDistance(caster, targetHex) > 2;
     return getAbilityRange(caster, ability) > 2;
   }
   function getOpportunityAttackSpec(attacker, target, state) {
@@ -3457,7 +3462,7 @@
     // placeholder (Aegis Wall, heals, shields, zones, Grapple Line, Taunts),
     // so the old `!== undefined` check treated them as attacks and they
     // provoked OAs. Require actual damage (> 0) instead.
-    if ((ability.isBasicAttack || (ability.fixedDamage || 0) > 0) && isRangedAttackForOA(caster, ability)) {
+    if ((ability.isBasicAttack || (ability.fixedDamage || 0) > 0) && isRangedAttackForOA(caster, ability, targetHex)) {
       checkRangedAttackOAs(state, caster, vfxEvents);
       if (caster.knockedOut || caster.dead) {
         state.logs.push(`⚔️ ${caster.name}'s attack was interrupted by an Opportunity Attack!`);
