@@ -512,10 +512,10 @@
           </div>
 
           <div style="background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.35);border-radius:7px;padding:6px 8px;font-size:0.71rem;line-height:1.35;color:#e2e8f0">
-            <div>
+            ${(derived.resistTypes || []).length ? `<div>
               🔥 <strong>Resistances (-50%):</strong>
-              <span style="color:#bae6fd">${(derived.resistTypes || []).length ? derived.resistTypes.map(r => BG3Combat.RESIST_LABELS?.[r] || r).join(' • ') : 'Standard'}</span>
-            </div>
+              <span style="color:#bae6fd">${derived.resistTypes.map(r => BG3Combat.RESIST_LABELS?.[r] || r).join(' • ')}</span>
+            </div>` : ''}
             ${mechanicCardHtml(def)}
             ${(def.passives || []).map(p => `
               <div style="margin-top:4px">✦ <strong>${escapeAttr(p.name)}:</strong> <span style="color:#e2e8f0">${escapeAttr(p.description || '')}</span></div>
@@ -881,7 +881,7 @@
       </div>
 
       <div style="background:rgba(15,23,42,0.65);border:1px solid rgba(148,163,184,0.28);border-radius:7px;padding:5px 8px;font-size:0.70rem;line-height:1.32;color:#cbd5e1">
-        <div>🔥 <strong>Resistances (-50%):</strong> <span style="color:#bae6fd">${unit.resistTypes?.length ? unit.resistTypes.map(r => BG3Combat.RESIST_LABELS?.[r] || r).join(', ') : '—'}</span></div>
+        ${unit.resistTypes?.length ? `<div>🔥 <strong>Resistances (-50%):</strong> <span style="color:#bae6fd">${unit.resistTypes.map(r => BG3Combat.RESIST_LABELS?.[r] || r).join(', ')}</span></div>` : ''}
         ${unit.condImmunities?.length ? `<div>🛡️ <strong>Immune to:</strong> <span style="color:#bae6fd">${unit.condImmunities.map(c => (BG3Combat.CONDITION_META?.[c]?.name || c)).join(', ')}</span></div>` : ''}
         ${unit.regenPerTurn > 0 ? `<div>🌿 <strong>Regeneration:</strong> <span style="color:#4ade80">+${unit.regenPerTurn} HP / turn</span></div>` : ''}
       </div>
